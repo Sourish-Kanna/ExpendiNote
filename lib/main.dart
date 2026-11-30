@@ -13,7 +13,9 @@ void main() async {
   final themeController = AppThemeController();
   await NotificationService.instance.initialize();
   await NotificationService.instance.requestPermission();
-  await NotificationService.instance.setWeeklyNotificationsEnabled(enabled: true); // for dev will change it
+  await NotificationService.instance.setWeeklyNotificationsEnabled(
+    enabled: true,
+  ); // for dev will change it
   await NotificationService.instance.showWeeklyNotification(
     title: 'ExpendiNote Notification Test',
     body: 'Notifications are working! Your weekly spending report reminder is scheduled.',
@@ -90,11 +92,16 @@ class MyApp extends StatelessWidget {
 }
 
 class AppThemeScope extends InheritedNotifier<AppThemeController> {
-  const AppThemeScope({super.key, required AppThemeController controller, required super.child})
-    : super(notifier: controller);
+  const AppThemeScope({
+    super.key,
+    required AppThemeController controller,
+    required super.child,
+  }) : super(notifier: controller);
 
   static AppThemeController of(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<AppThemeScope>()!.notifier!;
+    return context
+        .dependOnInheritedWidgetOfExactType<AppThemeScope>()!
+        .notifier!;
   }
 }
 
@@ -104,7 +111,8 @@ class AppInitializationWrapper extends StatefulWidget {
   const AppInitializationWrapper({super.key});
 
   @override
-  State<AppInitializationWrapper> createState() => _AppInitializationWrapperState();
+  State<AppInitializationWrapper> createState() =>
+      _AppInitializationWrapperState();
 }
 
 class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
@@ -114,7 +122,10 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
   void initState() {
     super.initState();
     // Trigger database and app constants init after frame rendering schedule starts
-    _initFuture = Future.wait([DatabaseService.instance.database, AppConstants.init()]).then((_) => null);
+    _initFuture = Future.wait([
+      DatabaseService.instance.database,
+      AppConstants.init(),
+    ]).then((_) => null);
   }
 
   @override
@@ -132,9 +143,9 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
               mainAxisAlignment: .center,
               crossAxisAlignment: .center,
               children: [
-                CircularProgressIndicator(), 
-                Text("Loading..."), 
-                Text("Please Wait")
+                CircularProgressIndicator(),
+                Text("Loading..."),
+                Text("Please Wait"),
               ],
             ),
           ),

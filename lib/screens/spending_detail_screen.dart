@@ -160,9 +160,8 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       context: context,
                       icon: Icons.calendar_today,
                       label: 'Date',
-                      value: DateFormat(
-                        'EEEE, MMM dd, yyyy',
-                      ).format(_currentSpending.date),
+                      value: DateFormat('EEEE, MMM dd, yyyy')
+                          .format(_currentSpending.date),
                     ),
                     Divider(
                       height: 32,
@@ -175,9 +174,8 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       context: context,
                       icon: Icons.access_time,
                       label: 'Time',
-                      value: DateFormat(
-                        'hh:mm a',
-                      ).format(_currentSpending.date),
+                      value: DateFormat('hh:mm a')
+                          .format(_currentSpending.date),
                     ),
                     Divider(
                       height: 32,
