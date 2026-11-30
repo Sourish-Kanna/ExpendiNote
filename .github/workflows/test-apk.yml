@@ -15,9 +15,6 @@ jobs:
     name: Build Test APK
     runs-on: ubuntu-latest
 
-    env:
-      TEST_BUILD: true
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -49,13 +46,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: flutter build apk --release --target-platform android-arm64 --build-number ${{ github.run_number }}
+        run: flutter build apk --flavor beta --release --target-platform android-arm64 --build-number ${{ github.run_number }}
 
       - name: Rename APK
         run: |
           mkdir -p build/test-apk
-          cp build/app/outputs/flutter-apk/app-release.apk \
-            build/test-apk/ExpendiNote-Test.apk
+          cp build/app/outputs/flutter-apk/app-beta-release.apk \
+            build/test-apk/ExpendiNote-Beta-${TAG}.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
