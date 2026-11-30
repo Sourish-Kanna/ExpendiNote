@@ -1,22 +1,26 @@
-import 'package:sqflite/sqflite.dart' as sql;
 import 'dart:math' show Random;
+
+import 'package:sqflite/sqflite.dart' as sql;
 
 import '../constants/database_constants.dart';
 import '../models/category.dart';
 import '../services/database_service.dart';
 import '../utils/color_utils.dart';
 import '../utils/icon_utils.dart';
+import '../utils/logger.dart';
 
 class CategoryRepository {
   static DatabaseService get _dbService => DatabaseService.instance;
 
   static Future<int> createCategory(Category category) async {
     final db = await _dbService.database;
-    return await db.insert(
+    final id = await db.insert(
       DbTables.categories,
       category.toMap(),
       conflictAlgorithm: sql.ConflictAlgorithm.replace,
     );
+    AppLogger.info('Created category: ${category.name}, id=$id');
+    return id;
   }
 
   static Future<int> updateCategory(Category category) async {
@@ -24,12 +28,14 @@ class CategoryRepository {
       throw ArgumentError('Category id is required for update');
     }
     final db = await _dbService.database;
-    return await db.update(
+    final rows = await db.update(
       DbTables.categories,
       category.toMap(),
       where: '${DbCols.id} = ?',
       whereArgs: [category.id],
     );
+    AppLogger.info('Updated category ID: ${category.id} (${category.name})');
+    return rows;
   }
 
   static Future<void> updateCategoryWithOptionalTransactionAnalysisUpdate({
@@ -53,14 +59,18 @@ class CategoryRepository {
         await txn.update(
           DbTables.transactions,
           {
-            DbCols.includeInSpendingAnalysis:
-                category.includeInSpendingAnalysis ? 1 : 0,
+            DbCols.includeInSpendingAnalysis: category.includeInSpendingAnalysis
+                ? 1
+                : 0,
           },
           where: '${DbCols.categoryId} = ?',
           whereArgs: [category.id],
         );
       }
     });
+    AppLogger.info(
+      'Updated category ID: ${category.id} with applyToExistingTransactions=$applyToExistingTransactions',
+    );
   }
 
   static Future<List<Category>> getAllCategories({
@@ -121,7 +131,9 @@ class CategoryRepository {
       whereArgs: [name.trim()],
       limit: 1,
     );
-    if (found.isNotEmpty) return found.first[DbCols.id] as int;
+    if (found.isNotEmpty) {
+      return found.first[DbCols.id] as int;
+    }
 
     final now = DateTime.now().toIso8601String();
     final isInvestment = name.trim().toLowerCase() == 'investment';
@@ -136,7 +148,7 @@ class CategoryRepository {
       colors[random.nextInt(colors.length)],
     );
 
-    return await db.insert(DbTables.categories, {
+    final newId = await db.insert(DbTables.categories, {
       DbCols.name: name.trim(),
       DbCols.icon: randomIcon,
       DbCols.color: randomColor,
@@ -145,6 +157,8 @@ class CategoryRepository {
       DbCols.isArchived: 0,
       DbCols.includeInSpendingAnalysis: isInvestment ? 0 : 1,
     });
+    AppLogger.info('Ensured category by name "$name", created id=$newId');
+    return newId;
   }
 
   static Future<void> mergeCategories(int sourceId, int destinationId) async {
@@ -165,6 +179,9 @@ class CategoryRepository {
         whereArgs: [sourceId],
       );
     });
+    AppLogger.info(
+      'Merged category sourceId=$sourceId into destinationId=$destinationId',
+    );
   }
 
   static Future<int> deleteCategory(int id) async {
@@ -180,10 +197,12 @@ class CategoryRepository {
         'Categories cannot be deleted because they may be used by existing transactions. You can rename or merge a category instead.',
       );
     }
-    return await db.delete(
+    final rows = await db.delete(
       DbTables.categories,
       where: '${DbCols.id} = ?',
       whereArgs: [id],
     );
+    AppLogger.info('Deleted category ID: $id');
+    return rows;
   }
 }

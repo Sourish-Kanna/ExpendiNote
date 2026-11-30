@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart' as sql;
 import '../constants/database_constants.dart';
 import '../models/transaction.dart';
 import '../services/database_service.dart';
+import '../utils/logger.dart';
 
 class TransactionRepository {
   static DatabaseService get _dbService => DatabaseService.instance;
@@ -10,11 +11,13 @@ class TransactionRepository {
   static Future<int> insertTransaction(Transaction tx) async {
     final db = await _dbService.database;
     final map = tx.toMap();
-    return await db.insert(
+    final id = await db.insert(
       DbTables.transactions,
       map,
       conflictAlgorithm: sql.ConflictAlgorithm.replace,
     );
+    AppLogger.info('Inserted transaction: ${tx.title} (${tx.amount}), id=$id');
+    return id;
   }
 
   static Future<void> insertTransactionsBatch(
@@ -32,6 +35,7 @@ class TransactionRepository {
       }
       await batch.commit(noResult: true);
     });
+    AppLogger.info('Inserted batch of ${transactions.length} transactions');
   }
 
   static Future<int> updateTransaction(Transaction tx) async {
@@ -40,12 +44,14 @@ class TransactionRepository {
     }
     final db = await _dbService.database;
     final map = tx.toMap();
-    return await db.update(
+    final rows = await db.update(
       DbTables.transactions,
       map,
       where: '${DbCols.id} = ?',
       whereArgs: [tx.id],
     );
+    AppLogger.info('Updated transaction ID: ${tx.id}');
+    return rows;
   }
 
   static Future<List<Transaction>> getAllTransactions({
@@ -112,11 +118,13 @@ class TransactionRepository {
 
   static Future<int> deleteTransaction(int id) async {
     final db = await _dbService.database;
-    return await db.delete(
+    final rows = await db.delete(
       DbTables.transactions,
       where: '${DbCols.id} = ?',
       whereArgs: [id],
     );
+    AppLogger.info('Deleted transaction ID: $id');
+    return rows;
   }
 
   static Future<List<Map<String, dynamic>>> searchTransactions(
@@ -151,6 +159,9 @@ class TransactionRepository {
       {DbCols.includeInSpendingAnalysis: include ? 1 : 0},
       where: '${DbCols.categoryId} = ?',
       whereArgs: [categoryId],
+    );
+    AppLogger.info(
+      'Updated includeInSpendingAnalysis=$include for transactions in category ID: $categoryId',
     );
   }
 }

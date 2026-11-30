@@ -1,6 +1,8 @@
 import 'package:sqflite/sqflite.dart' as sql;
+
 import '../constants/database_constants.dart';
 import '../services/database_service.dart';
+import '../utils/logger.dart';
 
 class SettingsRepository {
   static const String launchCountKey = 'app_launch_count';
@@ -13,6 +15,7 @@ class SettingsRepository {
       'key': key,
       'value': value,
     }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
+    AppLogger.debug('Setting setting $key = $value');
   }
 
   static Future<String?> get(String key) async {
@@ -29,11 +32,13 @@ class SettingsRepository {
 
   static Future<int> delete(String key) async {
     final db = await _dbService.database;
-    return await db.delete(
+    final rows = await db.delete(
       DbTables.settings,
       where: 'key = ?',
       whereArgs: [key],
     );
+    AppLogger.debug('Deleting setting $key');
+    return rows;
   }
 
   /// Convenience helper for boolean setting values

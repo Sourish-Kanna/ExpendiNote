@@ -2,6 +2,7 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../repositories/settings_repository.dart';
+import '../utils/logger.dart';
 import 'app_colors.dart';
 
 class AppThemeController extends ChangeNotifier {
@@ -46,6 +47,10 @@ class AppThemeController extends ChangeNotifier {
     final colorName = await SettingsRepository.get('selected_theme_color');
     _selectedThemeColor = AppThemeColor.fromName(colorName);
 
+    AppLogger.info(
+      'Loaded theme settings: mode=$_themeMode, customTheme=$_customThemeEnabled, color=$_selectedThemeColor',
+    );
+
     notifyListeners();
   }
 
@@ -54,6 +59,7 @@ class AppThemeController extends ChangeNotifier {
     _themeMode = mode;
     notifyListeners();
     await SettingsRepository.set('theme_mode', mode.name);
+    AppLogger.info('Theme mode changed to ${mode.name}');
   }
 
   Future<void> setCustomThemeEnabled(bool enabled) async {
@@ -61,6 +67,7 @@ class AppThemeController extends ChangeNotifier {
     _customThemeEnabled = enabled;
     notifyListeners();
     await SettingsRepository.setBool('custom_theme_enabled', enabled);
+    AppLogger.info('Custom theme enabled changed to $enabled');
   }
 
   Future<void> setSelectedThemeColor(AppThemeColor color) async {
@@ -68,5 +75,6 @@ class AppThemeController extends ChangeNotifier {
     _selectedThemeColor = color;
     notifyListeners();
     await SettingsRepository.set('selected_theme_color', color.name);
+    AppLogger.info('Selected theme color changed to ${color.name}');
   }
 }
