@@ -245,6 +245,15 @@ class SettingsScreen extends StatelessWidget {
                   return Text('Version $version');
                 },
               ),
+              onLongPress: () {
+                final packageName = AppConstants.packageName;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Package name: $packageName'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(
                   Radius.circular(AppShapes.radiusLarge),
@@ -377,9 +386,8 @@ class SettingsScreen extends StatelessWidget {
     if (!context.mounted || restoreResult.isCancelled) return;
 
     if (restoreResult.isSuccess) {
-      final formattedCount = NumberFormat(
-        '#,##0',
-      ).format(restoreResult.transactionsRestored);
+      final formattedCount = NumberFormat('#,##0')
+          .format(restoreResult.transactionsRestored);
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
