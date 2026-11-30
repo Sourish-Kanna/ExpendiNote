@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -10,6 +11,7 @@ import '../services/export_service.dart';
 import '../services/import_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_shapes.dart';
+import '../widgets/app_snackbar.dart';
 import 'category/category_management_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -246,12 +248,11 @@ class SettingsScreen extends StatelessWidget {
                 },
               ),
               onLongPress: () {
+                HapticFeedback.mediumImpact();
                 final packageName = AppConstants.packageName;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Package name: $packageName'),
-                    behavior: SnackBarBehavior.floating,
-                  ),
+                AppSnackBar.show(
+                  context,
+                  message: 'Package name: $packageName',
                 );
               },
               shape: RoundedRectangleBorder(
@@ -286,34 +287,25 @@ class SettingsScreen extends StatelessWidget {
       final result = await BackupService().createBackupFile();
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Backup created successfully\nSaved to ${result.displayPath}',
-          ),
-          duration: const Duration(seconds: 6),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'Share',
-            onPressed: () {
-              SharePlus.instance.share(
-                ShareParams(
-                  files: [XFile(result.file.path)],
-                  subject: 'ExpendiNote Backup',
-                ),
-              );
-            },
-          ),
+      AppSnackBar.show(
+        context,
+        message: 'Backup created successfully\nSaved to ${result.displayPath}',
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(
+          label: 'Share',
+          onPressed: () {
+            SharePlus.instance.share(
+              ShareParams(
+                files: [XFile(result.file.path)],
+                subject: 'ExpendiNote Backup',
+              ),
+            );
+          },
         ),
       );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Backup failed: $e'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppSnackBar.show(context, message: 'Backup failed: $e');
       }
     }
   }
@@ -443,12 +435,7 @@ class SettingsScreen extends StatelessWidget {
 
     if (data.isEmpty) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No data to export'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppSnackBar.show(context, message: 'No data to export');
       }
       return;
     }
@@ -457,34 +444,25 @@ class SettingsScreen extends StatelessWidget {
       final result = await ExportService().exportToCSV(data);
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'CSV exported successfully\nSaved to ${result.displayPath}',
-          ),
-          duration: const Duration(seconds: 6),
-          behavior: SnackBarBehavior.floating,
-          action: SnackBarAction(
-            label: 'Share',
-            onPressed: () {
-              SharePlus.instance.share(
-                ShareParams(
-                  files: [XFile(result.file.path)],
-                  subject: 'Transactions Export',
-                ),
-              );
-            },
-          ),
+      AppSnackBar.show(
+        context,
+        message: 'CSV exported successfully\nSaved to ${result.displayPath}',
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(
+          label: 'Share',
+          onPressed: () {
+            SharePlus.instance.share(
+              ShareParams(
+                files: [XFile(result.file.path)],
+                subject: 'Transactions Export',
+              ),
+            );
+          },
         ),
       );
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('CSV export failed: $e'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppSnackBar.show(context, message: 'CSV export failed: $e');
       }
     }
   }

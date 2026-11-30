@@ -11,6 +11,7 @@ import '../theme/app_dimensions.dart';
 import '../theme/app_shapes.dart';
 import '../utils/color_utils.dart';
 import '../utils/icon_utils.dart';
+import '../widgets/app_snackbar.dart';
 import 'category/category_management_screen.dart';
 
 class AddSpendingScreen extends StatefulWidget {
@@ -132,11 +133,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
       setState(() {
         _showCategoryError = true;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please explicitly select a category before saving.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppSnackBar.show(
+        context,
+        message: 'Please explicitly select a category before saving.',
       );
       return;
     }
@@ -315,9 +314,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             }
                             return null;
                           },
-                          onFieldSubmitted: (_) => FocusScope.of(
-                            context,
-                          ).requestFocus(_titleFocusNode),
+                          onFieldSubmitted: (_) =>
+                              FocusScope.of(context)
+                                  .requestFocus(_titleFocusNode),
                         ),
                       ],
                     ),
@@ -355,9 +354,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             value == null || value.trim().isEmpty
                             ? 'Please enter a title'
                             : null,
-                        onFieldSubmitted: (_) => FocusScope.of(
-                          context,
-                        ).requestFocus(_descriptionFocusNode),
+                        onFieldSubmitted: (_) =>
+                            FocusScope.of(context)
+                                .requestFocus(_descriptionFocusNode),
                       ),
                       const SizedBox(height: 20),
 
@@ -416,9 +415,8 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                DateFormat(
-                                  'EEEE, MMM dd, yyyy',
-                                ).format(_selectedDate),
+                                DateFormat('EEEE, MMM dd, yyyy')
+                                    .format(_selectedDate),
                                 style: textTheme.bodyLarge,
                               ),
                               const Icon(Icons.arrow_drop_down),

@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/category.dart';
 import '../../repositories/category_repository.dart';
 import '../../theme/app_dimensions.dart';
+import '../../widgets/app_snackbar.dart';
 import '../../widgets/category_card.dart';
 import '../../widgets/category_options_bottom_sheet.dart';
 import '../analysis/history_screen.dart';
@@ -74,6 +76,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                   totalAmount: totalAmount,
                   onTap: () => _viewCategory(category),
                   onLongPress: () async {
+                    HapticFeedback.mediumImpact();
                     final option = await showCategoryOptionsBottomSheet(
                       context: context,
                       category: category,
@@ -169,9 +172,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                 }
               } catch (e) {
                 if (!context.mounted) return;
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(e.toString())));
+                AppSnackBar.show(context, message: e.toString());
               }
             },
             child: Text(

@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/transaction.dart' as txmodel show Transaction;
 import '../repositories/settings_repository.dart';
 import '../repositories/transaction_repository.dart' show TransactionRepository;
+import '../widgets/app_snackbar.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
 import '../widgets/transaction_options_bottom_sheet.dart';
@@ -59,11 +61,9 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
     );
 
     if (newCount <= 5 && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Long-press a transaction for more options.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppSnackBar.show(
+        context,
+        message: 'Long-press a transaction for more options.',
       );
     }
   }
@@ -316,6 +316,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                                   _refreshNotifier.value++;
                                 },
                                 onLongPress: () async {
+                                  HapticFeedback.mediumImpact();
                                   final navigator = Navigator.of(context);
                                   final action =
                                       await showTransactionOptionsBottomSheet(
