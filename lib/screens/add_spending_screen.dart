@@ -382,10 +382,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       TextFormField(
                         controller: _descriptionController,
                         focusNode: _descriptionFocusNode,
-                        keyboardType: TextInputType.multiline,
-                        textInputAction: TextInputAction.newline,
-                        minLines: 2,
-                        maxLines: 5,
+                        keyboardType: TextInputType.text,
+                        textInputAction: TextInputAction.done,
+                        maxLines: 1,
                         decoration: const InputDecoration(
                           hintText: 'Add extra details...',
                           prefixIcon: Icon(Icons.description),

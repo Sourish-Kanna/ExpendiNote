@@ -8,7 +8,7 @@ import 'app_colors.dart';
 class AppThemeController extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   bool _customThemeEnabled = false;
-  AppThemeColor _selectedThemeColor = AppThemeColor.blue;
+  AppThemeColor _selectedThemeColor = AppThemeColor.defaultThemeColor;
 
   AppThemeController() {
     _loadSettings();

@@ -104,36 +104,39 @@ class SettingsScreen extends StatelessWidget {
                         children: AppThemeColor.values.map((themeColor) {
                           final isSelected =
                               themeController.selectedThemeColor == themeColor;
-                          return InkWell(
-                            onTap: () => themeController.setSelectedThemeColor(
-                              themeColor,
-                            ),
-                            borderRadius: BorderRadius.circular(24),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isSelected
-                                      ? colorScheme.primary
-                                      : Colors.transparent,
-                                  width: 3,
+                          return Tooltip(
+                            message: themeColor.name,
+                            child: InkWell(
+                              onTap: () => themeController
+                                  .setSelectedThemeColor(themeColor),
+                              borderRadius: BorderRadius.circular(24),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? colorScheme.primary
+                                        : Colors.transparent,
+                                    width: 3,
+                                  ),
                                 ),
-                              ),
-                              child: CircleAvatar(
-                                backgroundColor: themeColor.seed,
-                                radius: 22,
-                                child: isSelected
-                                    ? Icon(
-                                        Icons.check,
-                                        color:
-                                            themeColor.seed.computeLuminance() >
-                                                0.5
-                                            ? Colors.black
-                                            : Colors.white,
-                                      )
-                                    : null,
+                                child: CircleAvatar(
+                                  backgroundColor: themeColor.seed,
+                                  radius: 22,
+                                  child: isSelected
+                                      ? Icon(
+                                          Icons.check,
+                                          color:
+                                              themeColor.seed
+                                                      .computeLuminance() >
+                                                  0.5
+                                              ? Colors.black
+                                              : Colors.white,
+                                        )
+                                      : null,
+                                ),
                               ),
                             ),
                           );
