@@ -37,6 +37,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  default-flavor: prod
 
   assets:
    - assets/icon/
@@ -54,7 +55,7 @@ flutter_launcher_icons:
   remove_alpha_ios: true
 
   # Adaptive Icon Config (Android 8.0+)
-  adaptive_icon_background: "#006A67" # Deep Material 3 Teal Background
+  adaptive_icon_background: "assets/icon/icon_background.png"
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
 
   # Android 13+ Monochromatic/Themed Home Screen Icon Config

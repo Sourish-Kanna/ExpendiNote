@@ -19,7 +19,7 @@ android {
     // compileSdk = flutter.compileSdkVersion
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
-    val isTestBuild = System.getenv("TEST_BUILD") == "true"
+    // val isTestBuild = System.getenv("TEST_BUILD") == "true"
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -29,7 +29,7 @@ android {
 
     defaultConfig {
         applicationId = "com.sourish.expend_note"
-        if (isTestBuild) applicationIdSuffix = ".test"
+        // if (isTestBuild) applicationIdSuffix = ".test"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -39,6 +39,18 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+        }
+        create("beta") {
+            dimension = "env"
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+        }
     }
 
     signingConfigs {
