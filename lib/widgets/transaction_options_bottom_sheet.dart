@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/transaction.dart';
@@ -9,13 +10,16 @@ enum TransactionOption { edit, delete, view }
 Future<TransactionOption?> showTransactionOptionsBottomSheet({
   required BuildContext context,
   required Transaction transaction,
-}) {
-  return showModalBottomSheet<TransactionOption>(
+}) async {
+  HapticFeedback.mediumImpact();
+  final result = await showModalBottomSheet<TransactionOption>(
     context: context,
     showDragHandle: true,
     builder: (context) =>
         TransactionOptionsBottomSheet(transaction: transaction),
   );
+  HapticFeedback.lightImpact();
+  return result;
 }
 
 class TransactionOptionsBottomSheet extends StatelessWidget {

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -316,7 +315,6 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                                   _refreshNotifier.value++;
                                 },
                                 onLongPress: () async {
-                                  HapticFeedback.mediumImpact();
                                   final navigator = Navigator.of(context);
                                   final action =
                                       await showTransactionOptionsBottomSheet(

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/category.dart';
@@ -76,7 +75,6 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                   totalAmount: totalAmount,
                   onTap: () => _viewCategory(category),
                   onLongPress: () async {
-                    HapticFeedback.mediumImpact();
                     final option = await showCategoryOptionsBottomSheet(
                       context: context,
                       category: category,

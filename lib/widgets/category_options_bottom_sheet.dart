@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/category.dart';
@@ -11,8 +12,9 @@ Future<CategoryOption?> showCategoryOptionsBottomSheet({
   required BuildContext context,
   required Category category,
   required int transactionCount,
-}) {
-  return showModalBottomSheet<CategoryOption>(
+}) async {
+  HapticFeedback.mediumImpact();
+  final result = await showModalBottomSheet<CategoryOption>(
     context: context,
     showDragHandle: true,
     builder: (context) => CategoryOptionsBottomSheet(
@@ -20,6 +22,8 @@ Future<CategoryOption?> showCategoryOptionsBottomSheet({
       transactionCount: transactionCount,
     ),
   );
+  HapticFeedback.lightImpact();
+  return result;
 }
 
 class CategoryOptionsBottomSheet extends StatelessWidget {
