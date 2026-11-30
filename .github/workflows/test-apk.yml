@@ -52,12 +52,12 @@ jobs:
         run: |
           mkdir -p build/test-apk
           cp build/app/outputs/flutter-apk/app-beta-release.apk \
-            build/test-apk/ExpendiNote-Beta-${TAG}.apk
+            build/test-apk/Ex
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           name: ExpendiNote-Test-APK
-          path: build/test-apk/ExpendiNote-Test.apk
+          path: build/test-apk/ExpendiNote-Beta-${TAG}.apk
           if-no-files-found: error
           archive: false
