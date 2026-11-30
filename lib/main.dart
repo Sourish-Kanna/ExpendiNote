@@ -2,9 +2,9 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:expend_note/constants/app_constants.dart';
 import 'package:expend_note/screens/new_home_screen.dart';
 import 'package:expend_note/services/database_service.dart';
+import 'package:expend_note/services/notification_service.dart';
 import 'package:expend_note/theme/app_theme.dart';
 import 'package:expend_note/theme/app_theme_controller.dart';
-import 'package:expend_note/services/notification_service.dart';
 import 'package:expend_note/utils/logger.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,10 +16,10 @@ void main() async {
   await NotificationService.instance.setWeeklyNotificationsEnabled(
     enabled: true,
   ); // for dev will change it
-  await NotificationService.instance.showWeeklyNotification(
-    title: 'ExpendiNote Notification Test',
-    body: 'Notifications are working! Your weekly spending report reminder is scheduled.',
-  );
+  // await NotificationService.instance.showWeeklyNotification(
+  //   title: 'ExpendiNote Notification Test',
+  //   body: 'Notifications are working! Your weekly spending report reminder is scheduled.',
+  // );
   AppLogger.info('Startup test notification requested.');
   runApp(MyApp(themeController: themeController));
 }
