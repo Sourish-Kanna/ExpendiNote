@@ -2,10 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../constants/app_constants.dart';
 import '../main.dart';
 import '../repositories/transaction_repository.dart';
+import '../repositories/settings_repository.dart';
+import '../services/notification_service.dart';
 import '../services/backup_service.dart';
 import '../services/export_service.dart';
 import '../services/import_service.dart';
@@ -14,8 +17,150 @@ import '../theme/app_shapes.dart';
 import '../widgets/app_snackbar.dart';
 import 'category/category_management_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
+  bool _weeklyNotificationsEnabled = true;
+  bool _isLoadingNotificationSetting = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadNotificationSetting();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  bool _waitingForNotificationSettings = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _waitingForNotificationSettings) {
+      _waitingForNotificationSettings = false;
+      _completeNotificationEnable();
+    }
+  }
+
+  Future<void> _loadNotificationSetting() async {
+    final enabled = await SettingsRepository.areWeeklyNotificationsEnabled();
+
+    if (!mounted) return;
+
+    setState(() {
+      _weeklyNotificationsEnabled = enabled;
+      _isLoadingNotificationSetting = false;
+    });
+  }
+
+  Future<void> _updateNotificationSetting(bool enabled) async {
+    if (!enabled) {
+      setState(() {
+        _weeklyNotificationsEnabled = false;
+      });
+
+      try {
+        await SettingsRepository.setWeeklyNotificationsEnabled(enabled: false);
+
+        await NotificationService.instance.setWeeklyNotificationsEnabled(
+          enabled: false,
+        );
+      } catch (e) {
+        if (!mounted) return;
+
+        AppSnackBar.show(
+          context,
+          message: 'Could not disable notifications: $e',
+        );
+      }
+
+      return;
+    }
+
+    final status = await Permission.notification.request();
+
+    if (status.isGranted || status.isProvisional) {
+      await _enableWeeklyNotifications();
+      return;
+    }
+
+    if (!mounted) return;
+
+    final openSettings = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Notifications Disabled'),
+        content: const Text(
+          'ExpendiNote needs notification access to send your weekly '
+          'spending reports. You can enable notifications in app settings.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Not Now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+
+    if (openSettings == true) {
+      _waitingForNotificationSettings = true;
+      await openAppSettings();
+    }
+  }
+
+  Future<void> _completeNotificationEnable() async {
+    final status = await Permission.notification.status;
+
+    if (status.isGranted || status.isProvisional) {
+      await _enableWeeklyNotifications();
+    } else if (mounted) {
+      AppSnackBar.show(context, message: 'Notifications are still disabled.');
+    }
+  }
+
+  Future<void> _enableWeeklyNotifications() async {
+    try {
+      await SettingsRepository.setWeeklyNotificationsEnabled(enabled: true);
+
+      await NotificationService.instance.setWeeklyNotificationsEnabled(
+        enabled: true,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _weeklyNotificationsEnabled = true;
+      });
+    } catch (e) {
+      await SettingsRepository.setWeeklyNotificationsEnabled(enabled: false);
+
+      if (!mounted) return;
+
+      setState(() {
+        _weeklyNotificationsEnabled = false;
+      });
+
+      AppSnackBar.show(
+        context,
+        message: 'Could not enable weekly notifications: $e',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,22 +310,42 @@ class SettingsScreen extends StatelessWidget {
             elevation: 0,
             color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
             shape: RoundedRectangleBorder(borderRadius: AppShapes.largeRadius),
-            child: ListTile(
-              leading: const Icon(Icons.category),
-              title: const Text('Categories'),
-              subtitle: const Text('Manage your spending categories'),
-              trailing: const Icon(Icons.chevron_right),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppShapes.largeRadius,
-              ),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CategoryManagementScreen(),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_active_outlined),
+                  title: const Text('Weekly Spending Reports'),
+                  subtitle: const Text(
+                    'Get a spending summary every Sunday at 10:00 AM',
                   ),
-                );
-              },
+                  value: _weeklyNotificationsEnabled,
+                  onChanged: _isLoadingNotificationSetting
+                      ? null
+                      : _updateNotificationSetting,
+                ),
+                Divider(
+                  height: 1,
+                  indent: 56,
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.category),
+                  title: const Text('Categories'),
+                  subtitle: const Text('Manage your spending categories'),
+                  trailing: const Icon(Icons.chevron_right),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppShapes.largeRadius,
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const CategoryManagementScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 28),

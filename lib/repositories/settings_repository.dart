@@ -6,6 +6,10 @@ import '../utils/logger.dart';
 
 class SettingsRepository {
   static const String launchCountKey = 'app_launch_count';
+  static const String weeklyNotificationsEnabledKey =
+      'weekly_notifications_enabled';
+
+  static const String lastAppOpenedAtKey = 'last_app_opened_at';
 
   static DatabaseService get _dbService => DatabaseService.instance;
 
@@ -58,5 +62,28 @@ class SettingsRepository {
     final val = await get(key);
     if (val == null) return null;
     return int.tryParse(val);
+  }
+
+  /// Weekly Notification Helpers
+  static Future<bool> areWeeklyNotificationsEnabled() async {
+    return getBool(weeklyNotificationsEnabledKey, defaultValue: true);
+  }
+
+  static Future<void> setWeeklyNotificationsEnabled({
+    required bool enabled,
+  }) async {
+    await setBool(weeklyNotificationsEnabledKey, enabled);
+  }
+
+  static Future<void> updateLastAppOpenedAt() async {
+    await set(lastAppOpenedAtKey, DateTime.now().toIso8601String());
+  }
+
+  static Future<DateTime?> getLastAppOpenedAt() async {
+    final value = await get(lastAppOpenedAtKey);
+
+    if (value == null) return null;
+
+    return DateTime.tryParse(value);
   }
 }
