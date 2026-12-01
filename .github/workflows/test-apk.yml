@@ -48,16 +48,26 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: flutter build apk --flavor beta --release --target-platform android-arm64 --build-number ${{ github.run_number }}
 
-      - name: Rename APK
+      - name: ✏️ Rename APK
         run: |
-          mkdir -p build/test-apk
-          cp build/app/outputs/flutter-apk/app-beta-release.apk \
-            build/test-apk/Ex
+          DIR=build/app/outputs/flutter-apk
+          SOURCE="$DIR/app-beta-release.apk"
+          DEST="$DIR/Expendi-Note-test-${{ github.run_number }}-arm64.apk"
 
-      - name: Upload APK
+          if [ ! -f "$SOURCE" ]; then
+            echo "::error::APK not found: $SOURCE"
+            echo "Available APK files:"
+            find "$DIR" -maxdepth 1 -type f -name "*.apk" -print
+            exit 1
+          fi
+
+          mv "$SOURCE" "$DEST"
+          ls -lh "$DEST"
+
+      - name: 🚀 Upload Test APK
         uses: actions/upload-artifact@v7
         with:
-          name: ExpendiNote-Test-APK
-          path: build/test-apk/ExpendiNote-Beta-${TAG}.apk
+          name: Expendi-Note-Test-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/Expendi-Note-test-${{ github.run_number }}-arm64.apk
           if-no-files-found: error
           archive: false
