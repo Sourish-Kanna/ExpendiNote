@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/transaction.dart' as txmodel show Transaction;
 import '../repositories/settings_repository.dart';
 import '../repositories/transaction_repository.dart' show TransactionRepository;
+import '../services/notification_service.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
@@ -345,17 +347,44 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                 ],
               ),
             ),
-      floatingActionButton: FloatingActionButton.large(
-        onPressed: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddSpendingScreen()),
-          );
-          if (result == true) {
-            _refreshNotifier.value++;
-          }
-        },
-        child: const Icon(Icons.add),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (kDebugMode) ...[
+            FloatingActionButton.small(
+              heroTag: 'test_notification_fab',
+              tooltip: 'Test Notification',
+              onPressed: () async {
+                await NotificationService.instance.showWeeklyNotification(
+                  title: 'Test Notification',
+                  body: 'Notifications are working! Your weekly spending report reminder is scheduled.',
+                );
+                if (context.mounted) {
+                  AppSnackBar.show(context, message: 'Test notification sent!');
+                }
+              },
+              child: const Icon(Icons.notification_add),
+            ),
+            const SizedBox(height: 12),
+          ],
+          FloatingActionButton.large(
+            heroTag: 'add_spending_fab',
+            tooltip: 'Add Spending',
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const AddSpendingScreen(),
+                ),
+              );
+              if (result == true) {
+                _refreshNotifier.value++;
+              }
+            },
+            child: const Icon(Icons.account_balance_wallet),
+          ),
+        ],
       ),
     );
   }
