@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'dart:io';
+
 import '../constants/app_constants.dart';
 import '../main.dart';
 import '../repositories/transaction_repository.dart';
@@ -24,10 +26,11 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen>
-    with WidgetsBindingObserver {
+class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool _weeklyNotificationsEnabled = true;
   bool _isLoadingNotificationSetting = true;
+  bool _isUpdatingNotificationSetting = false;
+  bool _waitingForNotificationSettings = false;
 
   @override
   void initState() {
@@ -42,8 +45,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.dispose();
   }
 
-  bool _waitingForNotificationSettings = false;
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _waitingForNotificationSettings) {
@@ -53,47 +54,102 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _loadNotificationSetting() async {
-    final enabled = await SettingsRepository.areWeeklyNotificationsEnabled();
+    try {
+      final enabled = await SettingsRepository.areWeeklyNotificationsEnabled();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _weeklyNotificationsEnabled = enabled;
-      _isLoadingNotificationSetting = false;
-    });
+      setState(() {
+        _weeklyNotificationsEnabled = enabled;
+        _isLoadingNotificationSetting = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingNotificationSetting = false;
+      });
+
+      AppSnackBar.show(context, message: 'Could not load notification preference: $e');
+    }
+  }
+
+  Future<bool> _requestNotificationPermission() async {
+    if (Platform.isAndroid) {
+      final status = await Permission.notification.request();
+
+      return status.isGranted;
+    }
+
+    if (Platform.isIOS) {
+      final status = await Permission.notification.request();
+
+      if (status.isGranted || status.isProvisional) {
+        await NotificationService.instance.requestIOSPermission();
+        return true;
+      }
+
+      return false;
+    }
+
+    return true;
   }
 
   Future<void> _updateNotificationSetting(bool enabled) async {
-    if (!enabled) {
-      setState(() {
-        _weeklyNotificationsEnabled = false;
-      });
+    if (_isUpdatingNotificationSetting) return;
 
-      try {
+    setState(() {
+      _isUpdatingNotificationSetting = true;
+    });
+
+    try {
+      if (!enabled) {
         await SettingsRepository.setWeeklyNotificationsEnabled(enabled: false);
 
-        await NotificationService.instance.setWeeklyNotificationsEnabled(
-          enabled: false,
-        );
-      } catch (e) {
+        await NotificationService.instance.synchronizeWeeklyNotifications(enabled: false);
+
         if (!mounted) return;
 
-        AppSnackBar.show(
-          context,
-          message: 'Could not disable notifications: $e',
-        );
+        setState(() {
+          _weeklyNotificationsEnabled = false;
+        });
+
+        return;
       }
 
-      return;
-    }
+      final permissionGranted = await _requestNotificationPermission();
 
-    final status = await Permission.notification.request();
+      if (!permissionGranted) {
+        await _showNotificationSettingsDialog();
+        return;
+      }
 
-    if (status.isGranted || status.isProvisional) {
+      await NotificationService.instance.initialize();
+
+      // Ensure the Android channel exists before checking its status.
+      // Existing disabled channels must be enabled by the user in Android.
+      final systemEnabled = await NotificationService.instance.canSendNotifications();
+
+      if (!systemEnabled) {
+        await _showNotificationSettingsDialog();
+        return;
+      }
+
       await _enableWeeklyNotifications();
-      return;
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.show(context, message: 'Could not update notification setting: $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUpdatingNotificationSetting = false;
+        });
+      }
     }
+  }
 
+  Future<void> _showNotificationSettingsDialog() async {
     if (!mounted) return;
 
     final openSettings = await showDialog<bool>(
@@ -101,16 +157,20 @@ class _SettingsScreenState extends State<SettingsScreen>
       builder: (dialogContext) => AlertDialog(
         title: const Text('Notifications Disabled'),
         content: const Text(
-          'ExpendiNote needs notification access to send your weekly '
-          'spending reports. You can enable notifications in app settings.',
+          'Allow notifications for ExpendiNote to receive weekly '
+          'spending reports. You can enable them in app settings.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
             child: const Text('Not Now'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
             child: const Text('Open Settings'),
           ),
         ],
@@ -124,42 +184,55 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _completeNotificationEnable() async {
-    final status = await Permission.notification.status;
+    if (!mounted) return;
 
-    if (status.isGranted || status.isProvisional) {
+    setState(() {
+      _isUpdatingNotificationSetting = true;
+    });
+
+    try {
+      final permissionGranted = await Permission.notification.status;
+
+      if (!permissionGranted.isGranted && !permissionGranted.isProvisional) {
+        if (!mounted) return;
+        AppSnackBar.show(context, message: 'Notification permission is still disabled.');
+        return;
+      }
+
+      final systemEnabled = await NotificationService.instance.canSendNotifications();
+
+      if (!systemEnabled) {
+        if (!mounted) return;
+        AppSnackBar.show(context, message: 'Enable the Weekly Spending Reports channel in Android settings.');
+        return;
+      }
+
       await _enableWeeklyNotifications();
-    } else if (mounted) {
-      AppSnackBar.show(context, message: 'Notifications are still disabled.');
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.show(context, message: 'Could not verify notification settings: $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUpdatingNotificationSetting = false;
+        });
+      }
     }
   }
 
   Future<void> _enableWeeklyNotifications() async {
-    try {
-      await SettingsRepository.setWeeklyNotificationsEnabled(enabled: true);
+    await NotificationService.instance.synchronizeWeeklyNotifications(enabled: true);
 
-      await NotificationService.instance.setWeeklyNotificationsEnabled(
-        enabled: true,
-      );
+    await SettingsRepository.setWeeklyNotificationsEnabled(enabled: true);
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      setState(() {
-        _weeklyNotificationsEnabled = true;
-      });
-    } catch (e) {
-      await SettingsRepository.setWeeklyNotificationsEnabled(enabled: false);
+    setState(() {
+      _weeklyNotificationsEnabled = true;
+    });
 
-      if (!mounted) return;
-
-      setState(() {
-        _weeklyNotificationsEnabled = false;
-      });
-
-      AppSnackBar.show(
-        context,
-        message: 'Could not enable weekly notifications: $e',
-      );
-    }
+    AppSnackBar.show(context, message: 'Weekly spending reports enabled.');
   }
 
   @override
@@ -172,10 +245,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Settings',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Settings', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -196,27 +266,18 @@ class _SettingsScreenState extends State<SettingsScreen>
                   subtitle: Text(_getThemeModeName(themeController.themeMode)),
                   onTap: () => _showThemeModeDialog(context, themeController),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 SwitchListTile(
                   secondary: const Icon(Icons.palette),
                   title: const Text('Use Custom Theme'),
                   subtitle: const Text('Override system or dynamic colors'),
                   value: themeController.customThemeEnabled,
-                  onChanged: (value) =>
-                      themeController.setCustomThemeEnabled(value),
+                  onChanged: (value) => themeController.setCustomThemeEnabled(value),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
               ],
@@ -230,16 +291,11 @@ class _SettingsScreenState extends State<SettingsScreen>
             child: Card(
               elevation: 0,
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
               child: AbsorbPointer(
                 absorbing: !themeController.customThemeEnabled,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 20,
-                    horizontal: 16,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                   child: Column(
                     children: [
                       Wrap(
@@ -247,13 +303,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                         spacing: 12,
                         runSpacing: 12,
                         children: AppThemeColor.values.map((themeColor) {
-                          final isSelected =
-                              themeController.selectedThemeColor == themeColor;
+                          final isSelected = themeController.selectedThemeColor == themeColor;
                           return Tooltip(
                             message: themeColor.name,
                             child: InkWell(
-                              onTap: () => themeController
-                                  .setSelectedThemeColor(themeColor),
+                              onTap: () => themeController.setSelectedThemeColor(themeColor),
                               borderRadius: BorderRadius.circular(24),
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
@@ -261,9 +315,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: isSelected
-                                        ? colorScheme.primary
-                                        : Colors.transparent,
+                                    color: isSelected ? colorScheme.primary : Colors.transparent,
                                     width: 3,
                                   ),
                                 ),
@@ -273,12 +325,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   child: isSelected
                                       ? Icon(
                                           Icons.check,
-                                          color:
-                                              themeColor.seed
-                                                      .computeLuminance() >
-                                                  0.5
-                                              ? Colors.black
-                                              : Colors.white,
+                                          color: themeColor.seed.computeLuminance() > 0.5 ? Colors.black : Colors.white,
                                         )
                                       : null,
                                 ),
@@ -292,9 +339,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
                             'Enable "Use Custom Theme" to change color',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.outline,
-                            ),
+                            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                           ),
                         ),
                     ],
@@ -315,34 +360,25 @@ class _SettingsScreenState extends State<SettingsScreen>
                 SwitchListTile(
                   secondary: const Icon(Icons.notifications_active_outlined),
                   title: const Text('Weekly Spending Reports'),
-                  subtitle: const Text(
-                    'Get a spending summary every Sunday at 10:00 AM',
+                  subtitle: Text(
+                    _isUpdatingNotificationSetting
+                        ? 'Updating notification settings...'
+                        : 'Get a spending summary every Sunday at 10:00 AM',
                   ),
                   value: _weeklyNotificationsEnabled,
-                  onChanged: _isLoadingNotificationSetting
+                  onChanged: _isLoadingNotificationSetting || _isUpdatingNotificationSetting
                       ? null
                       : _updateNotificationSetting,
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.category),
                   title: const Text('Categories'),
                   subtitle: const Text('Manage your spending categories'),
                   trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppShapes.largeRadius,
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: AppShapes.largeRadius),
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const CategoryManagementScreen(),
-                      ),
-                    );
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const CategoryManagementScreen()));
                   },
                 ),
               ],
@@ -363,36 +399,24 @@ class _SettingsScreenState extends State<SettingsScreen>
                   subtitle: const Text('Create and share a JSON backup file'),
                   onTap: () => _backupData(context),
                   shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.restore),
                   title: const Text('Restore Data'),
                   subtitle: const Text('Restore data from a JSON backup file'),
                   onTap: () => _restoreData(context),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.table_chart),
                   title: const Text('Export CSV'),
                   subtitle: const Text('Export transactions to CSV file'),
                   onTap: () => _exportCSV(context),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
               ],
@@ -418,16 +442,9 @@ class _SettingsScreenState extends State<SettingsScreen>
               onLongPress: () {
                 HapticFeedback.mediumImpact();
                 final packageName = AppConstants.packageName;
-                AppSnackBar.show(
-                  context,
-                  message: 'Package name: $packageName',
-                );
+                AppSnackBar.show(context, message: 'Package name: $packageName');
               },
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(AppShapes.radiusLarge),
-                ),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppShapes.radiusLarge))),
             ),
           ),
           const SizedBox(height: 40),
@@ -441,11 +458,8 @@ class _SettingsScreenState extends State<SettingsScreen>
       padding: const EdgeInsets.only(left: 8, bottom: 12, top: 8),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
-        ),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, letterSpacing: 1.2),
       ),
     );
   }
@@ -462,12 +476,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         action: SnackBarAction(
           label: 'Share',
           onPressed: () {
-            SharePlus.instance.share(
-              ShareParams(
-                files: [XFile(result.file.path)],
-                subject: 'ExpendiNote Backup',
-              ),
-            );
+            SharePlus.instance.share(ShareParams(files: [XFile(result.file.path)], subject: 'ExpendiNote Backup'));
           },
         ),
       );
@@ -492,23 +501,12 @@ class _SettingsScreenState extends State<SettingsScreen>
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Existing Transactions Found'),
-          content: Text(
-            'You currently have $formattedCount transactions. Choose how to restore the backup.',
-          ),
+          content: Text('You currently have $formattedCount transactions. Choose how to restore the backup.'),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, RestoreMode.merge),
-              child: const Text('Merge'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context, RestoreMode.merge), child: const Text('Merge')),
             FilledButton(
-              onPressed: () => Navigator.pop(
-                context,
-                RestoreMode.replaceExistingTransactions,
-              ),
+              onPressed: () => Navigator.pop(context, RestoreMode.replaceExistingTransactions),
               child: const Text('Remove & Restore'),
             ),
           ],
@@ -522,18 +520,10 @@ class _SettingsScreenState extends State<SettingsScreen>
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Restore Data?'),
-          content: const Text(
-            'Your backup will be restored while keeping ExpendiNote default categories.',
-          ),
+          content: const Text('Your backup will be restored while keeping ExpendiNote default categories.'),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Restore'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Restore')),
           ],
         ),
       );
@@ -546,8 +536,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (!context.mounted || restoreResult.isCancelled) return;
 
     if (restoreResult.isSuccess) {
-      final formattedCount = NumberFormat('#,##0')
-          .format(restoreResult.transactionsRestored);
+      final formattedCount = NumberFormat('#,##0').format(restoreResult.transactionsRestored);
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -555,12 +544,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           content: Text(
             '$formattedCount ${restoreResult.transactionsRestored == 1 ? "transaction" : "transactions"} imported.',
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
         ),
       );
     } else if (restoreResult.isUnsupportedVersion) {
@@ -571,12 +555,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           content: const Text(
             'This backup was created with a newer version of ExpendiNote. Please update the app to import this backup.',
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
         ),
       );
     } else {
@@ -584,15 +563,8 @@ class _SettingsScreenState extends State<SettingsScreen>
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Restore Failed'),
-          content: Text(
-            restoreResult.errorMessage ?? 'An unknown error occurred.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
+          content: Text(restoreResult.errorMessage ?? 'An unknown error occurred.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
         ),
       );
     }
@@ -619,12 +591,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         action: SnackBarAction(
           label: 'Share',
           onPressed: () {
-            SharePlus.instance.share(
-              ShareParams(
-                files: [XFile(result.file.path)],
-                subject: 'Transactions Export',
-              ),
-            );
+            SharePlus.instance.share(ShareParams(files: [XFile(result.file.path)], subject: 'Transactions Export'));
           },
         ),
       );
@@ -662,10 +629,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: ThemeMode.values.map((mode) {
-              return RadioListTile<ThemeMode>(
-                title: Text(_getThemeModeName(mode)),
-                value: mode,
-              );
+              return RadioListTile<ThemeMode>(title: Text(_getThemeModeName(mode)), value: mode);
             }).toList(),
           ),
         ),

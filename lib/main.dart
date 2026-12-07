@@ -1,9 +1,9 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:expend_note/constants/app_constants.dart';
+import 'package:expend_note/repositories/settings_repository.dart';
 import 'package:expend_note/screens/new_home_screen.dart';
 import 'package:expend_note/services/database_service.dart';
 import 'package:expend_note/services/notification_service.dart';
-import 'package:expend_note/repositories/settings_repository.dart';
 import 'package:expend_note/theme/app_theme.dart';
 import 'package:expend_note/theme/app_theme_controller.dart';
 import 'package:expend_note/utils/logger.dart';
@@ -11,23 +11,17 @@ import 'package:material_ui/material_ui.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   final themeController = AppThemeController();
+
   await NotificationService.instance.initialize();
-  final notificationsEnabled =
-      await SettingsRepository.areWeeklyNotificationsEnabled();
-  if (notificationsEnabled) {
-    await NotificationService.instance.requestPermission();
-    await NotificationService.instance.setWeeklyNotificationsEnabled(
-      enabled: true,
-    );
-  }
-  await SettingsRepository.updateLastAppOpenedAt();
-  AppLogger.info('Startup test notification requested.');
+
   runApp(MyApp(themeController: themeController));
 }
 
 class MyApp extends StatelessWidget {
   final AppThemeController themeController;
+
   const MyApp({super.key, required this.themeController});
 
   @override
@@ -47,6 +41,7 @@ class MyApp extends StatelessWidget {
                   seedColor: themeController.selectedThemeColor.seed,
                   brightness: Brightness.light,
                 );
+
                 darkScheme = ColorScheme.fromSeed(
                   seedColor: themeController.selectedThemeColor.seed,
                   brightness: Brightness.dark,
@@ -58,6 +53,7 @@ class MyApp extends StatelessWidget {
                       seedColor: themeController.selectedThemeColor.seed,
                       brightness: Brightness.light,
                     );
+
                 darkScheme =
                     darkDynamic ??
                     ColorScheme.fromSeed(
@@ -74,14 +70,11 @@ class MyApp extends StatelessWidget {
                 themeMode: themeController.themeMode,
                 home: const AppInitializationWrapper(),
                 builder: (context, child) {
-                  return Builder(
-                    builder: (context) {
-                      final theme = Theme.of(context);
-                      return ColoredBox(
-                        color: theme.colorScheme.surface,
-                        child: SafeArea(child: child!),
-                      );
-                    },
+                  final theme = Theme.of(context);
+
+                  return ColoredBox(
+                    color: theme.colorScheme.surface,
+                    child: SafeArea(child: child!),
                   );
                 },
               );
@@ -107,8 +100,8 @@ class AppThemeScope extends InheritedNotifier<AppThemeController> {
   }
 }
 
-/// A wrapper widget that handles asynchronous database setup smoothly
-/// while keeping the UI thread responsive.
+/// Initializes the database and application settings before showing the home
+/// screen.
 class AppInitializationWrapper extends StatefulWidget {
   const AppInitializationWrapper({super.key});
 
@@ -118,16 +111,28 @@ class AppInitializationWrapper extends StatefulWidget {
 }
 
 class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
-  late Future<void> _initFuture;
+  late final Future<void> _initFuture;
 
   @override
   void initState() {
     super.initState();
-    // Trigger database and app constants init after frame rendering schedule starts
-    _initFuture = Future.wait([
-      DatabaseService.instance.database,
-      AppConstants.init(),
-    ]).then((_) => null);
+    _initFuture = _initializeApp();
+  }
+
+  Future<void> _initializeApp() async {
+    await DatabaseService.instance.database;
+    await AppConstants.init();
+
+    await SettingsRepository.updateLastAppOpenedAt();
+
+    final notificationsEnabled =
+        await SettingsRepository.areWeeklyNotificationsEnabled();
+
+    await NotificationService.instance.synchronizeWeeklyNotifications(
+      enabled: notificationsEnabled,
+    );
+
+    AppLogger.info('Application initialization completed.');
   }
 
   @override
@@ -135,6 +140,48 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
     return FutureBuilder<void>(
       future: _initFuture,
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          AppLogger.error(
+            'Application initialization failed.',
+            snapshot.error,
+            snapshot.stackTrace,
+          );
+
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.error_outline, size: 48),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Unable to initialize ExpendiNote.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      snapshot.error.toString(),
+                      textAlign: TextAlign.center,
+                    ),
+                    // const SizedBox(height: 16),
+                    // FilledButton(
+                    //   onPressed: () {
+                    //     setState(() {
+                    //       // Rebuild the FutureBuilder with a new future.
+                    //       // The actual retry is assigned below.
+                    //     });
+                    //   },
+                    //   child: const Text('Retry'),
+                    // ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
         if (snapshot.connectionState == ConnectionState.done) {
           return const NewHomeScreen();
         }
@@ -142,12 +189,13 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
         return const Scaffold(
           body: Center(
             child: Column(
-              mainAxisAlignment: .center,
-              crossAxisAlignment: .center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 CircularProgressIndicator(),
-                Text("Loading..."),
-                Text("Please Wait"),
+                SizedBox(height: 12),
+                Text('Loading...'),
+                Text('Please wait'),
               ],
             ),
           ),
