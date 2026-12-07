@@ -19,6 +19,7 @@ jobs:
       contents: write
     env:
       TAG: ${{ github.event.release.tag_name }}
+      FLAVOR: ${{ github.event.release.prerelease && 'beta' || 'prod' }}
 
     steps:
       - name: 📥 Checkout
@@ -49,13 +50,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          flutter build apk --flavor prod --split-per-abi --target-platform android-arm64 --release \
+          flutter build apk --flavor "$FLAVOR" --split-per-abi --target-platform android-arm64 --release \
             --build-name "${TAG#v}" --build-number "${{ github.run_number }}"
 
       - name: ✏️ Rename APK
         run: |
           DIR=build/app/outputs/flutter-apk
-          mv "$DIR/app-arm64-v8a-prod-release.apk" "$DIR/Expendi-Note-${TAG}-arm64.apk"
+          mv "$DIR/app-arm64-v8a-$FLAVOR-release.apk" "$DIR/Expendi-Note-${TAG}-arm64.apk"
 
       - name: 🚀 Upload to GitHub Release
         uses: softprops/action-gh-release@v3
