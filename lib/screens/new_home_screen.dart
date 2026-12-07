@@ -382,7 +382,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                 _refreshNotifier.value++;
               }
             },
-            child: const Icon(Icons.account_balance_wallet),
+            child: const Icon(Icons.add),
           ),
         ],
       ),

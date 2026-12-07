@@ -46,7 +46,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: flutter build apk --flavor beta --release --target-platform android-arm64 --build-number ${{ github.run_number }}
+        run: flutter build apk --flavor beta --debug --target-platform android-arm64 --build-number ${{ github.run_number }}
 
       - name: ✏️ Rename APK
         run: |
