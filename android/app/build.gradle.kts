@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.sourish.expend_note"
+    namespace = "com.example.expend_note"
     // compileSdk = flutter.compileSdkVersion
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sourish.expend_note"
+        applicationId = "com.example.expend_note"
         // if (isTestBuild) applicationIdSuffix = ".test"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
