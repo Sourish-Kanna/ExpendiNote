@@ -56,8 +56,11 @@ void main() {
     return MaterialApp(home: AddSpendingScreen(transaction: transaction));
   }
 
-  void configureViewport(WidgetTester tester) {
-    tester.view.physicalSize = const Size(1080, 2400);
+  void configureViewport(
+    WidgetTester tester, {
+    Size size = const Size(1080, 2400),
+  }) {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -67,7 +70,7 @@ void main() {
     testWidgets(
       'shows validation error when saving without category selection',
       (tester) async {
-        configureViewport(tester);
+        configureViewport(tester, size: const Size(1080, 480));
         await tester.pumpWidget(createWidgetUnderTest());
         await tester.runAsync(() async {
           await Future.delayed(const Duration(milliseconds: 100));
@@ -75,18 +78,34 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pump();
 
+        // Enter amount and title so validation reaches category check
+        await tester.enterText(
+          find.widgetWithText(TextFormField, '0.00'),
+          '100',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'What did you spend on?'),
+          'Test Title',
+        );
+
         // Tap save button
         final saveBtn = find.widgetWithText(FilledButton, 'Save Spending');
         expect(saveBtn, findsOneWidget);
         await tester.ensureVisible(saveBtn);
         await tester.tap(saveBtn);
-        await tester.pump();
+        await tester.pumpAndSettle();
 
-        // Category error message should appear
+        // Category error message should appear in SnackBar / error text
         expect(
           find.text('Please explicitly select a category before saving.'),
           findsOneWidget,
         );
+        final categoryLabel = tester.getRect(find.text('Category'));
+        final scrollViewport = tester.getRect(
+          find.byType(SingleChildScrollView),
+        );
+        expect(categoryLabel.top, greaterThanOrEqualTo(scrollViewport.top));
+        expect(categoryLabel.bottom, lessThanOrEqualTo(scrollViewport.bottom));
       },
     );
 
@@ -117,7 +136,40 @@ void main() {
       await tester.tap(saveBtn);
       await tester.pump();
 
-      expect(find.text('Please enter an amount'), findsOneWidget);
+      expect(find.text('Please enter an amount'), findsNWidgets(2));
+    });
+
+    testWidgets('shows title snackbar and focuses the missing title', (
+      tester,
+    ) async {
+      configureViewport(tester, size: const Size(1080, 480));
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+
+      await tester.tap(find.text('Food'));
+      await tester.pump();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '0.00'),
+        '100',
+      );
+
+      final saveBtn = find.widgetWithText(FilledButton, 'Save Spending');
+      await tester.ensureVisible(saveBtn);
+      await tester.tap(saveBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please enter a title'), findsNWidgets(2));
+      final titleInput = tester.widget<EditableText>(
+        find.descendant(
+          of: find.widgetWithText(TextFormField, 'What did you spend on?'),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(titleInput.focusNode.hasFocus, isTrue);
     });
 
     testWidgets('pre-fills fields when editing an existing transaction', (

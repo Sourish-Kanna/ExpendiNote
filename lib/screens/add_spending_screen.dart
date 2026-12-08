@@ -24,6 +24,8 @@ class AddSpendingScreen extends StatefulWidget {
 
 class _AddSpendingScreenState extends State<AddSpendingScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _categoryKey = GlobalKey();
+  final _titleKey = GlobalKey();
   late TextEditingController _titleController;
   late TextEditingController _amountController;
   late TextEditingController _descriptionController;
@@ -127,18 +129,49 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
   }
 
   void _saveSpending() async {
-    final isFormValid = _formKey.currentState!.validate();
+    final amountText = _amountController.text.trim();
+    if (amountText.isEmpty) {
+      _amountFocusNode.requestFocus();
+      _formKey.currentState!.validate();
+      AppSnackBar.show(context, message: 'Please enter an amount');
+      return;
+    }
+
+    final amount = double.tryParse(amountText);
+    if (amount == null || amount <= 0) {
+      _amountFocusNode.requestFocus();
+      _formKey.currentState!.validate();
+      AppSnackBar.show(
+        context,
+        message: 'Please enter a valid number greater than 0',
+      );
+      return;
+    }
+
+    final titleText = _titleController.text.trim();
+    if (titleText.isEmpty) {
+      _titleFocusNode.requestFocus();
+      await _ensureVisible(_titleKey);
+      if (!mounted) return;
+      _formKey.currentState!.validate();
+      AppSnackBar.show(context, message: 'Please enter a title');
+      return;
+    }
 
     if (_selectedCategoryId == null) {
       setState(() {
         _showCategoryError = true;
       });
+      await _ensureVisible(_categoryKey);
+      if (!mounted) return;
       AppSnackBar.show(
         context,
         message: 'Please explicitly select a category before saving.',
       );
       return;
     }
+
+    final isFormValid = _formKey.currentState!.validate();
 
     if (isFormValid) {
       final tx = txmodel.Transaction(
@@ -163,6 +196,17 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
         Navigator.pop(context, true);
       }
     }
+  }
+
+  Future<void> _ensureVisible(GlobalKey targetKey) async {
+    final targetContext = targetKey.currentContext;
+    if (targetContext == null) return;
+
+    await Scrollable.ensureVisible(
+      targetContext,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   void _presentDatePicker() {
@@ -343,6 +387,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
+                        key: _titleKey,
                         controller: _titleController,
                         focusNode: _titleFocusNode,
                         textInputAction: TextInputAction.next,
@@ -427,6 +472,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
 
                       // Category
                       Row(
+                        key: _categoryKey,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
