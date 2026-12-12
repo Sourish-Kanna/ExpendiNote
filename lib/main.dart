@@ -110,13 +110,41 @@ class AppInitializationWrapper extends StatefulWidget {
       _AppInitializationWrapperState();
 }
 
-class _AppInitializationWrapperState extends State<AppInitializationWrapper> {
+class _AppInitializationWrapperState extends State<AppInitializationWrapper>
+    with WidgetsBindingObserver {
   late final Future<void> _initFuture;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initFuture = _initializeApp();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _onAppResumed();
+    }
+  }
+
+  Future<void> _onAppResumed() async {
+    await SettingsRepository.updateLastAppOpenedAt();
+
+    final notificationsEnabled =
+        await SettingsRepository.areWeeklyNotificationsEnabled();
+
+    await NotificationService.instance.synchronizeWeeklyNotifications(
+      enabled: notificationsEnabled,
+    );
+
+    AppLogger.info('App resumed lifecycle sync completed.');
   }
 
   Future<void> _initializeApp() async {

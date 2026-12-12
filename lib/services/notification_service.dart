@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:expend_note/models/weekly_report.dart';
+import 'package:expend_note/repositories/settings_repository.dart';
 import 'package:expend_note/services/weekly_spending_calculator.dart';
 import 'package:expend_note/utils/logger.dart';
+import 'package:expend_note/utils/weekly_date_utils.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -135,7 +137,7 @@ class NotificationService {
     return true;
   }
 
-  /// Formats notification title and body text based on calculated [WeeklyReport].
+  /// Formats notification title and body text for normal weekly spending reports.
   static ({String title, String body}) formatWeeklyNotificationContent(
     WeeklyReport report,
   ) {
@@ -183,6 +185,14 @@ class NotificationService {
     return (title: title, body: comparisonText);
   }
 
+  /// Formats notification title and body text for inactivity reminder mode.
+  static ({String title, String body}) getInactivityReminderContent() {
+    return (
+      title: 'ExpendiNote Reminder',
+      body: 'It\'s been a while since your last log! Open ExpendiNote to stay on top of your spending.',
+    );
+  }
+
   Future<void> scheduleWeeklyNotification() async {
     await initialize();
 
@@ -190,23 +200,37 @@ class NotificationService {
 
     AppLogger.info('Scheduling weekly notification for $scheduledDate.');
 
-    WeeklyReport? report;
-    try {
-      report = await WeeklySpendingCalculator.calculateWeeklyReport();
-    } catch (e, stackTrace) {
-      AppLogger.error(
-        'Failed to calculate weekly report for notification',
-        e,
-        stackTrace,
-      );
-    }
+    final lastActivity = await SettingsRepository.getLastAppOpenedAt();
+    final isInactive = WeeklyDateUtils.isUserInactive(
+      lastActivity: lastActivity,
+    );
 
-    final content = report != null
-        ? formatWeeklyNotificationContent(report)
-        : (
-            title: 'Your Weekly Spending Report',
-            body: 'Your spending summary for the previous week is ready.',
-          );
+    ({String title, String body}) content;
+
+    if (isInactive) {
+      content = getInactivityReminderContent();
+      AppLogger.info(
+        'User is inactive (>3 months). Using inactivity reminder mode.',
+      );
+    } else {
+      WeeklyReport? report;
+      try {
+        report = await WeeklySpendingCalculator.calculateWeeklyReport();
+      } catch (e, stackTrace) {
+        AppLogger.error(
+          'Failed to calculate weekly report for notification',
+          e,
+          stackTrace,
+        );
+      }
+
+      content = report != null
+          ? formatWeeklyNotificationContent(report)
+          : (
+              title: 'Your Weekly Spending Report',
+              body: 'Your spending summary for the previous week is ready.',
+            );
+    }
 
     await _notifications.zonedSchedule(
       id: weeklyNotificationId,
@@ -229,7 +253,7 @@ class NotificationService {
     );
 
     AppLogger.info(
-      'Weekly notification scheduled with body: "${content.body}".',
+      'Weekly notification scheduled (mode: ${isInactive ? "Inactivity Reminder" : "Normal Report"}) with body: "${content.body}".',
     );
   }
 
@@ -294,8 +318,16 @@ class NotificationService {
 
     if (title == null || body == null) {
       try {
-        final report = await WeeklySpendingCalculator.calculateWeeklyReport();
-        final content = formatWeeklyNotificationContent(report);
+        final lastActivity = await SettingsRepository.getLastAppOpenedAt();
+        final isInactive = WeeklyDateUtils.isUserInactive(
+          lastActivity: lastActivity,
+        );
+        final content = isInactive
+            ? getInactivityReminderContent()
+            : formatWeeklyNotificationContent(
+                await WeeklySpendingCalculator.calculateWeeklyReport(),
+              );
+
         if (title == null) finalTitle = content.title;
         if (body == null) finalBody = content.body;
       } catch (e, stackTrace) {

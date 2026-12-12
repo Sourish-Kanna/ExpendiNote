@@ -63,4 +63,43 @@ class WeeklyDateUtils {
     }
     return list;
   }
+
+  /// Returns a [DateTime] exactly 3 calendar months before [date].
+  ///
+  /// Clamps the day to the maximum days of the target month if necessary
+  /// (e.g. May 31 -> Feb 28 in non-leap years, Feb 29 in leap years).
+  static DateTime getThreeMonthsAgo(DateTime date) {
+    var year = date.year;
+    var month = date.month - 3;
+    if (month <= 0) {
+      month += 12;
+      year -= 1;
+    }
+    final maxDaysInMonth = DateTime(year, month + 1, 0).day;
+    final day = date.day > maxDaysInMonth ? maxDaysInMonth : date.day;
+    return DateTime(
+      year,
+      month,
+      day,
+      date.hour,
+      date.minute,
+      date.second,
+      date.millisecond,
+      date.microsecond,
+    );
+  }
+
+  /// Determines whether the user is inactive by checking if [lastActivity] is strictly older
+  /// than three calendar months relative to [referenceDate].
+  ///
+  /// Returns `false` if [lastActivity] is `null` (safe default for new or existing un-timestamped installs).
+  static bool isUserInactive({
+    required DateTime? lastActivity,
+    DateTime? referenceDate,
+  }) {
+    if (lastActivity == null) return false;
+    final ref = referenceDate ?? DateTime.now();
+    final threshold = getThreeMonthsAgo(ref);
+    return lastActivity.isBefore(threshold);
+  }
 }
