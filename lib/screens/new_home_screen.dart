@@ -356,10 +356,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
               heroTag: 'test_notification_fab',
               tooltip: 'Test Notification',
               onPressed: () async {
-                await NotificationService.instance.showWeeklyNotification(
-                  title: 'Test Notification',
-                  body: 'Notifications are working! Your weekly spending report reminder is scheduled.',
-                );
+                await NotificationService.instance.showWeeklyNotification();
                 if (context.mounted) {
                   AppSnackBar.show(context, message: 'Test notification sent!');
                 }

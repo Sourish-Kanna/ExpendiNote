@@ -5,6 +5,7 @@ import 'package:expend_note/repositories/settings_repository.dart';
 import 'package:expend_note/services/weekly_spending_calculator.dart';
 import 'package:expend_note/utils/logger.dart';
 import 'package:expend_note/utils/weekly_date_utils.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -17,6 +18,7 @@ class NotificationService {
 
   static const int weeklyNotificationId = 1;
   static const String weeklyChannelId = 'weekly_spending';
+  static const String weeklyReportPayload = 'weekly_report';
 
   static const AndroidNotificationChannel _weeklyChannel =
       AndroidNotificationChannel(
@@ -30,6 +32,32 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
+  String? _pendingPayload;
+  void Function(String? payload)? _onNotificationTap;
+
+  /// Registers a callback for notification taps and flushes any pending
+  /// cold-start payload captured during [initialize].
+  void registerTapHandler(void Function(String? payload) handler) {
+    _onNotificationTap = handler;
+    final pending = _pendingPayload;
+    if (pending != null) {
+      _pendingPayload = null;
+      handler(pending);
+    }
+  }
+
+  void _handleNotificationResponse(NotificationResponse response) {
+    handleNotificationPayload(response.payload);
+  }
+
+  @visibleForTesting
+  void handleNotificationPayload(String? payload) {
+    if (_onNotificationTap != null) {
+      _onNotificationTap!(payload);
+    } else {
+      _pendingPayload = payload;
+    }
+  }
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -51,7 +79,16 @@ class NotificationService {
       iOS: darwinSettings,
     );
 
-    await _notifications.initialize(settings: settings);
+    await _notifications.initialize(
+      settings: settings,
+      onDidReceiveNotificationResponse: _handleNotificationResponse,
+    );
+
+    final launchDetails = await _notifications
+        .getNotificationAppLaunchDetails();
+    if (launchDetails?.didNotificationLaunchApp == true) {
+      _pendingPayload = launchDetails?.notificationResponse?.payload;
+    }
 
     tz_data.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
@@ -250,6 +287,7 @@ class NotificationService {
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       title: content.title,
       body: content.body,
+      payload: weeklyReportPayload,
     );
 
     AppLogger.info(
@@ -354,6 +392,7 @@ class NotificationService {
         ),
         iOS: DarwinNotificationDetails(),
       ),
+      payload: weeklyReportPayload,
     );
   }
 }
