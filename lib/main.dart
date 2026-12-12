@@ -1,6 +1,7 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:expend_note/constants/app_constants.dart';
 import 'package:expend_note/repositories/settings_repository.dart';
+import 'package:expend_note/screens/analysis/weekly_report_screen.dart';
 import 'package:expend_note/screens/new_home_screen.dart';
 import 'package:expend_note/services/database_service.dart';
 import 'package:expend_note/services/notification_service.dart';
@@ -8,6 +9,8 @@ import 'package:expend_note/theme/app_theme.dart';
 import 'package:expend_note/theme/app_theme_controller.dart';
 import 'package:expend_note/utils/logger.dart';
 import 'package:material_ui/material_ui.dart';
+
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +66,7 @@ class MyApp extends StatelessWidget {
               }
 
               return MaterialApp(
+                navigatorKey: appNavigatorKey,
                 title: 'Expendi Note',
                 debugShowCheckedModeBanner: false,
                 theme: AppTheme.buildTheme(lightScheme),
@@ -113,12 +117,38 @@ class AppInitializationWrapper extends StatefulWidget {
 class _AppInitializationWrapperState extends State<AppInitializationWrapper>
     with WidgetsBindingObserver {
   late final Future<void> _initFuture;
+  bool _isWeeklyReportOpen = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _initFuture = _initializeApp();
+    _initFuture = _initializeApp().then((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        NotificationService.instance.registerTapHandler(_handleNotificationTap);
+      });
+    });
+  }
+
+  void _handleNotificationTap(String? payload) {
+    if (payload != NotificationService.weeklyReportPayload) return;
+    if (_isWeeklyReportOpen) return;
+
+    final navigator = appNavigatorKey.currentState;
+    if (navigator == null) return;
+
+    _isWeeklyReportOpen = true;
+    navigator
+        .push(
+          MaterialPageRoute(
+            settings: const RouteSettings(name: '/weekly-report'),
+            builder: (_) => const WeeklyReportScreen(),
+          ),
+        )
+        .whenComplete(() {
+          _isWeeklyReportOpen = false;
+        });
   }
 
   @override
