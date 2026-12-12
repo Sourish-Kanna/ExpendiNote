@@ -15,6 +15,7 @@ import 'category_summary_screen.dart';
 import 'daily_summary_screen.dart';
 import 'history_screen.dart';
 import 'monthly_summary_screen.dart';
+import 'weekly_report_screen.dart';
 
 class UnifiedSummaryScreen extends StatefulWidget {
   final ValueNotifier<int> refreshNotifier;
@@ -200,6 +201,33 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                           ],
                         ),
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  Card(
+                    elevation: 0,
+                    color: colorScheme.surfaceContainerLow,
+                    shape: AppShapes.mediumShape,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.bar_chart_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: const Text('Weekly Report'),
+                      subtitle: const Text(
+                        'Completed weeks, category trends & 12-week history',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const WeeklyReportScreen(),
+                          ),
+                        );
+                        _loadData();
+                      },
                     ),
                   ),
                   const SizedBox(height: 24),
