@@ -1,19 +1,20 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
-
-import 'dart:io';
+import 'package:share_plus/share_plus.dart';
 
 import '../constants/app_constants.dart';
 import '../main.dart';
-import '../repositories/transaction_repository.dart';
 import '../repositories/settings_repository.dart';
-import '../services/notification_service.dart';
+import '../repositories/transaction_repository.dart';
 import '../services/backup_service.dart';
 import '../services/export_service.dart';
 import '../services/import_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_shapes.dart';
 import '../widgets/app_snackbar.dart';
@@ -553,6 +554,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   Future<void> _backupData(BuildContext context) async {
     try {
       final result = await BackupService().createBackupFile();
+
       if (!context.mounted) return;
 
       AppSnackBar.show(
@@ -564,7 +566,13 @@ class _SettingsScreenState extends State<SettingsScreen>
           onPressed: () {
             SharePlus.instance.share(
               ShareParams(
-                files: [XFile(result.file.path)],
+                files: [
+                  XFile.fromData(
+                    Uint8List.fromList(utf8.encode(result.content)),
+                    name: result.fileName,
+                    mimeType: 'application/json',
+                  ),
+                ],
                 subject: 'ExpendiNote Backup',
               ),
             );
@@ -710,6 +718,7 @@ class _SettingsScreenState extends State<SettingsScreen>
 
     try {
       final result = await ExportService().exportToCSV(data);
+
       if (!context.mounted) return;
 
       AppSnackBar.show(
@@ -721,7 +730,13 @@ class _SettingsScreenState extends State<SettingsScreen>
           onPressed: () {
             SharePlus.instance.share(
               ShareParams(
-                files: [XFile(result.file.path)],
+                files: [
+                  XFile.fromData(
+                    Uint8List.fromList(utf8.encode(result.content)),
+                    name: result.fileName,
+                    mimeType: 'text/csv',
+                  ),
+                ],
                 subject: 'Transactions Export',
               ),
             );

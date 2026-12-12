@@ -2,6 +2,15 @@ name: Build Test APK
 
 on:
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "Select build mode"
+        required: true
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
 
 permissions:
   contents: read
@@ -30,7 +39,6 @@ jobs:
         with:
           channel: stable
           cache: true
-          # flutter-version: 3.50.0
           flutter-version-file: pubspec.yaml
 
       - name: Install dependencies
@@ -46,13 +54,14 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: flutter build apk --flavor beta --debug --target-platform android-arm64 --build-number ${{ github.run_number }}
+        run: flutter build apk --no-pub --flavor beta --${{ inputs.build_mode }} \
+          --target-platform android-arm64 --build-number ${{ github.run_number }} --split-per-abi
 
       - name: ✏️ Rename APK
         run: |
           DIR=build/app/outputs/flutter-apk
-          SOURCE="$DIR/app-beta-debug.apk"
-          DEST="$DIR/Expendi-Note-test-${{ github.run_number }}-arm64.apk"
+          SOURCE="$DIR/app-beta-${{ inputs.build_mode }}.apk"
+          DEST="$DIR/Expendi-Note-test-${{ github.run_number }}-${{ inputs.build_mode }}-arm64.apk"
 
           if [ ! -f "$SOURCE" ]; then
             echo "::error::APK not found: $SOURCE"
@@ -67,7 +76,7 @@ jobs:
       - name: 🚀 Upload Test APK
         uses: actions/upload-artifact@v7
         with:
-          name: Expendi-Note-Test-${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/Expendi-Note-test-${{ github.run_number }}-arm64.apk
+          name: Expendi-Note-Test-${{ github.run_number }}-${{ inputs.build_mode }}
+          path: build/app/outputs/flutter-apk/Expendi-Note-test-${{ github.run_number }}-${{ inputs.build_mode }}-arm64.apk
           if-no-files-found: error
           archive: false

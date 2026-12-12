@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:csv/csv.dart';
 import 'package:intl/intl.dart';
 
@@ -8,10 +6,17 @@ import '../utils/file_export_helper.dart';
 import '../utils/logger.dart';
 
 class ExportResult {
-  final File file;
+  final String savedLocation;
   final String displayPath;
+  final String fileName;
+  final String content;
 
-  const ExportResult({required this.file, required this.displayPath});
+  const ExportResult({
+    required this.savedLocation,
+    required this.displayPath,
+    required this.fileName,
+    required this.content,
+  });
 }
 
 class ExportService {
@@ -19,6 +24,7 @@ class ExportService {
     List<txmodel.Transaction> transactions,
   ) async {
     AppLogger.info('Exporting ${transactions.length} transactions to CSV...');
+
     try {
       final List<List<dynamic>> rows = [];
 
@@ -39,7 +45,7 @@ class ExportService {
       final timeFormat = DateFormat('HH:mm:ss');
       final dateTimeFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-      // Populate rows using normalized Transaction schema fields
+      // Populate rows using normalized Transaction schema fields.
       for (final t in transactions) {
         rows.add([
           t.id ?? '',
@@ -59,12 +65,18 @@ class ExportService {
       final dateStamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
       final fileName = 'expendinote_transactions_$dateStamp.csv';
 
-      final file = await FileExportHelper.saveToDownloads(fileName, csvString);
+      final savedLocation = await FileExportHelper.saveToDownloads(
+        fileName,
+        csvString,
+      );
 
-      AppLogger.info('CSV export completed successfully at ${file.path}');
+      AppLogger.info('CSV export completed successfully at $savedLocation');
+
       return ExportResult(
-        file: file,
+        savedLocation: savedLocation,
         displayPath: 'Downloads/ExpendiNote/$fileName',
+        fileName: fileName,
+        content: csvString,
       );
     } catch (e, stackTrace) {
       AppLogger.error('CSV export failed', e, stackTrace);

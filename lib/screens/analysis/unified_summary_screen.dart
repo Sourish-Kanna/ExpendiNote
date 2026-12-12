@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -72,14 +74,18 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
           IconButton(
             icon: const Icon(Icons.share),
             tooltip: 'Share CSV',
+
             onPressed: () async {
               if (_allSpendings.isEmpty) {
                 AppSnackBar.show(context, message: 'No data to export');
                 return;
               }
+
               try {
                 final result = await ExportService().exportToCSV(_allSpendings);
+
                 if (!context.mounted) return;
+
                 AppSnackBar.show(
                   context,
                   message:
@@ -90,7 +96,13 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     onPressed: () {
                       SharePlus.instance.share(
                         ShareParams(
-                          files: [XFile(result.file.path)],
+                          files: [
+                            XFile.fromData(
+                              utf8.encode(result.content),
+                              name: result.fileName,
+                              mimeType: 'text/csv',
+                            ),
+                          ],
                           subject: 'Transactions Export',
                         ),
                       );
@@ -99,6 +111,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 );
               } catch (e) {
                 if (!context.mounted) return;
+
                 AppSnackBar.show(context, message: 'CSV export failed: $e');
               }
             },

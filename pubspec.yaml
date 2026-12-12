@@ -1,7 +1,7 @@
 name: expend_note
 description: "An App to track daily spending and analyze it"
 publish_to: 'none'
-version: 2.0.5+1
+version: 2.0.6
 
 environment:
   sdk: ^3.14.0
@@ -13,6 +13,7 @@ dependencies:
   cupertino_icons: ^2.0.0
   dynamic_color: ^2.1.0
   file_picker: ^13.3.3
+  file_saver: ^0.7.0
   fl_chart: ^1.3.1
   flutter:
     sdk: flutter

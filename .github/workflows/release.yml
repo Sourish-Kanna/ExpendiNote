@@ -36,8 +36,11 @@ jobs:
         with:
           channel: stable
           cache: true
-          # flutter-version: 3.50.0
           flutter-version-file: pubspec.yaml
+
+      - name: Install dependencies
+        run:
+          flutter pub get
 
       - name: 🔐 Decode keystore
         run: |
@@ -50,13 +53,24 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          flutter build apk --flavor "$FLAVOR" --split-per-abi --target-platform android-arm64 --release \
+          flutter build apk --no-pub --flavor "$FLAVOR" --split-per-abi --target-platform android-arm64 --release \
             --build-name "${TAG#v}" --build-number "${{ github.run_number }}"
 
       - name: ✏️ Rename APK
         run: |
           DIR=build/app/outputs/flutter-apk
-          mv "$DIR/app-arm64-v8a-$FLAVOR-release.apk" "$DIR/Expendi-Note-${TAG}-arm64.apk"
+          SOURCE="$DIR/app-arm64-v8a-${FLAVOR}-release.apk"
+          DEST="$DIR/Expendi-Note-${TAG}-arm64.apk"
+          
+          if [ ! -f "$SOURCE" ]; then
+            echo "::error::APK not found: $SOURCE"
+            echo "Available APK files:"
+            find "$DIR" -maxdepth 1 -type f -name "*.apk" -print
+            exit 1
+          fi
+
+          mv "$SOURCE" "$DEST"
+          ls -lh "$DEST"  
 
       - name: 🚀 Upload to GitHub Release
         uses: softprops/action-gh-release@v3
@@ -73,7 +87,7 @@ jobs:
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          status: ${{ (needs.verify.result == 'success' && needs.android-release.result == 'success') && 'success' || (contains(needs.*.result, 'cancelled') && 'cancelled' || 'failure') }}
+          status: ${{ contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.verify.result == 'success' && needs.android-release.result == 'success') && 'success' || 'failure' }}
           nodetail: true
           title: "Expendi Note ${{ github.event.release.tag_name }}"
           description: |
@@ -86,5 +100,5 @@ jobs:
             
             [Download release](${{ github.event.release.html_url }})
             [View workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-          color: ${{ (needs.verify.result == 'success' && needs.android-release.result == 'success') && '0x2ecc71' || (contains(needs.*.result, 'cancelled') && 'cancelled' || '0x95a5a6') }}
+          color: ${{ contains(needs.*.result, 'cancelled') && '0x95a5a6' || (needs.verify.result == 'success' && needs.android-release.result == 'success') && '0x2ecc71' || '0xe74c3c' }}
           url: ${{ github.event.release.html_url }}

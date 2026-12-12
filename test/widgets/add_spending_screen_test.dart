@@ -152,10 +152,7 @@ void main() {
 
       await tester.tap(find.text('Food'));
       await tester.pump();
-      await tester.enterText(
-        find.widgetWithText(TextFormField, '0.00'),
-        '100',
-      );
+      await tester.enterText(find.widgetWithText(TextFormField, '0.00'), '100');
 
       final saveBtn = find.widgetWithText(FilledButton, 'Save Spending');
       await tester.ensureVisible(saveBtn);

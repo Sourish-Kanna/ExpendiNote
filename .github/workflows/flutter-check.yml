@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   workflow_call:
 
-permissions: 
+permissions:
   contents: read
 
 concurrency:
@@ -34,19 +34,18 @@ jobs:
         with:
           channel: stable
           cache: true
-          # flutter-version: 3.50.0
           flutter-version-file: pubspec.yaml
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze --no-fatal-infos --no-pub
 
       - name: Run tests
         run: |
           if [ -d test ] && find test -type f -name '*_test.dart' -print -quit | grep -q .; then
-            flutter test
+            flutter test --no-pub
           else
             echo "::notice::No Flutter tests found; skipping."
           fi
