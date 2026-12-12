@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:expend_note/models/weekly_report.dart';
+import 'package:expend_note/services/weekly_spending_calculator.dart';
 import 'package:expend_note/utils/logger.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -133,12 +135,78 @@ class NotificationService {
     return true;
   }
 
+  /// Formats notification title and body text based on calculated [WeeklyReport].
+  static ({String title, String body}) formatWeeklyNotificationContent(
+    WeeklyReport report,
+  ) {
+    const title = 'Your Weekly Spending Report';
+
+    if (report.latestWeekTransactionCount == 0 ||
+        report.latestWeekTotal == 0.0) {
+      return (
+        title: title,
+        body: 'No eligible spending recorded for last week.',
+      );
+    }
+
+    final latestStr = '₹${report.latestWeekTotal.toStringAsFixed(2)}';
+    final previousStr = '₹${report.previousWeekTotal.toStringAsFixed(2)}';
+
+    String comparisonText;
+    switch (report.direction) {
+      case SpendingDirection.startedFromZero:
+        comparisonText = 'You spent $latestStr last week.';
+        break;
+      case SpendingDirection.increased:
+        final pctStr = report.percentageDifference != null
+            ? '${report.percentageDifference!.toStringAsFixed(0)}%'
+            : '';
+        comparisonText = pctStr.isNotEmpty
+            ? 'You spent $latestStr last week, up $pctStr from $previousStr.'
+            : 'You spent $latestStr last week, up from $previousStr.';
+        break;
+      case SpendingDirection.decreased:
+        final pctStr = report.percentageDifference != null
+            ? '${report.percentageDifference!.abs().toStringAsFixed(0)}%'
+            : '';
+        comparisonText = pctStr.isNotEmpty
+            ? 'You spent $latestStr last week, down $pctStr from $previousStr.'
+            : 'You spent $latestStr last week, down from $previousStr.';
+        break;
+      case SpendingDirection.unchanged:
+        comparisonText = report.previousWeekTotal > 0
+            ? 'You spent $latestStr last week, same as the previous week.'
+            : 'You spent $latestStr last week.';
+        break;
+    }
+
+    return (title: title, body: comparisonText);
+  }
+
   Future<void> scheduleWeeklyNotification() async {
     await initialize();
 
     final scheduledDate = _nextSundayAt10AM();
 
     AppLogger.info('Scheduling weekly notification for $scheduledDate.');
+
+    WeeklyReport? report;
+    try {
+      report = await WeeklySpendingCalculator.calculateWeeklyReport();
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Failed to calculate weekly report for notification',
+        e,
+        stackTrace,
+      );
+    }
+
+    final content = report != null
+        ? formatWeeklyNotificationContent(report)
+        : (
+            title: 'Your Weekly Spending Report',
+            body: 'Your spending summary for the previous week is ready.',
+          );
 
     await _notifications.zonedSchedule(
       id: weeklyNotificationId,
@@ -156,11 +224,13 @@ class NotificationService {
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      title: 'Your Weekly Spending Report',
-      body: 'Your spending summary for the previous week is ready.',
+      title: content.title,
+      body: content.body,
     );
 
-    AppLogger.info('Weekly notification scheduled.');
+    AppLogger.info(
+      'Weekly notification scheduled with body: "${content.body}".',
+    );
   }
 
   tz.TZDateTime _nextSundayAt10AM() {
@@ -217,14 +287,30 @@ class NotificationService {
   }
 
   /// Test notification helper.
-  Future<void> showWeeklyNotification({
-    required String title,
-    required String body,
-  }) async {
+  Future<void> showWeeklyNotification({String? title, String? body}) async {
+    String finalTitle = title ?? 'Your Weekly Spending Report';
+    String finalBody =
+        body ?? 'Your spending summary for the previous week is ready.';
+
+    if (title == null || body == null) {
+      try {
+        final report = await WeeklySpendingCalculator.calculateWeeklyReport();
+        final content = formatWeeklyNotificationContent(report);
+        if (title == null) finalTitle = content.title;
+        if (body == null) finalBody = content.body;
+      } catch (e, stackTrace) {
+        AppLogger.error(
+          'Failed to calculate report for test notification',
+          e,
+          stackTrace,
+        );
+      }
+    }
+
     await _notifications.show(
       id: 2,
-      title: title,
-      body: body,
+      title: finalTitle,
+      body: finalBody,
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           weeklyChannelId,

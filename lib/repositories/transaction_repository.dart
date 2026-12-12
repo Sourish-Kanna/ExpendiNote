@@ -164,4 +164,32 @@ class TransactionRepository {
       'Updated includeInSpendingAnalysis=$include for transactions in category ID: $categoryId',
     );
   }
+
+  /// Returns transactions within the date range `[startDate, endDate)` (startDate inclusive, endDate exclusive)
+  /// that satisfy both transaction-level and category-level spending analysis eligibility rules.
+  static Future<List<Transaction>> getEligibleTransactionsInDateRange({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final db = await _dbService.database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      '''
+      SELECT t.*, 
+             c.${DbCols.name} AS categoryName,
+             c.${DbCols.icon} AS categoryIcon,
+             c.${DbCols.color} AS categoryColor
+      FROM ${DbTables.transactions} t 
+      LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
+      WHERE t.${DbCols.date} >= ? 
+        AND t.${DbCols.date} < ? 
+        AND t.${DbCols.includeInSpendingAnalysis} = 1 
+        AND c.${DbCols.includeInSpendingAnalysis} = 1
+      ORDER BY t.${DbCols.date} DESC, t.${DbCols.id} DESC
+      ''',
+      [startDate.toIso8601String(), endDate.toIso8601String()],
+    );
+    return maps.map((m) => Transaction.fromMap(m)).where((tx) {
+      return !tx.date.isBefore(startDate) && tx.date.isBefore(endDate);
+    }).toList();
+  }
 }
