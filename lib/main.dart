@@ -17,7 +17,15 @@ void main() async {
 
   final themeController = AppThemeController();
 
-  await NotificationService.instance.initialize();
+  try {
+    await NotificationService.instance.initialize();
+  } catch (e, stackTrace) {
+    AppLogger.error(
+      'Notification service initialization failed.',
+      e,
+      stackTrace,
+    );
+  }
 
   runApp(MyApp(themeController: themeController));
 }
@@ -170,11 +178,18 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper>
     final notificationsEnabled =
         await SettingsRepository.areWeeklyNotificationsEnabled();
 
-    await NotificationService.instance.synchronizeWeeklyNotifications(
-      enabled: notificationsEnabled,
-    );
-
-    AppLogger.info('App resumed lifecycle sync completed.');
+    try {
+      await NotificationService.instance.synchronizeWeeklyNotifications(
+        enabled: notificationsEnabled,
+      );
+      AppLogger.info('App resumed lifecycle sync completed.');
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Notification synchronization failed on app resume.',
+        e,
+        stackTrace,
+      );
+    }
   }
 
   Future<void> _initializeApp() async {
@@ -186,9 +201,17 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper>
     final notificationsEnabled =
         await SettingsRepository.areWeeklyNotificationsEnabled();
 
-    await NotificationService.instance.synchronizeWeeklyNotifications(
-      enabled: notificationsEnabled,
-    );
+    try {
+      await NotificationService.instance.synchronizeWeeklyNotifications(
+        enabled: notificationsEnabled,
+      );
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Notification synchronization failed during app initialization.',
+        e,
+        stackTrace,
+      );
+    }
 
     AppLogger.info('Application initialization completed.');
   }
