@@ -10,6 +10,9 @@ class SettingsRepository {
   static const String weeklyNotificationsEnabledKey =
       'weekly_notifications_enabled';
 
+  static const String hasRequestedNotificationPermissionKey =
+      'has_requested_notification_permission';
+
   static const String lastAppOpenedAtKey = 'last_app_opened_at';
 
   static DatabaseService get _dbService => DatabaseService.instance;
@@ -82,6 +85,16 @@ class SettingsRepository {
     required bool enabled,
   }) async {
     await setBool(weeklyNotificationsEnabledKey, enabled);
+  }
+
+  static Future<bool> hasRequestedNotificationPermission() async {
+    return getBool(hasRequestedNotificationPermissionKey, defaultValue: false);
+  }
+
+  static Future<void> setHasRequestedNotificationPermission({
+    required bool requested,
+  }) async {
+    await setBool(hasRequestedNotificationPermissionKey, requested);
   }
 
   static Future<void> updateLastAppOpenedAt() async {

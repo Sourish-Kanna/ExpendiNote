@@ -390,14 +390,10 @@ class DatabaseService {
 
     for (final entry in columnsToAdd.entries) {
       if (!existingColumns.contains(entry.key)) {
-        try {
-          await db.execute(
-            'ALTER TABLE ${DbTables.categories} ADD COLUMN ${entry.key} ${entry.value}',
-          );
-          AppLogger.info('Added column ${entry.key} to ${DbTables.categories}');
-        } catch (e) {
-          AppLogger.error('Failed to add column ${entry.key}: $e');
-        }
+        await db.execute(
+          'ALTER TABLE ${DbTables.categories} ADD COLUMN ${entry.key} ${entry.value}',
+        );
+        AppLogger.info('Added column ${entry.key} to ${DbTables.categories}');
       } else {
         AppLogger.debug(
           'Column ${entry.key} already exists in ${DbTables.categories}; skipping.',

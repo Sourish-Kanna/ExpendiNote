@@ -278,5 +278,56 @@ void main() {
       )).first;
       expect(cat3[DbCols.icon], equals('shopping_bag'));
     });
+
+    test('propagates v2 -> v3 ALTER TABLE failure and prevents version advancement', () async {
+      final dbPath = await getDatabasesPath();
+      final path = p.join(dbPath, DbConfig.databaseFile);
+
+      // Create a v2 database where `categories` is a VIEW so PRAGMA table_info
+      // succeeds, but ALTER TABLE categories ADD COLUMN deterministically fails.
+      final v2db = await openDatabase(
+        path,
+        version: 2,
+        onCreate: (db, version) async {
+          await db.execute('''
+              CREATE TABLE categories_backing (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ${DbCols.name} TEXT NOT NULL,
+                ${DbCols.createdAt} TEXT NOT NULL
+              )
+            ''');
+          await db.execute('''
+              CREATE VIEW ${DbTables.categories} AS
+              SELECT id, ${DbCols.name}, ${DbCols.createdAt}
+              FROM categories_backing
+            ''');
+        },
+      );
+      await v2db.close();
+
+      await expectLater(
+        DatabaseService.instance.database,
+        throwsA(isA<DatabaseException>()),
+      );
+
+      // Verify user_version did not advance beyond 2
+      final reopened = await databaseFactory.openDatabase(path);
+      try {
+        final versionResult = await reopened.rawQuery('PRAGMA user_version');
+        expect(versionResult.first['user_version'], equals(2));
+
+        // Verify schema was not partially modified
+        final tableInfo = await reopened.rawQuery(
+          'PRAGMA table_info(${DbTables.categories})',
+        );
+        final columns = tableInfo.map((c) => c['name'] as String).toSet();
+        expect(columns, isNot(contains(DbCols.icon)));
+        expect(columns, isNot(contains(DbCols.color)));
+        expect(columns, isNot(contains(DbCols.isPinned)));
+        expect(columns, isNot(contains(DbCols.isArchived)));
+      } finally {
+        await reopened.close();
+      }
+    });
   });
 }
