@@ -5,6 +5,7 @@ import '../../repositories/category_repository.dart';
 import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
+import '../../widgets/app_snackbar.dart';
 
 class MergeCategoryScreen extends StatefulWidget {
   final Category sourceCategory;
@@ -91,9 +92,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load categories: $e')),
-        );
+        AppSnackBar.show(context, message: 'Failed to load categories: $e');
       }
     }
   }
@@ -142,9 +141,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
       } catch (e) {
         if (mounted) {
           setState(() => _isLoading = false);
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Merge failed: $e')));
+          AppSnackBar.show(context, message: 'Merge failed: $e');
         }
       }
     }

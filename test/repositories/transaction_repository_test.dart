@@ -88,49 +88,46 @@ void main() {
       },
     );
 
-    test(
-      'updateTransaction modifies transaction fields and throws when ID is null',
-      () async {
-        final catId = await CategoryRepository.createCategory(
-          Category(name: 'Bills'),
-        );
-        final id = await TransactionRepository.insertTransaction(
-          Transaction(
-            title: 'Electric',
-            amount: 1000.0,
-            date: DateTime.now(),
-            categoryId: catId,
-          ),
-        );
-
-        final updatedTx = Transaction(
-          id: id,
-          title: 'Electricity Bill',
-          amount: 1250.0,
+    test('updateTransaction modifies transaction fields and throws when ID is null', () async {
+      final catId = await CategoryRepository.createCategory(
+        Category(name: 'Bills'),
+      );
+      final id = await TransactionRepository.insertTransaction(
+        Transaction(
+          title: 'Electric',
+          amount: 1000.0,
           date: DateTime.now(),
           categoryId: catId,
-          description: 'March bill',
-        );
+        ),
+      );
 
-        final rows = await TransactionRepository.updateTransaction(updatedTx);
-        expect(rows, equals(1));
+      final updatedTx = Transaction(
+        id: id,
+        title: 'Electricity Bill',
+        amount: 1250.0,
+        date: DateTime.now(),
+        categoryId: catId,
+        description: 'March bill',
+      );
 
-        final fetched = await TransactionRepository.getById(id);
-        expect(fetched!.title, equals('Electricity Bill'));
-        expect(fetched.amount, equals(1250.0));
-        expect(fetched.description, equals('March bill'));
+      final rows = await TransactionRepository.updateTransaction(updatedTx);
+      expect(rows, equals(1));
 
-        final noIdTx = Transaction(
-          title: 'No ID',
-          amount: 100.0,
-          date: DateTime.now(),
-        );
-        expect(
-          () => TransactionRepository.updateTransaction(noIdTx),
-          throwsArgumentError,
-        );
-      },
-    );
+      final fetched = await TransactionRepository.getById(id);
+      expect(fetched!.title, equals('Electricity Bill'));
+      expect(fetched.amount, equals(1250.0));
+      expect(fetched.description, equals('March bill'));
+
+      final noIdTx = Transaction(
+        title: 'No ID',
+        amount: 100.0,
+        date: DateTime.now(),
+      );
+      expect(
+        () => TransactionRepository.updateTransaction(noIdTx),
+        throwsArgumentError,
+      );
+    });
 
     test(
       'getAllTransactions supports limit, offset, and orders by date DESC',
@@ -192,56 +189,53 @@ void main() {
       expect(fetched.categoryName, isNull);
     });
 
-    test(
-      'searchTransactions matches title, description, or category name case-insensitively',
-      () async {
-        final foodId = await CategoryRepository.createCategory(
-          Category(name: 'Food'),
-        );
-        final bookId = await CategoryRepository.createCategory(
-          Category(name: 'Education'),
-        );
+    test('searchTransactions matches title, description, or category name case-insensitively', () async {
+      final foodId = await CategoryRepository.createCategory(
+        Category(name: 'Food'),
+      );
+      final bookId = await CategoryRepository.createCategory(
+        Category(name: 'Education'),
+      );
 
-        await TransactionRepository.insertTransaction(
-          Transaction(
-            title: 'Starbucks Coffee',
-            amount: 250.0,
-            date: DateTime.now(),
-            categoryId: foodId,
-            description: 'Morning espresso',
-          ),
-        );
-        await TransactionRepository.insertTransaction(
-          Transaction(
-            title: 'Dart Book',
-            amount: 500.0,
-            date: DateTime.now(),
-            categoryId: bookId,
-            description: 'Programming guide',
-          ),
-        );
+      await TransactionRepository.insertTransaction(
+        Transaction(
+          title: 'Starbucks Coffee',
+          amount: 250.0,
+          date: DateTime.now(),
+          categoryId: foodId,
+          description: 'Morning espresso',
+        ),
+      );
+      await TransactionRepository.insertTransaction(
+        Transaction(
+          title: 'Dart Book',
+          amount: 500.0,
+          date: DateTime.now(),
+          categoryId: bookId,
+          description: 'Programming guide',
+        ),
+      );
 
-        // Match by title
-        final titleResults = await TransactionRepository.searchTransactions(
-          'starbucks',
-        );
-        expect(titleResults.length, equals(1));
-        expect(titleResults.first['title'], equals('Starbucks Coffee'));
+      // Match by title
+      final titleResults = await TransactionRepository.searchTransactions(
+        'starbucks',
+      );
+      expect(titleResults.length, equals(1));
+      expect(titleResults.first['title'], equals('Starbucks Coffee'));
 
-        // Match by description
-        final descResults = await TransactionRepository.searchTransactions(
-          'espresso',
-        );
-        expect(descResults.length, equals(1));
+      // Match by description
+      final descResults = await TransactionRepository.searchTransactions(
+        'espresso',
+      );
+      expect(descResults.length, equals(1));
 
-        // Match by category name
-        final catResults = await TransactionRepository.searchTransactions(
-          'education',
-        );
-        expect(catResults.length, equals(1));
-        expect(catResults.first['title'], equals('Dart Book'));
-      },
-    );
+      // Match by category name
+      final catResults = await TransactionRepository.searchTransactions(
+        'education',
+      );
+      expect(catResults.length, equals(1));
+      expect(catResults.first['title'], equals('Dart Book'));
+    });
 
     test('deleteTransaction removes record from database', () async {
       final id = await TransactionRepository.insertTransaction(
@@ -309,67 +303,61 @@ void main() {
         },
       );
 
-      test(
-        'Test 3 - Older transaction entered later appears after newer transaction date',
-        () async {
-          // ID 1 -> transaction date 2026-10-06
-          final id1 = await TransactionRepository.insertTransaction(
-            Transaction(
-              title: 'Newer Date Logged First',
-              amount: 100.0,
-              date: DateTime(2026, 10, 6),
-            ),
-          );
-          // ID 2 -> transaction date 2026-10-04 (inserted later)
-          final id2 = await TransactionRepository.insertTransaction(
-            Transaction(
-              title: 'Older Date Logged Later',
-              amount: 50.0,
-              date: DateTime(2026, 10, 4),
-            ),
-          );
+      test('Test 3 - Older transaction entered later appears after newer transaction date', () async {
+        // ID 1 -> transaction date 2026-10-06
+        final id1 = await TransactionRepository.insertTransaction(
+          Transaction(
+            title: 'Newer Date Logged First',
+            amount: 100.0,
+            date: DateTime(2026, 10, 6),
+          ),
+        );
+        // ID 2 -> transaction date 2026-10-04 (inserted later)
+        final id2 = await TransactionRepository.insertTransaction(
+          Transaction(
+            title: 'Older Date Logged Later',
+            amount: 50.0,
+            date: DateTime(2026, 10, 4),
+          ),
+        );
 
-          final all = await TransactionRepository.getAllTransactions();
-          expect(all.first.id, equals(id1));
-          expect(all.first.title, equals('Newer Date Logged First'));
-          expect(all.last.id, equals(id2));
-          expect(all.last.title, equals('Older Date Logged Later'));
-        },
-      );
+        final all = await TransactionRepository.getAllTransactions();
+        expect(all.first.id, equals(id1));
+        expect(all.first.title, equals('Newer Date Logged First'));
+        expect(all.last.id, equals(id2));
+        expect(all.last.title, equals('Older Date Logged Later'));
+      });
 
-      test(
-        'Test 4 - Pagination LIMIT and OFFSET operate against date DESC, id DESC',
-        () async {
-          final dateA = DateTime(2026, 10, 6);
-          final dateB = DateTime(2026, 10, 5);
+      test('Test 4 - Pagination LIMIT and OFFSET operate against date DESC, id DESC', () async {
+        final dateA = DateTime(2026, 10, 6);
+        final dateB = DateTime(2026, 10, 5);
 
-          final tx1 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'A1', amount: 10.0, date: dateA),
-          );
-          final tx2 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'A2', amount: 20.0, date: dateA),
-          );
-          final tx3 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'B1', amount: 30.0, date: dateB),
-          );
-          final tx4 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'B2', amount: 40.0, date: dateB),
-          );
+        final tx1 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'A1', amount: 10.0, date: dateA),
+        );
+        final tx2 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'A2', amount: 20.0, date: dateA),
+        );
+        final tx3 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'B1', amount: 30.0, date: dateB),
+        );
+        final tx4 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'B2', amount: 40.0, date: dateB),
+        );
 
-          // Expected full order: tx2 (A2), tx1 (A1), tx4 (B2), tx3 (B1)
-          final page1 = await TransactionRepository.getAllTransactions(
-            limit: 2,
-            offset: 0,
-          );
-          expect(page1.map((t) => t.id), equals([tx2, tx1]));
+        // Expected full order: tx2 (A2), tx1 (A1), tx4 (B2), tx3 (B1)
+        final page1 = await TransactionRepository.getAllTransactions(
+          limit: 2,
+          offset: 0,
+        );
+        expect(page1.map((t) => t.id), equals([tx2, tx1]));
 
-          final page2 = await TransactionRepository.getAllTransactions(
-            limit: 2,
-            offset: 2,
-          );
-          expect(page2.map((t) => t.id), equals([tx4, tx3]));
-        },
-      );
+        final page2 = await TransactionRepository.getAllTransactions(
+          limit: 2,
+          offset: 2,
+        );
+        expect(page2.map((t) => t.id), equals([tx4, tx3]));
+      });
 
       test(
         'Test 5 - searchTransactions follows date DESC, id DESC ordering',

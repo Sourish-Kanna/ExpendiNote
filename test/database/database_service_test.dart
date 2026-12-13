@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -89,38 +90,35 @@ void main() {
       expect(indexNames, contains('idx_categories_name'));
     });
 
-    test(
-      'seeds default categories with correct spending analysis settings on fresh install',
-      () async {
-        final db = await DatabaseService.instance.database;
+    test('seeds default categories with correct spending analysis settings on fresh install', () async {
+      final db = await DatabaseService.instance.database;
 
-        final categories = await db.query(DbTables.categories);
-        final names = categories.map((c) => c[DbCols.name] as String).toList();
+      final categories = await db.query(DbTables.categories);
+      final names = categories.map((c) => c[DbCols.name] as String).toList();
 
-        expect(
-          names,
-          containsAll([
-            'Food',
-            'Transport',
-            'Shopping',
-            'Bills',
-            'Entertainment',
-            'Healthcare',
-            'Investment',
-            'Others',
-          ]),
-        );
+      expect(
+        names,
+        containsAll([
+          'Food',
+          'Transport',
+          'Shopping',
+          'Bills',
+          'Entertainment',
+          'Healthcare',
+          'Investment',
+          'Others',
+        ]),
+      );
 
-        // Verify Investment has includeInSpendingAnalysis set to 0, Food set to 1
-        final investment = categories.firstWhere(
-          (c) => c[DbCols.name] == 'Investment',
-        );
-        expect(investment[DbCols.includeInSpendingAnalysis], equals(0));
+      // Verify Investment has includeInSpendingAnalysis set to 0, Food set to 1
+      final investment = categories.firstWhere(
+        (c) => c[DbCols.name] == 'Investment',
+      );
+      expect(investment[DbCols.includeInSpendingAnalysis], equals(0));
 
-        final food = categories.firstWhere((c) => c[DbCols.name] == 'Food');
-        expect(food[DbCols.includeInSpendingAnalysis], equals(1));
-      },
-    );
+      final food = categories.firstWhere((c) => c[DbCols.name] == 'Food');
+      expect(food[DbCols.includeInSpendingAnalysis], equals(1));
+    });
 
     test('enforces NOCASE uniqueness on category names', () async {
       final db = await DatabaseService.instance.database;

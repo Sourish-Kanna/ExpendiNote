@@ -63,23 +63,20 @@ void main() {
       expect(validationError, isNull);
     });
 
-    test(
-      'Throws UnsupportedExportVersionException when export_version > current supported version',
-      () {
-        final futureBackup = {
-          'format': 'ExpendiNote Backup',
-          'export_version': 99,
-          'app_version': '99.0.0',
-          'exported_at': '2030-01-01T00:00:00Z',
-          'data': {'categories': [], 'transactions': [], 'settings': []},
-        };
+    test('Throws UnsupportedExportVersionException when export_version > current supported version', () {
+      final futureBackup = {
+        'format': 'ExpendiNote Backup',
+        'export_version': 99,
+        'app_version': '99.0.0',
+        'exported_at': '2030-01-01T00:00:00Z',
+        'data': {'categories': [], 'transactions': [], 'settings': []},
+      };
 
-        expect(
-          () => ExportMigrationService.migrateToLatest(futureBackup),
-          throwsA(isA<UnsupportedExportVersionException>()),
-        );
-      },
-    );
+      expect(
+        () => ExportMigrationService.migrateToLatest(futureBackup),
+        throwsA(isA<UnsupportedExportVersionException>()),
+      );
+    });
 
     test('Validates backup data structure correctly', () {
       final validMap = {
@@ -229,14 +226,16 @@ void main() {
         });
 
         var catCount =
-            (await db.rawQuery(
-                  'SELECT COUNT(*) FROM ${DbTables.categories}',
-                )).first.values.first
+            (await db.rawQuery('SELECT COUNT(*) FROM ${DbTables.categories}'))
+                    .first
+                    .values
+                    .first
                 as int;
         var txCount =
-            (await db.rawQuery(
-                  'SELECT COUNT(*) FROM ${DbTables.transactions}',
-                )).first.values.first
+            (await db.rawQuery('SELECT COUNT(*) FROM ${DbTables.transactions}'))
+                    .first
+                    .values
+                    .first
                 as int;
         expect(catCount, equals(1));
         expect(txCount, equals(1));
@@ -266,14 +265,16 @@ void main() {
         });
 
         catCount =
-            (await db.rawQuery(
-                  'SELECT COUNT(*) FROM ${DbTables.categories}',
-                )).first.values.first
+            (await db.rawQuery('SELECT COUNT(*) FROM ${DbTables.categories}'))
+                    .first
+                    .values
+                    .first
                 as int;
         txCount =
-            (await db.rawQuery(
-                  'SELECT COUNT(*) FROM ${DbTables.transactions}',
-                )).first.values.first
+            (await db.rawQuery('SELECT COUNT(*) FROM ${DbTables.transactions}'))
+                    .first
+                    .values
+                    .first
                 as int;
         expect(catCount, equals(1));
         expect(txCount, equals(1));
@@ -359,67 +360,64 @@ void main() {
       },
     );
 
-    test(
-      'Replace removes existing transactions and custom categories but preserves defaults',
-      () async {
-        await seedDefaultCategories();
-        final foodId =
-            (await db.query(
-                  DbTables.categories,
-                  where: '${DbCols.name} = ?',
-                  whereArgs: ['Food'],
-                )).first[DbCols.id]
-                as int;
-
-        await db.insert(DbTables.categories, {
-          DbCols.name: 'Old Custom',
-          DbCols.createdAt: DateTime.now().toIso8601String(),
-        });
-        await db.insert(DbTables.transactions, {
-          DbCols.title: 'Existing',
-          DbCols.amount: 10.0,
-          DbCols.date: '2026-09-01T10:00:00Z',
-          DbCols.categoryId: foodId,
-          DbCols.createdAt: DateTime.now().toIso8601String(),
-        });
-
-        final backup = ExportMigrationService.migrateToLatest([
-          {
-            'id': 200,
-            'title': 'Imported',
-            'amount': 25.0,
-            'date': '2026-09-03T10:00:00Z',
-            'category': 'Food',
-          },
-        ]);
-
-        final restored = await ImportService().restoreMigratedData(
-          backup,
-          mode: RestoreMode.replaceExistingTransactions,
-          database: db,
-        );
-
-        expect(restored, equals(1));
-        expect((await db.query(DbTables.transactions)).length, equals(1));
-        expect(
+    test('Replace removes existing transactions and custom categories but preserves defaults', () async {
+      await seedDefaultCategories();
+      final foodId =
           (await db.query(
-            DbTables.transactions,
-            where: '${DbCols.title} = ?',
-            whereArgs: ['Imported'],
-          )).length,
-          equals(1),
-        );
-        expect(
-          (await db.query(
-            DbTables.categories,
-            where: '${DbCols.name} = ?',
-            whereArgs: ['Old Custom'],
-          )).isEmpty,
-          isTrue,
-        );
-        expect((await db.query(DbTables.categories)).length, equals(8));
-      },
-    );
+                DbTables.categories,
+                where: '${DbCols.name} = ?',
+                whereArgs: ['Food'],
+              )).first[DbCols.id]
+              as int;
+
+      await db.insert(DbTables.categories, {
+        DbCols.name: 'Old Custom',
+        DbCols.createdAt: DateTime.now().toIso8601String(),
+      });
+      await db.insert(DbTables.transactions, {
+        DbCols.title: 'Existing',
+        DbCols.amount: 10.0,
+        DbCols.date: '2026-09-01T10:00:00Z',
+        DbCols.categoryId: foodId,
+        DbCols.createdAt: DateTime.now().toIso8601String(),
+      });
+
+      final backup = ExportMigrationService.migrateToLatest([
+        {
+          'id': 200,
+          'title': 'Imported',
+          'amount': 25.0,
+          'date': '2026-09-03T10:00:00Z',
+          'category': 'Food',
+        },
+      ]);
+
+      final restored = await ImportService().restoreMigratedData(
+        backup,
+        mode: RestoreMode.replaceExistingTransactions,
+        database: db,
+      );
+
+      expect(restored, equals(1));
+      expect((await db.query(DbTables.transactions)).length, equals(1));
+      expect(
+        (await db.query(
+          DbTables.transactions,
+          where: '${DbCols.title} = ?',
+          whereArgs: ['Imported'],
+        )).length,
+        equals(1),
+      );
+      expect(
+        (await db.query(
+          DbTables.categories,
+          where: '${DbCols.name} = ?',
+          whereArgs: ['Old Custom'],
+        )).isEmpty,
+        isTrue,
+      );
+      expect((await db.query(DbTables.categories)).length, equals(8));
+    });
 
     test(
       'Legacy backup with incomplete category list keeps default categories',

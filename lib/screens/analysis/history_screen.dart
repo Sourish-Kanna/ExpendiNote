@@ -141,9 +141,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     String title = 'History';
     if (widget.filterDate != null) {
-      title = DateFormat(
-        'EEEE, MMM dd',
-      ).format(DateTime.parse(widget.filterDate!));
+      title = DateFormat('EEEE, MMM dd')
+          .format(DateTime.parse(widget.filterDate!));
     } else if (widget.filterCategory != null) {
       title = widget.filterCategory!;
     } else if (widget.filterMonth != null) {

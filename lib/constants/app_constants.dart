@@ -13,6 +13,14 @@ class AppConstants {
     return _cachedVersion;
   }
 
+  /// Returns the current app package name (e.g. 'com.sourish.expend_note').
+  static String get packageName {
+    if (_packageInfo != null) {
+      return _packageInfo!.packageName;
+    }
+    return 'com.sourish.expend_note';
+  }
+
   /// Returns the underlying [PackageInfo] instance if loaded.
   static PackageInfo? get packageInfo => _packageInfo;
 

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:intl/intl.dart';
 
@@ -12,14 +11,22 @@ import '../utils/file_export_helper.dart';
 import '../utils/logger.dart';
 
 class BackupExportResult {
-  final File file;
+  final String savedLocation;
   final String displayPath;
+  final String fileName;
+  final String content;
 
-  const BackupExportResult({required this.file, required this.displayPath});
+  const BackupExportResult({
+    required this.savedLocation,
+    required this.displayPath,
+    required this.fileName,
+    required this.content,
+  });
 }
 
 class BackupService {
-  /// Builds the Export Version 1 backup map structure from current database contents.
+  /// Builds the Export Version 1 backup map structure
+  /// from current database contents.
   Future<Map<String, dynamic>> buildBackupData() async {
     final categories = await CategoryRepository.getAllCategories(
       includeArchived: true,
@@ -31,6 +38,7 @@ class BackupService {
 
     final categoriesJson = categories.map((c) {
       final map = c.toMap();
+
       return {
         'id': map[DbCols.id],
         'name': map[DbCols.name],
@@ -75,22 +83,31 @@ class BackupService {
     };
   }
 
-  /// Creates a timestamped JSON backup file in Downloads/ExpendiNote.
+  /// Creates a timestamped JSON backup file
+  /// in Downloads/ExpendiNote.
   Future<BackupExportResult> createBackupFile() async {
     AppLogger.info('Generating JSON backup file...');
+
     final backupData = await buildBackupData();
+
     const encoder = JsonEncoder.withIndent('  ');
     final jsonString = encoder.convert(backupData);
 
     final dateStamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final fileName = 'expendinote_backup_$dateStamp.json';
 
-    final file = await FileExportHelper.saveToDownloads(fileName, jsonString);
+    final savedLocation = await FileExportHelper.saveToDownloads(
+      fileName,
+      jsonString,
+    );
 
-    AppLogger.info('JSON backup created at ${file.path}');
+    AppLogger.info('JSON backup created at $savedLocation');
+
     return BackupExportResult(
-      file: file,
+      savedLocation: savedLocation,
       displayPath: 'Downloads/ExpendiNote/$fileName',
+      fileName: fileName,
+      content: jsonString,
     );
   }
 }

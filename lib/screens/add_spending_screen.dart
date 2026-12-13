@@ -11,6 +11,7 @@ import '../theme/app_dimensions.dart';
 import '../theme/app_shapes.dart';
 import '../utils/color_utils.dart';
 import '../utils/icon_utils.dart';
+import '../widgets/app_snackbar.dart';
 import 'category/category_management_screen.dart';
 
 class AddSpendingScreen extends StatefulWidget {
@@ -23,6 +24,8 @@ class AddSpendingScreen extends StatefulWidget {
 
 class _AddSpendingScreenState extends State<AddSpendingScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _categoryKey = GlobalKey();
+  final _titleKey = GlobalKey();
   late TextEditingController _titleController;
   late TextEditingController _amountController;
   late TextEditingController _descriptionController;
@@ -126,20 +129,49 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
   }
 
   void _saveSpending() async {
-    final isFormValid = _formKey.currentState!.validate();
+    final amountText = _amountController.text.trim();
+    if (amountText.isEmpty) {
+      _amountFocusNode.requestFocus();
+      _formKey.currentState!.validate();
+      AppSnackBar.show(context, message: 'Please enter an amount');
+      return;
+    }
+
+    final amount = double.tryParse(amountText);
+    if (amount == null || amount <= 0) {
+      _amountFocusNode.requestFocus();
+      _formKey.currentState!.validate();
+      AppSnackBar.show(
+        context,
+        message: 'Please enter a valid number greater than 0',
+      );
+      return;
+    }
+
+    final titleText = _titleController.text.trim();
+    if (titleText.isEmpty) {
+      _titleFocusNode.requestFocus();
+      await _ensureVisible(_titleKey);
+      if (!mounted) return;
+      _formKey.currentState!.validate();
+      AppSnackBar.show(context, message: 'Please enter a title');
+      return;
+    }
 
     if (_selectedCategoryId == null) {
       setState(() {
         _showCategoryError = true;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please explicitly select a category before saving.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      await _ensureVisible(_categoryKey);
+      if (!mounted) return;
+      AppSnackBar.show(
+        context,
+        message: 'Please explicitly select a category before saving.',
       );
       return;
     }
+
+    final isFormValid = _formKey.currentState!.validate();
 
     if (isFormValid) {
       final tx = txmodel.Transaction(
@@ -164,6 +196,17 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
         Navigator.pop(context, true);
       }
     }
+  }
+
+  Future<void> _ensureVisible(GlobalKey targetKey) async {
+    final targetContext = targetKey.currentContext;
+    if (targetContext == null) return;
+
+    await Scrollable.ensureVisible(
+      targetContext,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   void _presentDatePicker() {
@@ -315,9 +358,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             }
                             return null;
                           },
-                          onFieldSubmitted: (_) => FocusScope.of(
-                            context,
-                          ).requestFocus(_titleFocusNode),
+                          onFieldSubmitted: (_) =>
+                              FocusScope.of(context)
+                                  .requestFocus(_titleFocusNode),
                         ),
                       ],
                     ),
@@ -344,6 +387,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
+                        key: _titleKey,
                         controller: _titleController,
                         focusNode: _titleFocusNode,
                         textInputAction: TextInputAction.next,
@@ -355,9 +399,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             value == null || value.trim().isEmpty
                             ? 'Please enter a title'
                             : null,
-                        onFieldSubmitted: (_) => FocusScope.of(
-                          context,
-                        ).requestFocus(_descriptionFocusNode),
+                        onFieldSubmitted: (_) =>
+                            FocusScope.of(context)
+                                .requestFocus(_descriptionFocusNode),
                       ),
                       const SizedBox(height: 20),
 
@@ -383,10 +427,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       TextFormField(
                         controller: _descriptionController,
                         focusNode: _descriptionFocusNode,
-                        keyboardType: TextInputType.multiline,
-                        textInputAction: TextInputAction.newline,
-                        minLines: 2,
-                        maxLines: 5,
+                        keyboardType: TextInputType.text,
+                        textInputAction: TextInputAction.done,
+                        maxLines: 1,
                         decoration: const InputDecoration(
                           hintText: 'Add extra details...',
                           prefixIcon: Icon(Icons.description),
@@ -416,9 +459,8 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                DateFormat(
-                                  'EEEE, MMM dd, yyyy',
-                                ).format(_selectedDate),
+                                DateFormat('EEEE, MMM dd, yyyy')
+                                    .format(_selectedDate),
                                 style: textTheme.bodyLarge,
                               ),
                               const Icon(Icons.arrow_drop_down),
@@ -430,6 +472,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
 
                       // Category
                       Row(
+                        key: _categoryKey,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(

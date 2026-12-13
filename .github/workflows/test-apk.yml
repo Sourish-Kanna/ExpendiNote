@@ -2,6 +2,15 @@ name: Build Test APK
 
 on:
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "Select build mode"
+        required: true
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
 
 permissions:
   contents: read
@@ -14,9 +23,6 @@ jobs:
   build-test-apk:
     name: Build Test APK
     runs-on: ubuntu-latest
-
-    env:
-      TEST_BUILD: true
 
     steps:
       - name: Checkout
@@ -33,7 +39,6 @@ jobs:
         with:
           channel: stable
           cache: true
-          # flutter-version: 3.50.0
           flutter-version-file: pubspec.yaml
 
       - name: Install dependencies
@@ -49,18 +54,30 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: flutter build apk --release --target-platform android-arm64 --build-number ${{ github.run_number }}
-
-      - name: Rename APK
         run: |
-          mkdir -p build/test-apk
-          cp build/app/outputs/flutter-apk/app-release.apk \
-            build/test-apk/ExpendiNote-Test.apk
+          flutter build apk --no-pub --flavor beta --${{ inputs.build_mode }} \
+            --target-platform android-arm64 --build-number ${{ github.run_number }} --split-per-abi
 
-      - name: Upload APK
+      - name: ✏️ Rename APK
+        run: |
+          DIR=build/app/outputs/flutter-apk
+          SOURCE="$DIR/app-arm64-v8a-beta-${{ inputs.build_mode }}.apk"
+          DEST="$DIR/Expendi-Note-test-${{ github.run_number }}-${{ inputs.build_mode }}-arm64.apk"
+
+          if [ ! -f "$SOURCE" ]; then
+            echo "::error::APK not found: $SOURCE"
+            echo "Available APK files:"
+            find "$DIR" -maxdepth 1 -type f -name "*.apk" -print
+            exit 1
+          fi
+
+          mv "$SOURCE" "$DEST"
+          ls -lh "$DEST"
+
+      - name: 🚀 Upload Test APK
         uses: actions/upload-artifact@v7
         with:
-          name: ExpendiNote-Test-APK
-          path: build/test-apk/ExpendiNote-Test.apk
+          name: Expendi-Note-Test-${{ github.run_number }}-${{ inputs.build_mode }}
+          path: build/app/outputs/flutter-apk/Expendi-Note-test-${{ github.run_number }}-${{ inputs.build_mode }}-arm64.apk
           if-no-files-found: error
           archive: false

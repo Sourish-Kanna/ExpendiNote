@@ -180,9 +180,8 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                                           final now = DateTime.now();
                                           final filterMonth =
                                               _selectedPeriod == 'This Month'
-                                              ? DateFormat(
-                                                  'MMM yyyy',
-                                                ).format(now)
+                                              ? DateFormat('MMM yyyy')
+                                                    .format(now)
                                               : null;
 
                                           await Navigator.push(

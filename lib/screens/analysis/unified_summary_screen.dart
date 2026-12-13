@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,10 +10,12 @@ import '../../services/export_service.dart';
 import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
+import '../../widgets/app_snackbar.dart';
 import 'category_summary_screen.dart';
 import 'daily_summary_screen.dart';
 import 'history_screen.dart';
 import 'monthly_summary_screen.dart';
+import 'weekly_report_screen.dart';
 
 class UnifiedSummaryScreen extends StatefulWidget {
   final ValueNotifier<int> refreshNotifier;
@@ -71,43 +75,45 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
           IconButton(
             icon: const Icon(Icons.share),
             tooltip: 'Share CSV',
+
             onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
               if (_allSpendings.isEmpty) {
-                messenger.showSnackBar(
-                  const SnackBar(content: Text('No data to export')),
-                );
+                AppSnackBar.show(context, message: 'No data to export');
                 return;
               }
+
               try {
                 final result = await ExportService().exportToCSV(_allSpendings);
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(
+
+                if (!context.mounted) return;
+
+                AppSnackBar.show(
+                  context,
+                  message:
                       'CSV exported successfully\nSaved to ${result.displayPath}',
-                    ),
-                    duration: const Duration(seconds: 6),
-                    behavior: SnackBarBehavior.floating,
-                    action: SnackBarAction(
-                      label: 'Share',
-                      onPressed: () {
-                        SharePlus.instance.share(
-                          ShareParams(
-                            files: [XFile(result.file.path)],
-                            subject: 'Transactions Export',
-                          ),
-                        );
-                      },
-                    ),
+                  duration: const Duration(seconds: 6),
+                  action: SnackBarAction(
+                    label: 'Share',
+                    onPressed: () {
+                      SharePlus.instance.share(
+                        ShareParams(
+                          files: [
+                            XFile.fromData(
+                              utf8.encode(result.content),
+                              name: result.fileName,
+                              mimeType: 'text/csv',
+                            ),
+                          ],
+                          subject: 'Transactions Export',
+                        ),
+                      );
+                    },
                   ),
                 );
               } catch (e) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text('CSV export failed: $e'),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
+                if (!context.mounted) return;
+
+                AppSnackBar.show(context, message: 'CSV export failed: $e');
               }
             },
           ),
@@ -195,6 +201,33 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                           ],
                         ),
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  Card(
+                    elevation: 0,
+                    color: colorScheme.surfaceContainerLow,
+                    shape: AppShapes.mediumShape,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.bar_chart_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: const Text('Weekly Report'),
+                      subtitle: const Text(
+                        'Completed weeks, category trends & 12-week history',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const WeeklyReportScreen(),
+                          ),
+                        );
+                        _loadData();
+                      },
                     ),
                   ),
                   const SizedBox(height: 24),

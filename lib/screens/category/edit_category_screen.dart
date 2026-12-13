@@ -8,6 +8,7 @@ import '../../repositories/transaction_repository.dart';
 import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
+import '../../widgets/app_snackbar.dart';
 
 class EditCategoryScreen extends StatefulWidget {
   final Category? category;
@@ -64,8 +65,9 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
 
       if (isTaken) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('A category named "$name" already exists.')),
+          AppSnackBar.show(
+            context,
+            message: 'A category named "$name" already exists.',
           );
         }
         return;

@@ -1,73 +1,68 @@
+import 'dart:convert';
 import 'dart:io';
-import 'package:path_provider/path_provider.dart';
+import 'dart:typed_data';
+
+import 'package:file_saver/file_saver.dart';
+
 import 'logger.dart';
 
 class FileExportHelper {
   static const String folderName = 'ExpendiNote';
 
-  /// Returns the target Directory for saving user exports (`Downloads/ExpendiNote`).
-  /// Throws [FileSystemException] if the directory cannot be created.
-  static Future<Directory> getExpendiNoteDownloadsDirectory() async {
-    Directory? downloadsDir;
+  /// Saves content to Downloads/ExpendiNote.
+  ///
+  /// Returns the saved file URI or path.
+  /// Throws an exception if saving fails.
+  static Future<String> saveToDownloads(String fileName, String content) async {
+    try {
+      final bytes = Uint8List.fromList(utf8.encode(content));
 
-    if (Platform.isAndroid) {
-      // Primary public Download path on Android devices
-      final publicDownloadDir = Directory('/storage/emulated/0/Download');
-      if (await publicDownloadDir.exists()) {
-        downloadsDir = publicDownloadDir;
+      // Separate the filename and extension.
+      final extensionIndex = fileName.lastIndexOf('.');
+      final hasExtension = extensionIndex > 0;
+
+      final name = hasExtension
+          ? fileName.substring(0, extensionIndex)
+          : fileName;
+
+      final extension = hasExtension
+          ? fileName.substring(extensionIndex + 1)
+          : '';
+
+      String? savedLocation;
+
+      if (Platform.isIOS) {
+        // iOS does not support a shared Downloads folder.
+        savedLocation = await FileSaver.instance.saveFile(
+          name: name,
+          bytes: bytes,
+          fileExtension: extension,
+          includeExtension: hasExtension,
+          mimeType: MimeType.other,
+        );
       } else {
-        try {
-          downloadsDir = await getDownloadsDirectory();
-        } catch (_) {}
-        downloadsDir ??= await getExternalStorageDirectory();
-      }
-    } else {
-      // Desktop / iOS / macOS
-      try {
-        downloadsDir = await getDownloadsDirectory();
-      } catch (_) {}
-      downloadsDir ??= await getApplicationDocumentsDirectory();
-    }
-
-    if (downloadsDir == null) {
-      throw const FileSystemException(
-        'Could not locate Downloads directory on this device.',
-      );
-    }
-
-    final targetDir = Directory('${downloadsDir.path}/$folderName');
-
-    if (!await targetDir.exists()) {
-      try {
-        await targetDir.create(recursive: true);
-        AppLogger.info('Created export folder at ${targetDir.path}');
-      } catch (e) {
-        AppLogger.error('Failed to create folder at ${targetDir.path}', e);
-        throw FileSystemException(
-          'Could not create ExpendiNote folder in Downloads: $e',
-          targetDir.path,
+        savedLocation = await FileSaver.instance.saveToDownloads(
+          name: name,
+          bytes: bytes,
+          fileExtension: extension,
+          includeExtension: hasExtension,
+          mimeType: MimeType.other,
+          subfolder: folderName,
         );
       }
-    }
 
-    return targetDir;
-  }
+      if (savedLocation == null || savedLocation.isEmpty) {
+        throw const FileSystemException(
+          'File saver did not return a valid saved location.',
+        );
+      }
 
-  /// Saves content string to a file in `Downloads/ExpendiNote/<fileName>`.
-  static Future<File> saveToDownloads(String fileName, String content) async {
-    final dir = await getExpendiNoteDownloadsDirectory();
-    final file = File('${dir.path}/$fileName');
+      AppLogger.info('Saved file successfully to $savedLocation');
 
-    try {
-      await file.writeAsString(content);
-      AppLogger.info('Saved file successfully to ${file.path}');
-      return file;
+      return savedLocation;
     } catch (e, stack) {
-      AppLogger.error('Failed to write file to Downloads', e, stack);
-      throw FileSystemException(
-        'Failed to save $fileName to Downloads/ExpendiNote: $e',
-        file.path,
-      );
+      AppLogger.error('Failed to save file to Downloads/$folderName', e, stack);
+      rethrow;
     }
   }
 }

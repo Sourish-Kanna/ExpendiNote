@@ -15,19 +15,21 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.sourish.expend_note"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.example.expend_note"
+    // compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
-    val isTestBuild = System.getenv("TEST_BUILD") == "true"
+    // val isTestBuild = System.getenv("TEST_BUILD") == "true"
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
-        applicationId = "com.sourish.expend_note"
-        if (isTestBuild) applicationIdSuffix = ".test"
+        applicationId = "com.example.expend_note"
+        // if (isTestBuild) applicationIdSuffix = ".test"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -36,6 +38,19 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        multiDexEnabled = true
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+        }
+        create("beta") {
+            dimension = "env"
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+        }
     }
 
     signingConfigs {
@@ -75,4 +90,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
