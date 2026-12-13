@@ -135,6 +135,8 @@ class _AppInitializationWrapperState extends State<AppInitializationWrapper>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         NotificationService.instance.registerTapHandler(_handleNotificationTap);
+        NotificationService.instance
+            .requestFirstLaunchAndroidPermissionIfNeeded();
       });
     });
   }

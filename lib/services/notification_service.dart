@@ -32,6 +32,7 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
+  bool _isRequestingFirstLaunchPermission = false;
   String? _pendingPayload;
   void Function(String? payload)? _onNotificationTap;
 
@@ -346,6 +347,45 @@ class NotificationService {
     }
 
     await scheduleWeeklyNotification();
+  }
+
+  /// Requests Android notification permission once on first launch if enabled.
+  ///
+  /// Does nothing on non-Android platforms, when weekly notifications are
+  /// disabled in app preferences, or if the first-launch request was already
+  /// attempted.
+  Future<void> requestFirstLaunchAndroidPermissionIfNeeded() async {
+    if (!Platform.isAndroid) return;
+    if (_isRequestingFirstLaunchPermission) return;
+
+    _isRequestingFirstLaunchPermission = true;
+    try {
+      final enabled = await SettingsRepository.areWeeklyNotificationsEnabled();
+      if (!enabled) return;
+
+      final alreadyRequested =
+          await SettingsRepository.hasRequestedNotificationPermission();
+      if (alreadyRequested) return;
+
+      final status = await Permission.notification.status;
+      await SettingsRepository.setHasRequestedNotificationPermission(
+        requested: true,
+      );
+
+      if (!status.isGranted && !status.isProvisional) {
+        await Permission.notification.request();
+      }
+
+      await synchronizeWeeklyNotifications(enabled: true);
+    } catch (e, stackTrace) {
+      AppLogger.error(
+        'Failed during first-launch Android notification permission flow.',
+        e,
+        stackTrace,
+      );
+    } finally {
+      _isRequestingFirstLaunchPermission = false;
+    }
   }
 
   /// Test notification helper.
