@@ -61,7 +61,7 @@ jobs:
       - name: ✏️ Rename APK
         run: |
           DIR=build/app/outputs/flutter-apk
-          SOURCE="$DIR/app-beta-${{ inputs.build_mode }}.apk"
+          SOURCE="$DIR/app-arm64-v8a-beta-${{ inputs.build_mode }}.apk"
           DEST="$DIR/Expendi-Note-test-${{ github.run_number }}-${{ inputs.build_mode }}-arm64.apk"
 
           if [ ! -f "$SOURCE" ]; then
