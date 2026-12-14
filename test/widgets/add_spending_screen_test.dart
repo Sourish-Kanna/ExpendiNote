@@ -106,6 +106,16 @@ void main() {
         );
         expect(categoryLabel.top, greaterThanOrEqualTo(scrollViewport.top));
         expect(categoryLabel.bottom, lessThanOrEqualTo(scrollViewport.bottom));
+
+        final categoryFocus = tester.widget<Focus>(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Focus &&
+                widget.focusNode?.debugLabel == 'category-validation',
+          ),
+        );
+        expect(categoryFocus.focusNode!.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isFalse);
       },
     );
 
