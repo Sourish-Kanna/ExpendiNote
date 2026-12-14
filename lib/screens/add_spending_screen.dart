@@ -33,6 +33,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
   final FocusNode _amountFocusNode = FocusNode();
   final FocusNode _titleFocusNode = FocusNode();
   final FocusNode _descriptionFocusNode = FocusNode();
+  final FocusNode _categoryFocusNode = FocusNode(
+    debugLabel: 'category-validation',
+  );
 
   int? _selectedCategoryId;
   late DateTime _selectedDate;
@@ -69,6 +72,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
     _amountFocusNode.dispose();
     _titleFocusNode.dispose();
     _descriptionFocusNode.dispose();
+    _categoryFocusNode.dispose();
     super.dispose();
   }
 
@@ -162,8 +166,10 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
       setState(() {
         _showCategoryError = true;
       });
+      FocusManager.instance.primaryFocus?.unfocus();
       await _ensureVisible(_categoryKey);
       if (!mounted) return;
+      _categoryFocusNode.requestFocus();
       AppSnackBar.show(
         context,
         message: 'Please explicitly select a category before saving.',
@@ -471,8 +477,10 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       const SizedBox(height: 20),
 
                       // Category
-                      Row(
-                        key: _categoryKey,
+                      Focus(
+                        focusNode: _categoryFocusNode,
+                        child: Row(
+                          key: _categoryKey,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
@@ -510,6 +518,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             label: const Text('Manage'),
                           ),
                         ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Column(
