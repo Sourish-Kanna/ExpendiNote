@@ -42,7 +42,7 @@ class TransactionCard extends StatelessWidget {
 
     final String displaySubtitle =
         subtitle ??
-        '${transaction.categoryName ?? 'Other'} • ${DateFormat('d/M').format(transaction.date)} • ${DateFormat('hh:mm a').format(transaction.date)}';
+        '${transaction.categoryName ?? 'Other'} • ${DateFormat('d/M').format(transaction.date)}';
 
     final String displayAmount =
         amountText ??

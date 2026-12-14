@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/transaction.dart' as txmodel;
 import '../../repositories/transaction_repository.dart';
-import '../../theme/app_shapes.dart';
 import '../../theme/app_dimensions.dart';
+import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
 import 'history_screen.dart';
@@ -49,7 +49,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
       grouped[dateStr]!.add(s);
     }
 
-    final sorted = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+    final sorted = grouped.keys.toList()..sort((a, b) => a.compareTo(b));
 
     if (!mounted) return;
     setState(() {

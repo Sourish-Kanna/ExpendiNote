@@ -129,7 +129,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final textTheme = theme.textTheme;
 
     final sortedDates = _groupedSpendings.keys.toList()
-      ..sort((a, b) => b.compareTo(a));
+      ..sort((a, b) => a.compareTo(b));
 
     final totalFilteredAmount = sortedDates
         .expand((d) => _groupedSpendings[d]!)

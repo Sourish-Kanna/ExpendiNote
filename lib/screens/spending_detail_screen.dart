@@ -169,20 +169,6 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       color: catColor.withValues(alpha: 0.15),
                     ),
 
-                    // Time row
-                    _buildDetailItem(
-                      context: context,
-                      icon: Icons.access_time,
-                      label: 'Time',
-                      value: DateFormat('hh:mm a')
-                          .format(_currentSpending.date),
-                    ),
-                    Divider(
-                      height: 32,
-                      thickness: 1,
-                      color: catColor.withValues(alpha: 0.15),
-                    ),
-
                     // Spending Analysis row matching standard plain row layout
                     _buildDetailItem(
                       context: context,

@@ -481,43 +481,43 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                         focusNode: _categoryFocusNode,
                         child: Row(
                           key: _categoryKey,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                'Category',
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  'Category',
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '*',
-                                style: TextStyle(
-                                  color: colorScheme.error,
-                                  fontWeight: FontWeight.bold,
+                                const SizedBox(width: 4),
+                                Text(
+                                  '*',
+                                  style: TextStyle(
+                                    color: colorScheme.error,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          TextButton.icon(
-                            onPressed: () async {
-                              final result = await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const CategoryManagementScreen(),
-                                ),
-                              );
-                              if (result == true) {
-                                _loadCategories();
-                              }
-                            },
-                            icon: const Icon(Icons.settings, size: 16),
-                            label: const Text('Manage'),
-                          ),
-                        ],
+                              ],
+                            ),
+                            TextButton.icon(
+                              onPressed: () async {
+                                final result = await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const CategoryManagementScreen(),
+                                  ),
+                                );
+                                if (result == true) {
+                                  _loadCategories();
+                                }
+                              },
+                              icon: const Icon(Icons.settings, size: 16),
+                              label: const Text('Manage'),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 8),
