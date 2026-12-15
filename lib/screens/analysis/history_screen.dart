@@ -230,10 +230,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ...spendings.map((s) {
                       return TransactionCard(
                         transaction: s,
-                        subtitle:
-                            s.description != null && s.description!.isNotEmpty
-                            ? s.description
-                            : s.categoryName ?? 'Other',
                         amountText: '₹${s.amount.toStringAsFixed(2)}',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: AppDimensions.paddingPage,

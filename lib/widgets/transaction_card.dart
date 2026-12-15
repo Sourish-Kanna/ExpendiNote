@@ -55,10 +55,11 @@ class TransactionCard extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
       child: ListTile(
         contentPadding: contentPadding,
+        titleAlignment: ListTileTitleAlignment.center,
         leading: Icon(catIcon, color: catColor, size: 24),
         title: Text(
           transaction.title,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w600,
