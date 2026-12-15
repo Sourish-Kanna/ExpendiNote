@@ -49,7 +49,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
       grouped[dateStr]!.add(s);
     }
 
-    final sorted = grouped.keys.toList()..sort((a, b) => a.compareTo(b));
+    final sorted = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
 
     if (!mounted) return;
     setState(() {

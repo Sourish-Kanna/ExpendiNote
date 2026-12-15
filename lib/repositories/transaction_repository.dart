@@ -66,7 +66,7 @@ class TransactionRepository {
              c.${DbCols.color} AS categoryColor
       FROM ${DbTables.transactions} t 
       LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
-      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) ASC, t.${DbCols.id} ASC
+      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) DESC, t.${DbCols.id} DESC
       ''');
     if (limit != null) q.write(' LIMIT $limit');
     if (offset != null) q.write(' OFFSET $offset');
@@ -88,7 +88,7 @@ class TransactionRepository {
              c.${DbCols.color} AS categoryColor
       FROM ${DbTables.transactions} t 
       LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
-      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) ASC, t.${DbCols.id} ASC
+      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) DESC, t.${DbCols.id} DESC
       ''');
     if (limit != null) q.write(' LIMIT $limit');
     if (offset != null) q.write(' OFFSET $offset');
@@ -143,7 +143,7 @@ class TransactionRepository {
       WHERE LOWER(t.${DbCols.title}) LIKE ? 
          OR LOWER(t.${DbCols.description}) LIKE ? 
          OR LOWER(c.${DbCols.name}) LIKE ? 
-      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) ASC, t.${DbCols.id} ASC
+      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) DESC, t.${DbCols.id} DESC
       ''',
       [searchPattern, searchPattern, searchPattern],
     );
@@ -184,7 +184,7 @@ class TransactionRepository {
         AND t.${DbCols.date} < ? 
         AND t.${DbCols.includeInSpendingAnalysis} = 1 
         AND c.${DbCols.includeInSpendingAnalysis} = 1
-      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) ASC, t.${DbCols.id} ASC
+      ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) DESC, t.${DbCols.id} DESC
       ''',
       [startDate.toIso8601String(), endDate.toIso8601String()],
     );

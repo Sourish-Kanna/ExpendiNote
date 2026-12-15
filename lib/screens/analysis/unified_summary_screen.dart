@@ -420,7 +420,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
       monthlyTotals[month] = (monthlyTotals[month] ?? 0) + s.amount;
     }
     final sorted = monthlyTotals.entries.toList()
-      ..sort((a, b) => _compareMonths(a.key, b.key));
+      ..sort((a, b) => _compareMonths(b.key, a.key));
     final top2 = sorted.take(2).toList();
 
     if (top2.isEmpty) {
@@ -508,7 +508,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
       dailyTotals[day] = (dailyTotals[day] ?? 0) + s.amount;
     }
     final sorted = dailyTotals.entries.toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
+      ..sort((a, b) => b.key.compareTo(a.key));
     final top3 = sorted.take(3).toList();
 
     if (top3.isEmpty) {

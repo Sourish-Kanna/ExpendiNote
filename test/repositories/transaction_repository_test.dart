@@ -130,7 +130,7 @@ void main() {
     });
 
     test(
-      'getAllTransactions supports limit, offset, and orders by date ASC',
+      'getAllTransactions supports limit, offset, and orders by date DESC',
       () async {
         final catId = await CategoryRepository.createCategory(
           Category(name: 'Misc'),
@@ -162,7 +162,7 @@ void main() {
         );
 
         final all = await TransactionRepository.getAllTransactions();
-        expect(all.map((t) => t.title), equals(['Old', 'Mid', 'Newest']));
+        expect(all.map((t) => t.title), equals(['Newest', 'Mid', 'Old']));
 
         final page = await TransactionRepository.getAllTransactions(
           limit: 1,
@@ -249,87 +249,104 @@ void main() {
       expect(fetched, isNull);
     });
 
-    group('Ordering Tests (date ASC, id ASC)', () {
-      test(
-        'Test 1 - Different dates returns ascending date ordering',
-        () async {
-          await TransactionRepository.insertTransaction(
-            Transaction(
-              title: 'Older',
-              amount: 10.0,
-              date: DateTime(2026, 10, 4),
-            ),
-          );
-          await TransactionRepository.insertTransaction(
-            Transaction(
-              title: 'Newer',
-              amount: 20.0,
-              date: DateTime(2026, 10, 6),
-            ),
-          );
-          await TransactionRepository.insertTransaction(
-            Transaction(
-              title: 'Oldest',
-              amount: 30.0,
-              date: DateTime(2026, 10, 1),
-            ),
-          );
-
-          final all = await TransactionRepository.getAllTransactions();
-          expect(all.map((t) => t.title), equals(['Oldest', 'Older', 'Newer']));
-        },
-      );
-
-      test(
-        'Test 2 - Same transaction date returns lowest ID first (id ASC)',
-        () async {
-          final sameDate = DateTime(2026, 10, 5);
-          final id1 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'First Insert', amount: 10.0, date: sameDate),
-          );
-          final id2 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'Second Insert', amount: 20.0, date: sameDate),
-          );
-          final id3 = await TransactionRepository.insertTransaction(
-            Transaction(title: 'Third Insert', amount: 30.0, date: sameDate),
-          );
-
-          final all = await TransactionRepository.getAllTransactions();
-          expect(all.map((t) => t.id), equals([id1, id2, id3]));
-          expect(
-            all.map((t) => t.title),
-            equals(['First Insert', 'Second Insert', 'Third Insert']),
-          );
-        },
-      );
-
-      test('Test 3 - Older transaction entered later appears before newer transaction date', () async {
-        // ID 1 -> transaction date 2026-10-06
-        final id1 = await TransactionRepository.insertTransaction(
+    group('Ordering Tests (date DESC, id DESC)', () {
+      test('1. Different dates returns descending date ordering (newest date first)', () async {
+        await TransactionRepository.insertTransaction(
           Transaction(
-            title: 'Newer Date Logged First',
-            amount: 100.0,
+            title: 'Older',
+            amount: 10.0,
+            date: DateTime(2026, 10, 4),
+          ),
+        );
+        await TransactionRepository.insertTransaction(
+          Transaction(
+            title: 'Newer',
+            amount: 20.0,
             date: DateTime(2026, 10, 6),
           ),
         );
-        // ID 2 -> transaction date 2026-10-04 (inserted later)
-        final id2 = await TransactionRepository.insertTransaction(
+        await TransactionRepository.insertTransaction(
           Transaction(
-            title: 'Older Date Logged Later',
-            amount: 50.0,
-            date: DateTime(2026, 10, 4),
+            title: 'Oldest',
+            amount: 30.0,
+            date: DateTime(2026, 10, 1),
           ),
         );
 
         final all = await TransactionRepository.getAllTransactions();
-        expect(all.first.id, equals(id2));
-        expect(all.first.title, equals('Older Date Logged Later'));
-        expect(all.last.id, equals(id1));
-        expect(all.last.title, equals('Newer Date Logged First'));
+        expect(all.map((t) => t.title), equals(['Newer', 'Older', 'Oldest']));
+      });
+
+      test('2. Same date returns highest ID first (id DESC)', () async {
+        final sameDate = DateTime(2026, 10, 5);
+        final id1 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'First Insert', amount: 10.0, date: sameDate),
+        );
+        final id2 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'Second Insert', amount: 20.0, date: sameDate),
+        );
+        final id3 = await TransactionRepository.insertTransaction(
+          Transaction(title: 'Third Insert', amount: 30.0, date: sameDate),
+        );
+
+        final all = await TransactionRepository.getAllTransactions();
+        expect(all.map((t) => t.id), equals([id3, id2, id1]));
+        expect(
+          all.map((t) => t.title),
+          equals(['Third Insert', 'Second Insert', 'First Insert']),
+        );
+      });
+
+      test('3. Same calendar date with different time components orders exclusively by id DESC', () async {
+        final id1 = await TransactionRepository.insertTransaction(
+          Transaction(
+            title: 'Late Evening',
+            amount: 10.0,
+            date: DateTime(2026, 10, 5, 23, 59, 59),
+          ),
+        );
+        final id2 = await TransactionRepository.insertTransaction(
+          Transaction(
+            title: 'Early Morning',
+            amount: 20.0,
+            date: DateTime(2026, 10, 5, 0, 1, 0),
+          ),
+        );
+
+        final all = await TransactionRepository.getAllTransactions();
+        expect(all.map((t) => t.id), equals([id2, id1]));
+        expect(
+          all.map((t) => t.title),
+          equals(['Early Morning', 'Late Evening']),
+        );
       });
 
       test(
-        'Test 4 - Pagination LIMIT and OFFSET operate against date ASC, id ASC',
+        '4. December-to-January year boundary orders newest date first',
+        () async {
+          await TransactionRepository.insertTransaction(
+            Transaction(
+              title: 'Dec 31',
+              amount: 100.0,
+              date: DateTime(2025, 12, 31),
+            ),
+          );
+          await TransactionRepository.insertTransaction(
+            Transaction(
+              title: 'Jan 01',
+              amount: 50.0,
+              date: DateTime(2026, 1, 1),
+            ),
+          );
+
+          final all = await TransactionRepository.getAllTransactions();
+          expect(all.first.title, equals('Jan 01'));
+          expect(all.last.title, equals('Dec 31'));
+        },
+      );
+
+      test(
+        '5. Pagination LIMIT and OFFSET operate against date DESC, id DESC',
         () async {
           final dateA = DateTime(2026, 10, 5);
           final dateB = DateTime(2026, 10, 6);
@@ -347,23 +364,23 @@ void main() {
             Transaction(title: 'B2', amount: 40.0, date: dateB),
           );
 
-          // Expected full order: tx1 (A1), tx2 (A2), tx3 (B1), tx4 (B2)
+          // Expected full order: tx4 (B2), tx3 (B1), tx2 (A2), tx1 (A1)
           final page1 = await TransactionRepository.getAllTransactions(
             limit: 2,
             offset: 0,
           );
-          expect(page1.map((t) => t.id), equals([tx1, tx2]));
+          expect(page1.map((t) => t.id), equals([tx4, tx3]));
 
           final page2 = await TransactionRepository.getAllTransactions(
             limit: 2,
             offset: 2,
           );
-          expect(page2.map((t) => t.id), equals([tx3, tx4]));
+          expect(page2.map((t) => t.id), equals([tx2, tx1]));
         },
       );
 
       test(
-        'Test 5 - searchTransactions follows date ASC, id ASC ordering',
+        '6. searchTransactions follows date DESC, id DESC ordering',
         () async {
           final sameDate = DateTime(2026, 10, 5);
           final olderDate = DateTime(2026, 10, 1);
@@ -394,41 +411,17 @@ void main() {
             'store',
           );
           expect(results.length, equals(3));
-          expect(results[0]['title'], equals('Store Purchase C')); // olderDate
+          expect(
+            results[0]['title'],
+            equals('Store Purchase B'),
+          ); // highest ID on sameDate
           expect(
             results[1]['title'],
             equals('Store Purchase A'),
-          ); // lowest ID on sameDate
-          expect(
-            results[2]['title'],
-            equals('Store Purchase B'),
-          ); // higher ID on sameDate
+          ); // lower ID on sameDate
+          expect(results[2]['title'], equals('Store Purchase C')); // olderDate
         },
       );
-
-      test('Test 6 - Same calendar date with different time components orders exclusively by id ASC', () async {
-        final id1 = await TransactionRepository.insertTransaction(
-          Transaction(
-            title: 'Late Evening',
-            amount: 10.0,
-            date: DateTime(2026, 10, 5, 23, 59, 59),
-          ),
-        );
-        final id2 = await TransactionRepository.insertTransaction(
-          Transaction(
-            title: 'Early Morning',
-            amount: 20.0,
-            date: DateTime(2026, 10, 5, 0, 1, 0),
-          ),
-        );
-
-        final all = await TransactionRepository.getAllTransactions();
-        expect(all.map((t) => t.id), equals([id1, id2]));
-        expect(
-          all.map((t) => t.title),
-          equals(['Late Evening', 'Early Morning']),
-        );
-      });
     });
   });
 }

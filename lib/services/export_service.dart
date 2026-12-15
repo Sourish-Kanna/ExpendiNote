@@ -45,8 +45,20 @@ class ExportService {
       final timeFormat = DateFormat('HH:mm:ss');
       final dateTimeFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 
+      // Sort transactions by date DESC, then id DESC (ignoring time-of-day)
+      final sortedTransactions = List<txmodel.Transaction>.from(transactions)
+        ..sort((a, b) {
+          final aDateStr = dateFormat.format(a.date);
+          final bDateStr = dateFormat.format(b.date);
+          final dateCmp = bDateStr.compareTo(aDateStr);
+          if (dateCmp != 0) return dateCmp;
+          final aId = a.id ?? 0;
+          final bId = b.id ?? 0;
+          return bId.compareTo(aId);
+        });
+
       // Populate rows using normalized Transaction schema fields.
-      for (final t in transactions) {
+      for (final t in sortedTransactions) {
         rows.add([
           t.id ?? '',
           t.title,
