@@ -18,9 +18,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
-    final tempDir = Directory.systemTemp.createTempSync(
-      'new_home_widget_test_',
-    );
+    final tempDir = Directory.systemTemp.createTempSync('new_home_widget_test_');
     databaseFactory.setDatabasesPath(tempDir.path);
   });
 
@@ -32,12 +30,7 @@ void main() {
     await DatabaseService.instance.database;
 
     final catId = await CategoryRepository.createCategory(
-      Category(
-        id: 1,
-        name: 'Food',
-        icon: 'restaurant',
-        includeInSpendingAnalysis: true,
-      ),
+      Category(id: 1, name: 'Food', icon: 'restaurant', includeInSpendingAnalysis: true),
     );
 
     await TransactionRepository.insertTransaction(
@@ -67,25 +60,22 @@ void main() {
   }
 
   group('NewHomeScreen Widget Tests', () {
-    testWidgets(
-      'renders AppBar title, sections, and activity item with distinct title and amount',
-      (tester) async {
-        configureViewport(tester);
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+    testWidgets('renders AppBar title, sections, and activity item with distinct title and amount', (tester) async {
+      configureViewport(tester);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-        expect(find.text('Expendi Note'), findsOneWidget);
-        expect(find.text('Analysis'), findsOneWidget);
-        expect(find.text('Recent Activity'), findsOneWidget);
+      expect(find.text('Expendi Note'), findsOneWidget);
+      expect(find.text('Analysis'), findsOneWidget);
+      expect(find.text('Recent Activity'), findsOneWidget);
 
-        // Verify title is rendered directly and amount is rendered as trailing text
-        expect(find.text('Starbucks Coffee'), findsOneWidget);
-        expect(find.text('₹250'), findsOneWidget);
-      },
-    );
+      // Verify title is rendered directly and amount is rendered as trailing text
+      expect(find.text('Starbucks Coffee'), findsOneWidget);
+      expect(find.text('₹250'), findsOneWidget);
+    });
 
     testWidgets('normal tap navigates to SpendingDetailScreen', (tester) async {
       configureViewport(tester);
@@ -97,66 +87,59 @@ void main() {
 
       // Tap the transaction item
       await tester.tap(find.text('Starbucks Coffee'));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
       await tester.pumpAndSettle();
 
       // Details screen should be displayed
       expect(find.text('Details'), findsOneWidget);
     });
 
-    testWidgets(
-      'long press opens modal bottom sheet with Edit and Delete options',
-      (tester) async {
-        configureViewport(tester);
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+    testWidgets('long press opens modal bottom sheet with Edit and Delete options', (tester) async {
+      configureViewport(tester);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-        // Long press the transaction item
-        await tester.longPress(find.text('Starbucks Coffee'));
-        await tester.pumpAndSettle();
+      // Long press the transaction item
+      await tester.longPress(find.text('Starbucks Coffee'));
+      await tester.pumpAndSettle();
 
-        // Modal bottom sheet should appear with title, Edit, and Delete options
-        expect(
-          find.text('Starbucks Coffee'),
-          findsNWidgets(2),
-        ); // Card & Bottom Sheet
-        expect(find.text('Edit'), findsOneWidget);
-        expect(find.text('Delete'), findsOneWidget);
-      },
-    );
+      // Modal bottom sheet should appear with title, Edit, and Delete options
+      expect(find.text('Starbucks Coffee'), findsNWidgets(2)); // Card & Bottom Sheet
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+    });
 
-    testWidgets(
-      'selecting Edit from long-press bottom sheet opens AddSpendingScreen in edit mode',
-      (tester) async {
-        configureViewport(tester);
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+    testWidgets('selecting Edit from long-press bottom sheet opens AddSpendingScreen in edit mode', (tester) async {
+      configureViewport(tester);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-        // Long press to open bottom sheet
-        await tester.longPress(find.text('Starbucks Coffee'));
-        await tester.pumpAndSettle();
+      // Long press to open bottom sheet
+      await tester.longPress(find.text('Starbucks Coffee'));
+      await tester.pumpAndSettle();
 
-        // Tap Edit option
-        await tester.tap(find.text('Edit'));
-        await tester.pump();
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+      // Tap Edit option
+      await tester.tap(find.text('Edit'));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-        // Should open AddSpendingScreen in edit mode
-        expect(find.text('Edit Spending'), findsOneWidget);
-      },
-    );
+      // Should open AddSpendingScreen in edit mode
+      expect(find.text('Edit Spending'), findsOneWidget);
+    });
 
-    testWidgets('tapping discoverability hint icon opens transaction options', (
-      tester,
-    ) async {
+    testWidgets('tapping discoverability hint icon opens transaction options', (tester) async {
       configureViewport(tester);
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.runAsync(() async {
