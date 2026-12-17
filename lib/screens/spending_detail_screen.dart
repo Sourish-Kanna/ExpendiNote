@@ -19,11 +19,49 @@ class SpendingDetailScreen extends StatefulWidget {
 
 class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
   late txmodel.Transaction _currentSpending;
+  late Future<Map<String, dynamic>> _insightsFuture;
 
   @override
   void initState() {
     super.initState();
     _currentSpending = widget.transaction;
+    _insightsFuture = _fetchInsights();
+  }
+
+  Future<Map<String, dynamic>> _fetchInsights() async {
+    final txDate = _currentSpending.date;
+    final startDate = DateTime(txDate.year, txDate.month, 1);
+    final endDate = txDate.month == 12
+        ? DateTime(txDate.year + 1, 1, 1)
+        : DateTime(txDate.year, txDate.month + 1, 1);
+    final categoryId = _currentSpending.categoryId;
+
+    final spending = await TransactionRepository.getCategoryMonthlySpending(
+      categoryId: categoryId,
+      startDate: startDate,
+      endDate: endDate,
+    );
+    final count =
+        await TransactionRepository.getCategoryMonthlyTransactionCount(
+          categoryId: categoryId,
+          startDate: startDate,
+          endDate: endDate,
+        );
+
+    final share = spending > 0
+        ? (_currentSpending.amount / spending) * 100
+        : 0.0;
+    return {
+      'spending': spending,
+      'count': count,
+      'share': share > 100 ? 100.0 : share,
+    };
+  }
+
+  void _reloadInsights() {
+    setState(() {
+      _insightsFuture = _fetchInsights();
+    });
   }
 
   void _confirmDelete() {
@@ -101,6 +139,7 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                 );
                 if (updated != null) {
                   setState(() => _currentSpending = updated);
+                  _reloadInsights();
                 }
               }
             },
@@ -173,6 +212,8 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       icon: catIcon,
                       label: 'Category',
                       value: _currentSpending.categoryName ?? 'Other',
+                      iconColor: categoryColor,
+                      iconContainerColor: categoryColor.withValues(alpha: 0.15),
                     ),
                     const SizedBox(height: AppDimensions.spacingMd),
                     const Divider(height: 1),
@@ -183,6 +224,8 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       label: 'Date',
                       value: DateFormat('EEEE, MMM dd, yyyy')
                           .format(_currentSpending.date),
+                      iconColor: categoryColor,
+                      iconContainerColor: categoryColor.withValues(alpha: 0.15),
                     ),
                     const SizedBox(height: AppDimensions.spacingMd),
                     const Divider(height: 1),
@@ -194,6 +237,8 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       value: _currentSpending.includeInSpendingAnalysis
                           ? 'Included'
                           : 'Excluded',
+                      iconColor: categoryColor,
+                      iconContainerColor: categoryColor.withValues(alpha: 0.15),
                     ),
 
                     if (_currentSpending.description != null &&
@@ -206,8 +251,85 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                         icon: Icons.description,
                         label: 'Description',
                         value: _currentSpending.description!,
+                        iconColor: categoryColor,
+                        iconContainerColor: categoryColor.withValues(
+                          alpha: 0.15,
+                        ),
                       ),
                     ],
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: AppDimensions.spacingMd),
+
+            Card(
+              key: const ValueKey('spending-detail-insights-card'),
+              elevation: 0,
+              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              shape: RoundedRectangleBorder(
+                borderRadius: AppShapes.largeRadius,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimensions.paddingPage),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Category Insights',
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    const Divider(height: 1),
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    FutureBuilder<Map<String, dynamic>>(
+                      future: _insightsFuture,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const SizedBox.shrink();
+                        }
+                        final data =
+                            snapshot.data ??
+                            {'spending': 0.0, 'count': 0, 'share': 0.0};
+                        final spending = data['spending'] as double;
+                        final count = data['count'] as int;
+                        final share = data['share'] as double;
+
+                        return Column(
+                          key: const ValueKey(
+                            'spending-detail-insights-content',
+                          ),
+                          children: [
+                            _buildInsightItem(
+                              context: context,
+                              label: 'Category spending this month',
+                              value: '₹${spending.toStringAsFixed(2)}',
+                            ),
+                            const SizedBox(height: AppDimensions.spacingMd),
+                            const Divider(height: 1),
+                            const SizedBox(height: AppDimensions.spacingMd),
+                            _buildInsightItem(
+                              context: context,
+                              label: 'Transactions this month',
+                              value: '$count',
+                            ),
+                            const SizedBox(height: AppDimensions.spacingMd),
+                            const Divider(height: 1),
+                            const SizedBox(height: AppDimensions.spacingMd),
+                            _buildInsightItem(
+                              context: context,
+                              label: "This transaction's share",
+                              value: '${share.toStringAsFixed(1)}%',
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -225,6 +347,8 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
     required String label,
     String? value,
     Widget? customValueWidget,
+    Color? iconColor,
+    Color? iconContainerColor,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -236,10 +360,16 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
         Container(
           padding: const EdgeInsets.all(AppDimensions.spacingSm),
           decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            color:
+                iconContainerColor ??
+                colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
             borderRadius: AppShapes.smallRadius,
           ),
-          child: Icon(icon, color: colorScheme.onSurfaceVariant, size: 20),
+          child: Icon(
+            icon,
+            color: iconColor ?? colorScheme.onSurfaceVariant,
+            size: 20,
+          ),
         ),
         const SizedBox(width: AppDimensions.spacingMd),
         Expanded(
@@ -267,6 +397,42 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                 ),
             ],
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInsightItem({
+    required BuildContext context,
+    required String label,
+    required String value,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: AppDimensions.spacingMd),
+        Text(
+          value,
+          style: textTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

@@ -7,6 +7,7 @@ import 'package:expend_note/repositories/category_repository.dart';
 import 'package:expend_note/repositories/transaction_repository.dart';
 import 'package:expend_note/screens/spending_detail_screen.dart';
 import 'package:expend_note/services/database_service.dart';
+import 'package:expend_note/utils/color_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -96,7 +97,7 @@ void main() {
         HSLColor.fromColor(categoryColor).withLightness(0.32).toColor(),
       );
       final dateIcon = tester.widget<Icon>(find.byIcon(Icons.calendar_today));
-      expect(dateIcon.color, colorScheme.onSurfaceVariant);
+      expect(dateIcon.color, ColorUtils.fromInt(transaction.categoryColor));
       expect(tester.takeException(), isNull);
     },
   );
@@ -153,4 +154,48 @@ void main() {
     expect(find.byIcon(Icons.edit), findsOneWidget);
     expect(find.byIcon(Icons.delete), findsOneWidget);
   });
+
+  testWidgets(
+    'displays category-colored information icons and Category Insights section',
+    (tester) async {
+      const categoryColor = Colors.deepPurple;
+      final transaction = (await tester.runAsync(
+        () => createTransaction(
+          categoryColor: categoryColor.toARGB32(),
+          categoryName: 'Food',
+          description: 'Dinner',
+        ),
+      ))!;
+
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(home: SpendingDetailScreen(transaction: transaction)),
+        );
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text('Category Insights'), findsOneWidget);
+      expect(find.text('Category spending this month'), findsOneWidget);
+      expect(find.text('Transactions this month'), findsOneWidget);
+      expect(find.text("This transaction's share"), findsOneWidget);
+
+      final expectedColor = ColorUtils.fromInt(transaction.categoryColor);
+      final categoryIcon = tester.widget<Icon>(find.byIcon(Icons.restaurant));
+      expect(categoryIcon.color, expectedColor);
+
+      final calendarIcon = tester.widget<Icon>(
+        find.byIcon(Icons.calendar_today),
+      );
+      expect(calendarIcon.color, expectedColor);
+
+      final analyticsIcon = tester.widget<Icon>(find.byIcon(Icons.analytics));
+      expect(analyticsIcon.color, expectedColor);
+
+      final descriptionIcon = tester.widget<Icon>(
+        find.byIcon(Icons.description),
+      );
+      expect(descriptionIcon.color, expectedColor);
+    },
+  );
 }
