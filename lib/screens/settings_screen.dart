@@ -9,6 +9,8 @@ import 'package:share_plus/share_plus.dart';
 
 import '../constants/app_constants.dart';
 import '../main.dart';
+import '../models/export_models.dart';
+import '../models/transaction.dart' as txmodel;
 import '../repositories/settings_repository.dart';
 import '../repositories/transaction_repository.dart';
 import '../services/backup_service.dart';
@@ -16,16 +18,31 @@ import '../services/export_service.dart';
 import '../services/import_service.dart';
 import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_dimensions.dart';
 import '../theme/app_shapes.dart';
 import '../widgets/app_snackbar.dart';
 import 'category/category_management_screen.dart';
 
+typedef ExportTransactionLoader = Future<List<txmodel.Transaction>> Function();
+typedef ExportShareHandler = Future<ShareResult> Function(ShareParams params);
+
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({
+    super.key,
+    this.exportService,
+    this.loadTransactions,
+    this.shareHandler,
+  });
+
+  final ExportService? exportService;
+  final ExportTransactionLoader? loadTransactions;
+  final ExportShareHandler? shareHandler;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
+
+enum _ExportDatePreset { last7Days, last30Days, last90Days, specificMonth }
 
 class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
@@ -33,6 +50,41 @@ class _SettingsScreenState extends State<SettingsScreen>
   bool _isLoadingNotificationSetting = true;
   bool _isUpdatingNotificationSetting = false;
   bool _waitingForNotificationSettings = false;
+  ExportFormat _selectedExportFormat = ExportFormat.csv;
+  _ExportDatePreset _selectedDatePreset = _ExportDatePreset.last30Days;
+  DateTime _selectedMonth = DateTime.now();
+  bool _isExportInProgress = false;
+  String? _exportProgressLabel;
+
+  ExportService get _exportService => widget.exportService ?? ExportService();
+
+  static const _exportDatePresets = <_ExportDatePreset>[
+    _ExportDatePreset.last7Days,
+    _ExportDatePreset.last30Days,
+    _ExportDatePreset.last90Days,
+    _ExportDatePreset.specificMonth,
+  ];
+
+  String _datePresetLabel(_ExportDatePreset preset) {
+    return switch (preset) {
+      _ExportDatePreset.last7Days => 'Last 7 days',
+      _ExportDatePreset.last30Days => 'Last 30 days',
+      _ExportDatePreset.last90Days => 'Last 90 days',
+      _ExportDatePreset.specificMonth => 'Specific month',
+    };
+  }
+
+  ExportDateFilter get _selectedDateFilter {
+    return switch (_selectedDatePreset) {
+      _ExportDatePreset.last7Days => const ExportDateFilter.last7Days(),
+      _ExportDatePreset.last30Days => const ExportDateFilter.last30Days(),
+      _ExportDatePreset.last90Days => const ExportDateFilter.last90Days(),
+      _ExportDatePreset.specificMonth => ExportDateFilter.selectedMonth(
+        _selectedMonth.year,
+        _selectedMonth.month,
+      ),
+    };
+  }
 
   @override
   void initState() {
@@ -485,16 +537,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                   indent: 56,
                   color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.table_chart),
-                  title: const Text('Export CSV'),
-                  subtitle: const Text('Export transactions to CSV file'),
-                  onTap: () => _exportCSV(context),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(AppShapes.radiusLarge),
-                    ),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.all(AppDimensions.paddingCard),
+                  child: _buildTransactionExportControls(context),
                 ),
               ],
             ),
@@ -549,6 +594,231 @@ class _SettingsScreenState extends State<SettingsScreen>
         ),
       ),
     );
+  }
+
+  Widget _buildTransactionExportControls(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Export Transactions',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: AppDimensions.spacingXs),
+        Text(
+          'Choose a file format and date range.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppDimensions.spacingMd),
+        DropdownButtonFormField<ExportFormat>(
+          key: const ValueKey('settings_export_format'),
+          initialValue: _selectedExportFormat,
+          decoration: const InputDecoration(labelText: 'Format'),
+          items: ExportFormat.values
+              .map(
+                (format) => DropdownMenuItem(
+                  value: format,
+                  child: Text(format.name.toUpperCase()),
+                ),
+              )
+              .toList(),
+          onChanged: _isExportInProgress
+              ? null
+              : (format) {
+                  if (format != null) {
+                    setState(() => _selectedExportFormat = format);
+                  }
+                },
+        ),
+        const SizedBox(height: AppDimensions.spacingSm),
+        DropdownButtonFormField<_ExportDatePreset>(
+          key: const ValueKey('settings_export_date_filter'),
+          initialValue: _selectedDatePreset,
+          decoration: const InputDecoration(labelText: 'Date range'),
+          items: _exportDatePresets
+              .map(
+                (preset) => DropdownMenuItem(
+                  value: preset,
+                  child: Text(_datePresetLabel(preset)),
+                ),
+              )
+              .toList(),
+          onChanged: _isExportInProgress
+              ? null
+              : (preset) {
+                  if (preset != null) {
+                    setState(() => _selectedDatePreset = preset);
+                  }
+                },
+        ),
+        if (_selectedDatePreset == _ExportDatePreset.specificMonth) ...[
+          const SizedBox(height: AppDimensions.spacingSm),
+          OutlinedButton.icon(
+            key: const ValueKey('settings_export_month_picker'),
+            onPressed: _isExportInProgress ? null : _selectExportMonth,
+            icon: const Icon(Icons.calendar_month),
+            label: Text(DateFormat('MMMM yyyy').format(_selectedMonth)),
+          ),
+        ],
+        if (_isExportInProgress) ...[
+          const SizedBox(height: AppDimensions.spacingMd),
+          LinearProgressIndicator(
+            key: const ValueKey('settings_export_progress'),
+            color: colorScheme.primary,
+          ),
+          const SizedBox(height: AppDimensions.spacingSm),
+          Text(
+            _exportProgressLabel ?? 'Preparing export...',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+        const SizedBox(height: AppDimensions.spacingMd),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                key: const ValueKey('settings_export_save'),
+                onPressed: _isExportInProgress
+                    ? null
+                    : () => _runExport(share: false),
+                icon: const Icon(Icons.download),
+                label: const Text('Save'),
+              ),
+            ),
+            const SizedBox(width: AppDimensions.spacingSm),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const ValueKey('settings_export_share'),
+                onPressed: _isExportInProgress
+                    ? null
+                    : () => _runExport(share: true),
+                icon: const Icon(Icons.share),
+                label: const Text('Share'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _selectExportMonth() async {
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedMonth,
+      firstDate: DateTime(1),
+      lastDate: DateTime(9999, 12, 31),
+      helpText: 'Select a month',
+    );
+
+    if (selectedDate != null && mounted) {
+      setState(() {
+        _selectedMonth = DateTime(selectedDate.year, selectedDate.month);
+      });
+    }
+  }
+
+  Future<void> _runExport({required bool share}) async {
+    if (_isExportInProgress) return;
+
+    final format = _selectedExportFormat;
+    final dateFilter = _selectedDateFilter;
+    final referenceDate = DateTime.now();
+    setState(() {
+      _isExportInProgress = true;
+      _exportProgressLabel = share
+          ? 'Preparing file to share...'
+          : 'Saving file...';
+    });
+
+    try {
+      final transactions =
+          await (widget.loadTransactions?.call() ??
+              TransactionRepository.getAllTransactions());
+      final matchingTransactions = ExportTransactionMapper.filterAndSort(
+        transactions,
+        dateFilter,
+        referenceDate: referenceDate,
+      );
+      final emptyNote = matchingTransactions.isEmpty
+          ? 'No transactions found for the selected period.\n'
+          : '';
+
+      if (share) {
+        final bytes = await _exportService.generateBytes(
+          format,
+          transactions,
+          dateFilter,
+          referenceDate: referenceDate,
+        );
+        final fileName = ExportFilenameGenerator.generate(format, dateFilter);
+        final shareHandler = widget.shareHandler ?? SharePlus.instance.share;
+        final result = await shareHandler(
+          ShareParams(
+            files: [XFile.fromData(bytes, mimeType: format.mimeType)],
+            fileNameOverrides: [fileName],
+            subject: 'Transactions Export',
+          ),
+        );
+
+        if (!mounted) return;
+
+        final shareMessage = switch (result.status) {
+          ShareResultStatus.dismissed => 'Share canceled.',
+          ShareResultStatus.unavailable => 'Share sheet is unavailable.',
+          ShareResultStatus.success => 'Ready to share $fileName.',
+        };
+        AppSnackBar.show(
+          context,
+          message: '$emptyNote$shareMessage',
+          duration: const Duration(seconds: 6),
+        );
+      } else {
+        final result = await _exportService.export(
+          format,
+          transactions,
+          dateFilter,
+          referenceDate: referenceDate,
+        );
+
+        if (!mounted) return;
+
+        final savedLocation = result.savedLocation.isNotEmpty
+            ? result.savedLocation
+            : result.displayPath;
+        AppSnackBar.show(
+          context,
+          message:
+              '${emptyNote}Saved ${result.fileName}\nLocation: $savedLocation',
+          duration: const Duration(seconds: 6),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.show(
+          context,
+          message: share
+              ? 'Could not share export: $e'
+              : 'Could not save export: $e',
+          duration: const Duration(seconds: 6),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isExportInProgress = false;
+          _exportProgressLabel = null;
+        });
+      }
+    }
   }
 
   Future<void> _backupData(BuildContext context) async {
@@ -664,50 +934,6 @@ class _SettingsScreenState extends State<SettingsScreen>
           ],
         ),
       );
-    }
-  }
-
-  Future<void> _exportCSV(BuildContext context) async {
-    final data = await TransactionRepository.getAllTransactions();
-
-    if (data.isEmpty) {
-      if (context.mounted) {
-        AppSnackBar.show(context, message: 'No data to export');
-      }
-      return;
-    }
-
-    try {
-      final result = await ExportService().exportToCSV(data);
-
-      if (!context.mounted) return;
-
-      AppSnackBar.show(
-        context,
-        message: 'CSV exported successfully\nSaved to ${result.displayPath}',
-        duration: const Duration(seconds: 6),
-        action: SnackBarAction(
-          label: 'Share',
-          onPressed: () {
-            SharePlus.instance.share(
-              ShareParams(
-                files: [
-                  XFile.fromData(
-                    Uint8List.fromList(utf8.encode(result.content)),
-                    name: result.fileName,
-                    mimeType: 'text/csv',
-                  ),
-                ],
-                subject: 'Transactions Export',
-              ),
-            );
-          },
-        ),
-      );
-    } catch (e) {
-      if (context.mounted) {
-        AppSnackBar.show(context, message: 'CSV export failed: $e');
-      }
     }
   }
 

@@ -39,9 +39,13 @@ class FileExportHelper {
       final extensionIndex = fileName.lastIndexOf('.');
       final hasExtension = extensionIndex > 0;
 
-      final name = hasExtension ? fileName.substring(0, extensionIndex) : fileName;
+      final name = hasExtension
+          ? fileName.substring(0, extensionIndex)
+          : fileName;
 
-      final extension = hasExtension ? fileName.substring(extensionIndex + 1) : '';
+      final extension = hasExtension
+          ? fileName.substring(extensionIndex + 1)
+          : '';
 
       String? savedLocation;
 
@@ -66,7 +70,9 @@ class FileExportHelper {
       }
 
       if (savedLocation == null || savedLocation.isEmpty) {
-        throw const FileSystemException('File saver did not return a valid saved location.');
+        throw const FileSystemException(
+          'File saver did not return a valid saved location.',
+        );
       }
 
       AppLogger.info('Saved file successfully to $savedLocation');
@@ -79,6 +85,9 @@ class FileExportHelper {
   }
 
   static MimeType _resolveMimeType(String contentType) {
-    return MimeType.values.firstWhere((mimeType) => mimeType.type == contentType, orElse: () => MimeType.other);
+    return MimeType.values.firstWhere(
+      (mimeType) => mimeType.type == contentType,
+      orElse: () => MimeType.other,
+    );
   }
 }

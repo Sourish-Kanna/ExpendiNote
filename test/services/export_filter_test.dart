@@ -41,13 +41,16 @@ void main() {
       expect(range.endDate, equals(DateTime(2026, 12, 1, 0, 0, 0)));
     });
 
-    test('Selected month date range calculation (December to January boundary)', () {
-      final filter = ExportDateFilter.selectedMonth(2026, 12);
-      final range = filter.getDateRange();
+    test(
+      'Selected month date range calculation (December to January boundary)',
+      () {
+        final filter = ExportDateFilter.selectedMonth(2026, 12);
+        final range = filter.getDateRange();
 
-      expect(range.startDate, equals(DateTime(2026, 12, 1, 0, 0, 0)));
-      expect(range.endDate, equals(DateTime(2027, 1, 1, 0, 0, 0)));
-    });
+        expect(range.startDate, equals(DateTime(2026, 12, 1, 0, 0, 0)));
+        expect(range.endDate, equals(DateTime(2027, 1, 1, 0, 0, 0)));
+      },
+    );
 
     test('Selected month date range calculation (Leap year February 2024)', () {
       final filter = ExportDateFilter.selectedMonth(2024, 2);
@@ -58,29 +61,50 @@ void main() {
     });
 
     test('Selected month rejects invalid month and year values', () {
-      expect(() => ExportDateFilter.selectedMonth(2026, 0), throwsArgumentError);
-      expect(() => ExportDateFilter.selectedMonth(2026, 13), throwsArgumentError);
+      expect(
+        () => ExportDateFilter.selectedMonth(2026, 0),
+        throwsArgumentError,
+      );
+      expect(
+        () => ExportDateFilter.selectedMonth(2026, 13),
+        throwsArgumentError,
+      );
       expect(() => ExportDateFilter.selectedMonth(-1, 5), throwsArgumentError);
-      expect(() => ExportDateFilter.selectedMonth(10000, 5), throwsArgumentError);
+      expect(
+        () => ExportDateFilter.selectedMonth(10000, 5),
+        throwsArgumentError,
+      );
     });
   });
 
   group('ExportFilenameGenerator Tests', () {
     test('Generates correct filenames for all formats and date filters', () {
       expect(
-        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.last7Days()),
+        ExportFilenameGenerator.generate(
+          ExportFormat.csv,
+          const ExportDateFilter.last7Days(),
+        ),
         equals('expendinote_transactions_last_7_days.csv'),
       );
       expect(
-        ExportFilenameGenerator.generate(ExportFormat.json, const ExportDateFilter.last30Days()),
+        ExportFilenameGenerator.generate(
+          ExportFormat.json,
+          const ExportDateFilter.last30Days(),
+        ),
         equals('expendinote_transactions_last_30_days.json'),
       );
       expect(
-        ExportFilenameGenerator.generate(ExportFormat.xlsx, ExportDateFilter.selectedMonth(2026, 11)),
+        ExportFilenameGenerator.generate(
+          ExportFormat.xlsx,
+          ExportDateFilter.selectedMonth(2026, 11),
+        ),
         equals('expendinote_transactions_2026_11.xlsx'),
       );
       expect(
-        ExportFilenameGenerator.generate(ExportFormat.pdf, const ExportDateFilter.last90Days()),
+        ExportFilenameGenerator.generate(
+          ExportFormat.pdf,
+          const ExportDateFilter.last90Days(),
+        ),
         equals('expendinote_transactions_last_90_days.pdf'),
       );
     });
@@ -130,7 +154,11 @@ void main() {
       final refDate = DateTime(2026, 6, 15, 23, 59);
       final filter = const ExportDateFilter.last7Days();
 
-      final filtered = ExportTransactionMapper.filterAndSort(transactions, filter, referenceDate: refDate);
+      final filtered = ExportTransactionMapper.filterAndSort(
+        transactions,
+        filter,
+        referenceDate: refDate,
+      );
 
       expect(filtered.length, equals(3));
       expect(filtered.map((t) => t.id), equals([1, 2, 3]));
@@ -140,7 +168,11 @@ void main() {
       final refDate = DateTime(2026, 6, 15, 23, 59);
       final filter = const ExportDateFilter.last7Days();
 
-      final filtered = ExportTransactionMapper.filterAndSort(transactions, filter, referenceDate: refDate);
+      final filtered = ExportTransactionMapper.filterAndSort(
+        transactions,
+        filter,
+        referenceDate: refDate,
+      );
 
       expect(filtered[0].id, equals(1));
       expect(filtered[1].id, equals(2));
