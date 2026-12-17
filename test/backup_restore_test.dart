@@ -300,7 +300,7 @@ void main() {
     }
 
     test(
-      'Merge preserves existing transactions and default categories',
+      'Replace Existing Data removes old records and restores backup records',
       () async {
         await seedDefaultCategories();
         final foodId =
@@ -322,30 +322,62 @@ void main() {
           DbCols.categoryId: foodId,
           DbCols.createdAt: DateTime.now().toIso8601String(),
         });
+        await db.insert('settings', {'key': 'old_setting', 'value': 'old'});
 
-        final backup = ExportMigrationService.migrateToLatest([
-          {
-            'id': 100,
-            'title': 'Imported',
-            'amount': 20.0,
-            'date': '2026-09-02T10:00:00Z',
-            'category': 'Food',
+        final backup = ExportMigrationService.migrateToLatest({
+          'data': {
+            'categories': [
+              {
+                'id': 20,
+                'name': 'Food',
+                'icon': 'restaurant',
+                'color': 0xFF123456,
+                'created_at': '2026-09-03T00:00:00Z',
+              },
+              {
+                'id': 21,
+                'name': 'Backup Custom',
+                'icon': 'shopping_bag',
+                'color': 0xFF654321,
+                'created_at': '2026-09-03T00:00:00Z',
+              },
+            ],
+            'transactions': [
+              {
+                'id': 200,
+                'title': 'Imported',
+                'amount': 25.0,
+                'date': '2026-09-03T10:00:00Z',
+                'category_id': 20,
+                'category_name': 'Food',
+              },
+            ],
+            'settings': [
+              {'key': 'new_setting', 'value': 'new'},
+            ],
           },
-        ]);
+        });
 
         final restored = await ImportService().restoreMigratedData(
           backup,
-          mode: RestoreMode.merge,
           database: db,
         );
 
         expect(restored, equals(1));
-        expect((await db.query(DbTables.transactions)).length, equals(2));
+        expect((await db.query(DbTables.transactions)).length, equals(1));
+        expect(
+          (await db.query(
+            DbTables.transactions,
+            where: '${DbCols.title} = ?',
+            whereArgs: ['Imported'],
+          )).length,
+          equals(1),
+        );
         expect(
           (await db.query(
             DbTables.categories,
             where: '${DbCols.name} = ?',
-            whereArgs: ['Food'],
+            whereArgs: ['Backup Custom'],
           )).length,
           equals(1),
         );
@@ -354,69 +386,102 @@ void main() {
             DbTables.categories,
             where: '${DbCols.name} = ?',
             whereArgs: ['Old Custom'],
-          )).length,
-          equals(1),
+          )).isEmpty,
+          isTrue,
+        );
+        expect((await db.query(DbTables.categories)).length, equals(9));
+        expect(
+          (await db.query(
+            'settings',
+            where: 'key = ?',
+            whereArgs: ['old_setting'],
+          )).isEmpty,
+          isTrue,
+        );
+        expect(
+          (await db.query(
+            'settings',
+            where: 'key = ?',
+            whereArgs: ['new_setting'],
+          )).single['value'],
+          equals('new'),
         );
       },
     );
 
-    test('Replace removes existing transactions and custom categories but preserves defaults', () async {
-      await seedDefaultCategories();
-      final foodId =
-          (await db.query(
-                DbTables.categories,
-                where: '${DbCols.name} = ?',
-                whereArgs: ['Food'],
-              )).first[DbCols.id]
-              as int;
+    test(
+      'Invalid backup is rejected before existing data is changed',
+      () async {
+        final existingCategoryId = await db.insert(DbTables.categories, {
+          DbCols.name: 'Existing',
+          DbCols.createdAt: DateTime.now().toIso8601String(),
+        });
+        await db.insert(DbTables.transactions, {
+          DbCols.title: 'Keep me',
+          DbCols.amount: 10.0,
+          DbCols.date: '2026-09-01T10:00:00Z',
+          DbCols.categoryId: existingCategoryId,
+          DbCols.createdAt: DateTime.now().toIso8601String(),
+        });
 
-      await db.insert(DbTables.categories, {
-        DbCols.name: 'Old Custom',
+        await expectLater(
+          ImportService().restoreMigratedData({
+            'data': {'categories': 'invalid', 'transactions': []},
+          }, database: db),
+          throwsA(isA<FormatException>()),
+        );
+
+        expect(
+          (await db.query(DbTables.transactions)).single[DbCols.title],
+          equals('Keep me'),
+        );
+        expect(
+          (await db.query(DbTables.categories)).single[DbCols.name],
+          equals('Existing'),
+        );
+      },
+    );
+
+    test('Failed restore rolls back all database changes', () async {
+      final existingCategoryId = await db.insert(DbTables.categories, {
+        DbCols.name: 'Existing',
         DbCols.createdAt: DateTime.now().toIso8601String(),
       });
       await db.insert(DbTables.transactions, {
-        DbCols.title: 'Existing',
+        DbCols.title: 'Keep me',
         DbCols.amount: 10.0,
         DbCols.date: '2026-09-01T10:00:00Z',
-        DbCols.categoryId: foodId,
+        DbCols.categoryId: existingCategoryId,
         DbCols.createdAt: DateTime.now().toIso8601String(),
       });
 
-      final backup = ExportMigrationService.migrateToLatest([
-        {
-          'id': 200,
-          'title': 'Imported',
-          'amount': 25.0,
-          'date': '2026-09-03T10:00:00Z',
-          'category': 'Food',
+      final duplicateCategoriesBackup = {
+        'data': {
+          'categories': [
+            {'id': 1, 'name': 'Duplicate'},
+            {'id': 2, 'name': 'duplicate'},
+          ],
+          'transactions': [],
+          'settings': [],
         },
-      ]);
+      };
 
-      final restored = await ImportService().restoreMigratedData(
-        backup,
-        mode: RestoreMode.replaceExistingTransactions,
-        database: db,
+      await expectLater(
+        ImportService().restoreMigratedData(
+          duplicateCategoriesBackup,
+          database: db,
+        ),
+        throwsA(anything),
       );
 
-      expect(restored, equals(1));
-      expect((await db.query(DbTables.transactions)).length, equals(1));
       expect(
-        (await db.query(
-          DbTables.transactions,
-          where: '${DbCols.title} = ?',
-          whereArgs: ['Imported'],
-        )).length,
-        equals(1),
+        (await db.query(DbTables.transactions)).single[DbCols.title],
+        equals('Keep me'),
       );
       expect(
-        (await db.query(
-          DbTables.categories,
-          where: '${DbCols.name} = ?',
-          whereArgs: ['Old Custom'],
-        )).isEmpty,
-        isTrue,
+        (await db.query(DbTables.categories)).single[DbCols.name],
+        equals('Existing'),
       );
-      expect((await db.query(DbTables.categories)).length, equals(8));
     });
 
     test(
@@ -434,11 +499,7 @@ void main() {
           },
         ]);
 
-        await ImportService().restoreMigratedData(
-          backup,
-          mode: RestoreMode.replaceExistingTransactions,
-          database: db,
-        );
+        await ImportService().restoreMigratedData(backup, database: db);
 
         final names = (await db.query(
           DbTables.categories,

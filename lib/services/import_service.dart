@@ -6,14 +6,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:sqflite/sqflite.dart' as sql;
 
 import '../constants/database_constants.dart';
-import '../repositories/category_repository.dart';
 import '../services/database_service.dart';
 import '../services/export_migrations/export_migration_service.dart';
 import '../utils/color_utils.dart';
 import '../utils/icon_utils.dart';
 import '../utils/logger.dart';
-
-enum RestoreMode { merge, replaceExistingTransactions }
 
 class RestoreResult {
   final bool isSuccess;
@@ -55,18 +52,8 @@ class ImportService {
     'Others',
   ];
 
-  Future<int> getCurrentTransactionCount() async {
-    final db = await DatabaseService.instance.database;
-    final result = await db.rawQuery(
-      'SELECT COUNT(*) AS count FROM ${DbTables.transactions}',
-    );
-    return (result.first['count'] as int?) ?? 0;
-  }
-
   /// Prompts user to pick a JSON backup file and restores it atomically.
-  Future<RestoreResult> restoreFromJSON({
-    RestoreMode mode = RestoreMode.replaceExistingTransactions,
-  }) async {
+  Future<RestoreResult> restoreFromJSON() async {
     try {
       // 1. Pick JSON backup file
       final result = await FilePicker.pickFiles(
@@ -124,13 +111,8 @@ class ImportService {
         );
       }
 
-      // Ensure system/default categories exist only after the backup is validated.
-      for (final name in _defaultCategories) {
-        await CategoryRepository.ensureCategoryByName(name);
-      }
-
       // 4. Perform atomic database restore
-      final restoredCount = await restoreMigratedData(migratedData, mode: mode);
+      final restoredCount = await restoreMigratedData(migratedData);
 
       AppLogger.info(
         'Restore completed successfully. $restoredCount transactions restored.',
@@ -142,19 +124,24 @@ class ImportService {
     }
   }
 
-  /// Restores already-migrated backup data using the selected restore mode.
+  /// Replaces local data with already-migrated and validated backup data.
   Future<int> restoreMigratedData(
     Map<String, dynamic> backupDataMap, {
-    RestoreMode mode = RestoreMode.replaceExistingTransactions,
     sql.Database? database,
-  }) {
-    return _executeDatabaseRestore(backupDataMap, mode, database: database);
+  }) async {
+    final validationError = ExportMigrationService.validateBackupData(
+      backupDataMap,
+    );
+    if (validationError != null) {
+      throw FormatException('Invalid backup structure: $validationError');
+    }
+
+    return _executeDatabaseRestore(backupDataMap, database: database);
   }
 
   /// Executes atomic restore inside a single SQLite transaction.
   Future<int> _executeDatabaseRestore(
-    Map<String, dynamic> backupDataMap,
-    RestoreMode mode, {
+    Map<String, dynamic> backupDataMap, {
     sql.Database? database,
   }) async {
     final db = database ?? await DatabaseService.instance.database;
@@ -167,30 +154,13 @@ class ImportService {
     int restoredCount = 0;
 
     await db.transaction((txn) async {
-      // Step A: Preserve default categories and apply the selected transaction mode.
-      final defaultCategoryNames = _defaultCategories
-          .map((name) => name.toLowerCase())
-          .toSet();
+      await txn.delete(DbTables.transactions);
+      await txn.delete(DbTables.categories);
+      await txn.delete(DbTables.settings);
 
-      if (mode == RestoreMode.replaceExistingTransactions) {
-        await txn.delete(DbTables.transactions);
-        await txn.delete(
-          DbTables.categories,
-          where: 'LOWER(${DbCols.name}) NOT IN (?, ?, ?, ?, ?, ?, ?, ?)',
-          whereArgs: defaultCategoryNames.toList(),
-        );
-      }
-
-      // Step B: Build category lookup maps from categories that remain.
+      // Build category lookup maps from the backup's categories.
       final categoryIdMap = <int, int>{};
       final categoryNameMap = <String, int>{};
-      final existingCategories = await txn.query(DbTables.categories);
-      for (final category in existingCategories) {
-        final id = category[DbCols.id] as int;
-        final name = (category[DbCols.name] as String).trim();
-        categoryIdMap[id] = id;
-        categoryNameMap[name.toLowerCase()] = id;
-      }
 
       final random = Random();
       final availableIcons = IconUtils.getAvailableIcons();
@@ -233,28 +203,44 @@ class ImportService {
             catMap['createdAt'] as String? ??
             DateTime.now().toIso8601String();
 
-        final existingCategoryId = categoryNameMap[name.toLowerCase()];
-        final finalCatId =
-            existingCategoryId ??
-            await txn.insert(DbTables.categories, {
-              DbCols.id: null,
-              DbCols.name: name,
-              DbCols.icon: icon,
-              DbCols.color: color,
-              DbCols.isPinned: isPinned ? 1 : 0,
-              DbCols.isArchived: isArchived ? 1 : 0,
-              DbCols.includeInSpendingAnalysis: includeInSpendingAnalysis
-                  ? 1
-                  : 0,
-              DbCols.createdAt: createdAt,
-            }, conflictAlgorithm: sql.ConflictAlgorithm.ignore);
+        final finalCatId = await txn.insert(DbTables.categories, {
+          DbCols.id: null,
+          DbCols.name: name,
+          DbCols.icon: icon,
+          DbCols.color: color,
+          DbCols.isPinned: isPinned ? 1 : 0,
+          DbCols.isArchived: isArchived ? 1 : 0,
+          DbCols.includeInSpendingAnalysis: includeInSpendingAnalysis ? 1 : 0,
+          DbCols.createdAt: createdAt,
+        }, conflictAlgorithm: sql.ConflictAlgorithm.abort);
         if (oldId != null) {
           categoryIdMap[oldId] = finalCatId;
         }
         categoryNameMap[name.toLowerCase()] = finalCatId;
       }
 
-      // Step C: Insert transactions
+      // Keep built-in categories available for older backups that omit them.
+      for (final name in _defaultCategories) {
+        final key = name.toLowerCase();
+        if (categoryNameMap.containsKey(key)) continue;
+
+        final categoryId = await txn.insert(DbTables.categories, {
+          DbCols.name: name,
+          DbCols.icon: IconUtils.iconToString(
+            availableIcons[random.nextInt(availableIcons.length)],
+          ),
+          DbCols.color: ColorUtils.colorToInt(
+            availableColors[random.nextInt(availableColors.length)],
+          ),
+          DbCols.isPinned: 0,
+          DbCols.isArchived: 0,
+          DbCols.includeInSpendingAnalysis: name == 'Investment' ? 0 : 1,
+          DbCols.createdAt: DateTime.now().toIso8601String(),
+        }, conflictAlgorithm: sql.ConflictAlgorithm.abort);
+        categoryNameMap[key] = categoryId;
+      }
+
+      // Insert transactions from the backup.
       for (final rawTx in rawTransactions) {
         if (rawTx is! Map) continue;
         final txMap = Map<String, dynamic>.from(rawTx);
@@ -342,7 +328,7 @@ class ImportService {
         restoredCount++;
       }
 
-      // Step D: Update settings if provided
+      // Restore settings from the backup.
       if (rawSettings.isNotEmpty) {
         for (final rawSetting in rawSettings) {
           if (rawSetting is! Map) continue;

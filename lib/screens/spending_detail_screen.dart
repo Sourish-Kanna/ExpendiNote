@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/transaction.dart' as txmodel;
 import '../repositories/transaction_repository.dart';
+import '../theme/app_dimensions.dart';
 import '../theme/app_shapes.dart';
 import '../utils/color_utils.dart';
 import '../utils/icon_utils.dart';
-import '../widgets/summary_card.dart';
 import 'add_spending_screen.dart';
 
 class SpendingDetailScreen extends StatefulWidget {
@@ -69,7 +69,10 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final catColor = ColorUtils.fromInt(_currentSpending.categoryColor);
+    final categoryColor = _currentSpending.categoryColor == null
+        ? colorScheme.primary
+        : ColorUtils.fromInt(_currentSpending.categoryColor);
+    final amountColor = _amountColorFor(categoryColor, theme.brightness);
     final catIcon = IconUtils.fromString(_currentSpending.categoryIcon);
 
     return Scaffold(
@@ -110,52 +113,70 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.paddingPage,
+          vertical: AppDimensions.paddingCard,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Primary Amount Card (Matches Home/Add Spending layout but using Category Color matching theme)
-
-            SummaryCard(
-              prominent: true,
-              backgroundColor: catColor.withValues(alpha: 0.15),
-              padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-              items: [
-                MetricItem(
-                  label: _currentSpending.title,
-                  value: '₹${_currentSpending.amount.toStringAsFixed(2)}',
-                  color: catColor,
+            Card(
+              key: const ValueKey('spending-detail-amount-card'),
+              elevation: 0,
+              color: categoryColor.withValues(alpha: 0.12),
+              shape: RoundedRectangleBorder(
+                borderRadius: AppShapes.extraLargeRadius,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDimensions.spacingLg,
+                  horizontal: AppDimensions.paddingPage,
                 ),
-              ],
+                child: Column(
+                  children: [
+                    Text(
+                      _currentSpending.categoryName ?? 'Other',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppDimensions.spacingSm),
+                    Text(
+                      '₹${_currentSpending.amount.toStringAsFixed(2)}',
+                      style: textTheme.displayMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: amountColor,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDimensions.spacingMd),
 
-            // 2. Info Grid / Section Container
             Card(
               elevation: 0,
-              color: catColor.withValues(alpha: 0.05),
+              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
               shape: RoundedRectangleBorder(
                 borderRadius: AppShapes.largeRadius,
               ),
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppDimensions.paddingPage),
                 child: Column(
                   children: [
-                    // Category row matching standard plain row layout
                     _buildDetailItem(
                       context: context,
                       icon: catIcon,
                       label: 'Category',
                       value: _currentSpending.categoryName ?? 'Other',
                     ),
-                    Divider(
-                      height: 32,
-                      thickness: 1,
-                      color: catColor.withValues(alpha: 0.15),
-                    ),
-
-                    // Date row
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    const Divider(height: 1),
+                    const SizedBox(height: AppDimensions.spacingMd),
                     _buildDetailItem(
                       context: context,
                       icon: Icons.calendar_today,
@@ -163,13 +184,9 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                       value: DateFormat('EEEE, MMM dd, yyyy')
                           .format(_currentSpending.date),
                     ),
-                    Divider(
-                      height: 32,
-                      thickness: 1,
-                      color: catColor.withValues(alpha: 0.15),
-                    ),
-
-                    // Spending Analysis row matching standard plain row layout
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    const Divider(height: 1),
+                    const SizedBox(height: AppDimensions.spacingMd),
                     _buildDetailItem(
                       context: context,
                       icon: Icons.analytics,
@@ -179,14 +196,11 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                           : 'Excluded',
                     ),
 
-                    // Optional Description block
                     if (_currentSpending.description != null &&
                         _currentSpending.description!.trim().isNotEmpty) ...[
-                      Divider(
-                        height: 32,
-                        thickness: 1,
-                        color: catColor.withValues(alpha: 0.15),
-                      ),
+                      const SizedBox(height: AppDimensions.spacingMd),
+                      const Divider(height: 1),
+                      const SizedBox(height: AppDimensions.spacingMd),
                       _buildDetailItem(
                         context: context,
                         icon: Icons.description,
@@ -198,7 +212,7 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppDimensions.spacingMd),
           ],
         ),
       ),
@@ -213,21 +227,21 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
     Widget? customValueWidget,
   }) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-    final catColor = ColorUtils.fromInt(_currentSpending.categoryColor);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppDimensions.spacingSm),
           decoration: BoxDecoration(
-            color: catColor.withValues(alpha: 0.1),
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
             borderRadius: AppShapes.smallRadius,
           ),
-          child: Icon(icon, color: catColor, size: 20),
+          child: Icon(icon, color: colorScheme.onSurfaceVariant, size: 20),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppDimensions.spacingMd),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,11 +249,13 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
               Text(
                 label,
                 style: textTheme.labelMedium?.copyWith(
-                  color: catColor.withValues(alpha: 0.8),
+                  color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.bold,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppDimensions.spacingXs),
               if (customValueWidget != null)
                 customValueWidget
               else
@@ -254,5 +270,11 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
         ),
       ],
     );
+  }
+
+  Color _amountColorFor(Color categoryColor, Brightness brightness) {
+    final categoryHsl = HSLColor.fromColor(categoryColor);
+    final lightness = brightness == Brightness.light ? 0.32 : 0.78;
+    return categoryHsl.withLightness(lightness).toColor();
   }
 }

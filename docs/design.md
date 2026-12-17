@@ -100,7 +100,8 @@ Transaction lists and queries MUST follow deterministic ordering across all scre
 ### Backup & Restore
 - Full database state export is generated as a structured JSON file via `BackupService`.
 - Restore picking, JSON migration, validation, and database insertion are executed via `ImportService`.
-- Restore operates inside an atomic database transaction (`merge` or `replaceExistingTransactions`).
+- Restore supports only **Replace Existing Data**. After explicit user confirmation and backup validation, transactions, categories, and settings are replaced inside one atomic database transaction.
+- Built-in categories are recreated when a compatible legacy backup omits them. Any restore failure rolls back the transaction so the previous local data remains intact.
 
 ### Export Architecture
 - **Supported Formats**: CSV and PDF formats via `ExportService`.

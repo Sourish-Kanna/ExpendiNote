@@ -588,68 +588,29 @@ class _SettingsScreenState extends State<SettingsScreen>
 
   Future<void> _restoreData(BuildContext context) async {
     final importService = ImportService();
-    final existingCount = await importService.getCurrentTransactionCount();
-
-    if (!context.mounted) return;
-
-    RestoreMode mode = RestoreMode.replaceExistingTransactions;
-
-    if (existingCount > 0) {
-      final formattedCount = NumberFormat('#,##0').format(existingCount);
-      final selectedMode = await showDialog<RestoreMode>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Existing Transactions Found'),
-          content: Text(
-            'You currently have $formattedCount transactions. Choose how to restore the backup.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, RestoreMode.merge),
-              child: const Text('Merge'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(
-                context,
-                RestoreMode.replaceExistingTransactions,
-              ),
-              child: const Text('Remove & Restore'),
-            ),
-          ],
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Replace Existing Data?'),
+        content: const Text(
+          'All current spending data, categories, and settings will be replaced with data from the selected backup.',
         ),
-      );
-
-      if (selectedMode == null || !context.mounted) return;
-      mode = selectedMode;
-    } else {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Restore Data?'),
-          content: const Text(
-            'Your backup will be restored while keeping ExpendiNote default categories.',
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Restore'),
-            ),
-          ],
-        ),
-      );
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Replace Existing Data'),
+          ),
+        ],
+      ),
+    );
 
-      if (confirmed != true || !context.mounted) return;
-    }
+    if (confirmed != true || !context.mounted) return;
 
-    final restoreResult = await importService.restoreFromJSON(mode: mode);
+    final restoreResult = await importService.restoreFromJSON();
 
     if (!context.mounted || restoreResult.isCancelled) return;
 
@@ -661,7 +622,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         builder: (context) => AlertDialog(
           title: const Text('Backup Restored Successfully'),
           content: Text(
-            '$formattedCount ${restoreResult.transactionsRestored == 1 ? "transaction" : "transactions"} imported.',
+            '$formattedCount ${restoreResult.transactionsRestored == 1 ? "transaction" : "transactions"} restored.',
           ),
           actions: [
             TextButton(
