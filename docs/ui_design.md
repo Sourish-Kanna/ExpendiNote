@@ -45,6 +45,7 @@ ExpendiNote uses a clean, modern, high-contrast Material 3 design system built f
 - **Category-Associated Cards / Items**:
   - Default: Category's custom color (`catColor`) with low opacity: `catColor.withValues(alpha: 0.12)`.
   - Selected State: `catColor.withValues(alpha: 0.2)` with a 2px solid border in `catColor`.
+- **Spending Details**: Reserve the transaction category color for the amount card. Use theme-aware neutral surfaces and colors for the information section and its detail rows.
 
 ---
 

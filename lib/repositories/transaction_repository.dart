@@ -192,4 +192,70 @@ class TransactionRepository {
       return !tx.date.isBefore(startDate) && tx.date.isBefore(endDate);
     }).toList();
   }
+
+  static Future<double> getCategoryMonthlySpending({
+    int? categoryId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final db = await _dbService.database;
+    String whereClause;
+    List<Object?> whereArgs;
+    if (categoryId == null) {
+      whereClause =
+          't.${DbCols.categoryId} IS NULL AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ? AND t.${DbCols.includeInSpendingAnalysis} = 1';
+      whereArgs = [startDate.toIso8601String(), endDate.toIso8601String()];
+    } else {
+      whereClause =
+          't.${DbCols.categoryId} = ? AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ? AND t.${DbCols.includeInSpendingAnalysis} = 1 AND (c.${DbCols.includeInSpendingAnalysis} = 1 OR c.${DbCols.includeInSpendingAnalysis} IS NULL)';
+      whereArgs = [
+        categoryId,
+        startDate.toIso8601String(),
+        endDate.toIso8601String(),
+      ];
+    }
+
+    final List<Map<String, dynamic>> maps = await db.rawQuery('''
+      SELECT SUM(t.${DbCols.amount}) AS total
+      FROM ${DbTables.transactions} t 
+      LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
+      WHERE $whereClause
+      ''', whereArgs);
+    if (maps.isEmpty || maps.first['total'] == null) return 0.0;
+    final rawTotal = maps.first['total'];
+    if (rawTotal is num) return rawTotal.toDouble();
+    if (rawTotal is String) return double.tryParse(rawTotal) ?? 0.0;
+    return 0.0;
+  }
+
+  static Future<int> getCategoryMonthlyTransactionCount({
+    int? categoryId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final db = await _dbService.database;
+    String whereClause;
+    List<Object?> whereArgs;
+    if (categoryId == null) {
+      whereClause =
+          't.${DbCols.categoryId} IS NULL AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ?';
+      whereArgs = [startDate.toIso8601String(), endDate.toIso8601String()];
+    } else {
+      whereClause =
+          't.${DbCols.categoryId} = ? AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ?';
+      whereArgs = [
+        categoryId,
+        startDate.toIso8601String(),
+        endDate.toIso8601String(),
+      ];
+    }
+
+    final List<Map<String, dynamic>> maps = await db.rawQuery('''
+      SELECT COUNT(*) AS cnt
+      FROM ${DbTables.transactions} t 
+      WHERE $whereClause
+      ''', whereArgs);
+    if (maps.isEmpty || maps.first['cnt'] == null) return 0;
+    return (maps.first['cnt'] as num).toInt();
+  }
 }

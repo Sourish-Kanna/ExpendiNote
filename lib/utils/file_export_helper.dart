@@ -14,9 +14,27 @@ class FileExportHelper {
   /// Returns the saved file URI or path.
   /// Throws an exception if saving fails.
   static Future<String> saveToDownloads(String fileName, String content) async {
+    late final Uint8List bytes;
     try {
-      final bytes = Uint8List.fromList(utf8.encode(content));
+      bytes = Uint8List.fromList(utf8.encode(content));
+    } catch (e, stack) {
+      AppLogger.error('Failed to save file to Downloads/$folderName', e, stack);
+      rethrow;
+    }
 
+    return saveBytesToDownloads(fileName, bytes);
+  }
+
+  /// Saves raw bytes to Downloads/ExpendiNote.
+  ///
+  /// Returns the saved file URI or path.
+  /// Throws an exception if saving fails.
+  static Future<String> saveBytesToDownloads(
+    String fileName,
+    Uint8List bytes, {
+    String mimeType = 'application/octet-stream',
+  }) async {
+    try {
       // Separate the filename and extension.
       final extensionIndex = fileName.lastIndexOf('.');
       final hasExtension = extensionIndex > 0;
@@ -38,7 +56,7 @@ class FileExportHelper {
           bytes: bytes,
           fileExtension: extension,
           includeExtension: hasExtension,
-          mimeType: MimeType.other,
+          mimeType: _resolveMimeType(mimeType),
         );
       } else {
         savedLocation = await FileSaver.instance.saveToDownloads(
@@ -46,7 +64,7 @@ class FileExportHelper {
           bytes: bytes,
           fileExtension: extension,
           includeExtension: hasExtension,
-          mimeType: MimeType.other,
+          mimeType: _resolveMimeType(mimeType),
           subfolder: folderName,
         );
       }
@@ -64,5 +82,12 @@ class FileExportHelper {
       AppLogger.error('Failed to save file to Downloads/$folderName', e, stack);
       rethrow;
     }
+  }
+
+  static MimeType _resolveMimeType(String contentType) {
+    return MimeType.values.firstWhere(
+      (mimeType) => mimeType.type == contentType,
+      orElse: () => MimeType.other,
+    );
   }
 }

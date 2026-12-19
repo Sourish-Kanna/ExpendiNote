@@ -60,7 +60,7 @@ As I used the application in real life, the scope naturally expanded based on wh
 - **Material 3 UI**: Built using Material 3 with a centralized theme architecture and design guidelines (see `docs/ui_design.md`).
 - **Custom Themes**: System, light, and dark theme modes with selectable custom theme colors.
 - **Local Data**: Spending data is stored locally on the device.
-- **Data Export & Backup**: Export spending data (CSV and PDF) and create/restore local JSON database backups.
+- **Data Export & Backup**: Save or share transaction exports as CSV, JSON, XLSX, or PDF, filtered by the last 7, 30, or 90 days or a specific month. Create and restore local JSON database backups separately from transaction exports.
 - **Reactive UI**: Changes to transactions and settings are reflected across relevant parts of the application.
 
 ---
@@ -109,7 +109,7 @@ This repository demonstrates:
 ### Tooling
 
 - **State Management**: ValueNotifier / Change Notification
-- **Data Export**: CSV, PDF, and sharing utilities
+- **Data Export**: CSV, JSON, XLSX, PDF, and sharing utilities
 - **Logging**: `logger`
 - **Formatting**: `intl` (Internationalization and Date Formatting)
 
@@ -141,6 +141,7 @@ flutter run
 ## 📚 Documentation & Architecture References
 
 For detailed project architecture, UI design guidelines, and database migration philosophy, refer to:
+
 - **System Architecture**: [`docs/design.md`](docs/design.md)
 - **UI & Visual Design System**: [`docs/ui_design.md`](docs/ui_design.md)
 - **Database Schema & Migrations**: [`docs/database_migrations.md`](docs/database_migrations.md)

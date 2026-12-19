@@ -97,6 +97,10 @@ void main() {
 
       // Tap the transaction item
       await tester.tap(find.text('Starbucks Coffee'));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
       await tester.pumpAndSettle();
 
       // Details screen should be displayed
