@@ -141,11 +141,8 @@ void main() {
         (sheet.rows[1][1]!.value as TextCellValue).value.text,
         'Morning Coffee',
       );
-      expect((sheet.rows[1][5]!.value as IntCellValue).value, 11);
-      expect((sheet.rows[1][6]!.value as TextCellValue).value.text, 'Cafe');
-      expect((sheet.rows[1][7]!.value as TextCellValue).value.text, 'coffee');
-      expect((sheet.rows[1][8]!.value as IntCellValue).value, 0xFF123456);
-      expect((sheet.rows[2][10]!.value as TextCellValue).value.text, 'No');
+      expect((sheet.rows[1][5]!.value as TextCellValue).value.text, 'Cafe');
+      expect((sheet.rows[2][7]!.value as TextCellValue).value.text, 'No');
     });
 
     test('PDF generation produces non-empty valid PDF bytes', () async {
@@ -279,9 +276,10 @@ void main() {
         final exported = json.single as Map<String, dynamic>;
 
         expect(exported['id'], isNull);
-        expect(exported['categoryId'], isNull);
-        expect(exported['categoryIcon'], isNull);
-        expect(exported['categoryColor'], isNull);
+        expect(exported['category'], equals('Uncategorized'));
+        expect(exported.containsKey('categoryId'), isFalse);
+        expect(exported.containsKey('categoryIcon'), isFalse);
+        expect(exported.containsKey('categoryColor'), isFalse);
         expect(exported['description'], equals(''));
         expect(exported['includeInSpendingAnalysis'], isTrue);
       },

@@ -221,22 +221,21 @@ void main() {
       expect(row[2], equals(4.5));
       expect(row[3], equals('2026-06-10'));
       expect(row[4], equals('09:30:15'));
-      expect(row[5], equals(7));
-      expect(row[6], equals('Cafe'));
-      expect(row[7], equals('coffee'));
-      expect(row[8], equals(0xFF123456));
-      expect(row[9], equals('Morning brew'));
-      expect(row[10], equals('No')); // CSV string
-      expect(row[11], equals('2026-06-10 09:31:00'));
+      expect(row[5], equals('Cafe'));
+      expect(row[6], equals('Morning brew'));
+      expect(row[7], equals('No')); // CSV string
+      expect(row[8], equals('2026-06-10 09:31:00'));
 
       final map = ExportTransactionMapper.toMap(tx);
       expect(map['id'], equals(10));
       expect(map['title'], equals('Coffee'));
       expect(map['amount'], equals(4.5));
       expect(map['date'], equals('2026-06-10'));
-      expect(map['categoryId'], equals(7));
-      expect(map['categoryIcon'], equals('coffee'));
-      expect(map['categoryColor'], equals(0xFF123456));
+      expect(map['category'], equals('Cafe'));
+      expect(map.containsKey('categoryId'), isFalse);
+      expect(map.containsKey('categoryIcon'), isFalse);
+      expect(map.containsKey('categoryColor'), isFalse);
+      expect(map['description'], equals('Morning brew'));
       expect(map['includeInSpendingAnalysis'], isFalse); // JSON boolean false
     });
   });

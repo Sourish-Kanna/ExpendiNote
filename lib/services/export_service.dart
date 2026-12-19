@@ -65,12 +65,7 @@ class ExportService {
         DoubleCellValue(t.amount),
         TextCellValue(ExportTransactionMapper.dateFormat.format(t.date)),
         TextCellValue(ExportTransactionMapper.timeFormat.format(t.date)),
-        t.categoryId != null ? IntCellValue(t.categoryId!) : TextCellValue(''),
         TextCellValue(t.categoryName ?? 'Uncategorized'),
-        TextCellValue(t.categoryIcon ?? ''),
-        t.categoryColor != null
-            ? IntCellValue(t.categoryColor!)
-            : TextCellValue(''),
         TextCellValue(t.description ?? ''),
         TextCellValue(t.includeInSpendingAnalysis ? 'Yes' : 'No'),
         TextCellValue(
@@ -157,10 +152,7 @@ class ExportService {
                       'Rs. ${t.amount.toStringAsFixed(2)}',
                       ExportTransactionMapper.dateFormat.format(t.date),
                       ExportTransactionMapper.timeFormat.format(t.date),
-                      t.categoryId?.toString() ?? '',
                       t.categoryName ?? 'Uncategorized',
-                      t.categoryIcon ?? '',
-                      t.categoryColor?.toString() ?? '',
                       t.description ?? '',
                       t.includeInSpendingAnalysis ? 'Yes' : 'No',
                       ExportTransactionMapper.dateTimeFormat.format(
