@@ -902,6 +902,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           ],
         ),
       );
+      AppSnackBar.show(context, message: 'Backup Imported');
     } else if (restoreResult.isUnsupportedVersion) {
       showDialog(
         context: context,
