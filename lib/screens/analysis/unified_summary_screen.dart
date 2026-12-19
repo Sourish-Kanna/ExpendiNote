@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../models/transaction.dart' as txmodel;
 import '../../repositories/transaction_repository.dart';
 import '../../services/export_service.dart';
+import '../../theme/app_dimensions.dart';
 import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
@@ -335,18 +336,24 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
     final top3 = sorted.take(3).toList();
 
     if (top3.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          'No categories recorded.',
-          style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-        ),
+      return _buildEmptySection(
+        textTheme,
+        colorScheme,
+        'No categories recorded.',
       );
     }
+
+    final totalCategorySpending = categoryStats.values.fold(
+      0.0,
+      (sum, c) => sum + c.total,
+    );
 
     return Column(
       children: top3.map((entry) {
         final stat = entry.value;
+        final percentage = totalCategorySpending > 0
+            ? (stat.total / totalCategorySpending) * 100
+            : 0.0;
         final catColor = ColorUtils.fromInt(stat.color);
         final catIcon = IconUtils.fromString(stat.icon);
 
@@ -356,11 +363,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
             elevation: 0,
             color: catColor.withValues(alpha: 0.12),
             shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 4,
-              ),
+            child: InkWell(
               onTap: () async {
                 final result = await Navigator.push(
                   context,
@@ -374,34 +377,69 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   widget.refreshNotifier.value++;
                 }
               },
-              leading: Icon(catIcon, color: catColor, size: 24),
-              title: Text(
-                stat.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              trailing: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 150),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              borderRadius: AppShapes.mediumRadius,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
                   children: [
-                    Flexible(
-                      child: Text(
-                        '₹${stat.total.toStringAsFixed(0)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(AppDimensions.spacingSm),
+                          decoration: BoxDecoration(
+                            color: catColor.withValues(alpha: 0.2),
+                            borderRadius: AppShapes.smallRadius,
+                          ),
+                          child: Icon(catIcon, color: catColor, size: 20),
                         ),
-                      ),
+                        SizedBox(width: AppDimensions.spacingMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                stat.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                              Text(
+                                '${percentage.toStringAsFixed(1)}% of total',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 150),
+                          child: Text(
+                            '₹${stat.total.toStringAsFixed(0)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.chevron_right, size: 20),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.chevron_right, size: 20),
+                    const SizedBox(height: 12),
+                    LinearProgressIndicator(
+                      value: percentage / 100,
+                      backgroundColor: catColor.withValues(alpha: 0.2),
+                      color: catColor,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ],
                 ),
               ),
@@ -413,28 +451,24 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   }
 
   Widget _buildMonthlyOverview(ColorScheme colorScheme, TextTheme textTheme) {
-    Map<String, double> monthlyTotals = {};
+    Map<String, List<txmodel.Transaction>> monthlyGroups = {};
     for (var s in _allSpendings) {
       if (!s.includeInSpendingAnalysis) continue;
       final month = DateFormat('MMM yyyy').format(s.date);
-      monthlyTotals[month] = (monthlyTotals[month] ?? 0) + s.amount;
+      monthlyGroups.putIfAbsent(month, () => []).add(s);
     }
-    final sorted = monthlyTotals.entries.toList()
-      ..sort((a, b) => _compareMonths(b.key, a.key));
-    final top2 = sorted.take(2).toList();
+    final sortedMonths = monthlyGroups.keys.toList()
+      ..sort((a, b) => _compareMonths(b, a));
+    final topMonths = sortedMonths.take(3).toList();
 
-    if (top2.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          'No monthly data.',
-          style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-        ),
-      );
+    if (topMonths.isEmpty) {
+      return _buildEmptySection(textTheme, colorScheme, 'No monthly data.');
     }
 
     return Column(
-      children: top2.map((entry) {
+      children: topMonths.map((monthKey) {
+        final spendings = monthlyGroups[monthKey]!;
+        final total = spendings.fold(0.0, (sum, item) => sum + item.amount);
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Card(
@@ -450,7 +484,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => HistoryScreen(filterMonth: entry.key),
+                    builder: (context) => HistoryScreen(filterMonth: monthKey),
                   ),
                 );
                 if (result == true) {
@@ -458,18 +492,33 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   widget.refreshNotifier.value++;
                 }
               },
-              leading: Icon(
-                Icons.calendar_month,
-                color: colorScheme.primary,
-                size: 24,
+              leading: Container(
+                padding: EdgeInsets.all(AppDimensions.spacingSm),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.15),
+                  borderRadius: AppShapes.smallRadius,
+                ),
+                child: Icon(
+                  Icons.calendar_month,
+                  color: colorScheme.primary,
+                  size: 20,
+                ),
               ),
               title: Text(
-                entry.key,
+                monthKey,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
+                ),
+              ),
+              subtitle: Text(
+                '${spendings.length} ${spendings.length == 1 ? 'entry' : 'entries'}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               trailing: ConstrainedBox(
@@ -479,7 +528,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        '₹${entry.value.toStringAsFixed(0)}',
+                        '₹${total.toStringAsFixed(0)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleMedium?.copyWith(
@@ -501,35 +550,44 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   }
 
   Widget _buildDailyOverview(ColorScheme colorScheme, TextTheme textTheme) {
-    Map<String, double> dailyTotals = {};
+    Map<String, List<txmodel.Transaction>> dailyGroups = {};
     for (var s in _allSpendings) {
       if (!s.includeInSpendingAnalysis) continue;
       final day = DateFormat('yyyy-MM-dd').format(s.date);
-      dailyTotals[day] = (dailyTotals[day] ?? 0) + s.amount;
+      dailyGroups.putIfAbsent(day, () => []).add(s);
     }
-    final sorted = dailyTotals.entries.toList()
-      ..sort((a, b) => b.key.compareTo(a.key));
-    final top3 = sorted.take(3).toList();
+    final sortedDates = dailyGroups.keys.toList()
+      ..sort((a, b) => b.compareTo(a));
+    final top3Dates = sortedDates.take(3).toList();
 
-    if (top3.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          'No daily activity.',
-          style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-        ),
-      );
+    if (top3Dates.isEmpty) {
+      return _buildEmptySection(textTheme, colorScheme, 'No daily activity.');
     }
 
     return Column(
-      children: top3.map((entry) {
-        final date = DateTime.parse(entry.key);
+      children: top3Dates.map((dateStr) {
+        final spendings = dailyGroups[dateStr]!;
+        final dailyTotal = spendings.fold(
+          0.0,
+          (sum, item) => sum + item.amount,
+        );
+        final date = DateTime.parse(dateStr);
+        final isToday =
+            DateFormat('yyyy-MM-dd').format(DateTime.now()) == dateStr;
+
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Card(
             elevation: 0,
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-            shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
+            color: isToday
+                ? colorScheme.primaryContainer.withValues(alpha: 0.3)
+                : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+            shape: RoundedRectangleBorder(
+              borderRadius: AppShapes.mediumRadius,
+              side: isToday
+                  ? BorderSide(color: colorScheme.primary, width: 1.5)
+                  : BorderSide.none,
+            ),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -539,7 +597,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => HistoryScreen(filterDate: entry.key),
+                    builder: (context) => HistoryScreen(filterDate: dateStr),
                   ),
                 );
                 if (result == true) {
@@ -547,18 +605,35 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   widget.refreshNotifier.value++;
                 }
               },
-              leading: Icon(
-                Icons.calendar_today,
-                color: colorScheme.primary,
-                size: 24,
+              leading: Container(
+                padding: EdgeInsets.all(AppDimensions.spacingSm),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.15),
+                  borderRadius: AppShapes.smallRadius,
+                ),
+                child: Icon(
+                  Icons.calendar_today,
+                  color: colorScheme.primary,
+                  size: 20,
+                ),
               ),
               title: Text(
-                DateFormat('EEEE, MMM dd').format(date),
+                isToday
+                    ? 'Today • ${DateFormat('MMM dd').format(date)}'
+                    : DateFormat('EEEE, MMM dd').format(date),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
+                ),
+              ),
+              subtitle: Text(
+                '${spendings.length} ${spendings.length == 1 ? 'item' : 'items'}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               trailing: ConstrainedBox(
@@ -568,12 +643,14 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   children: [
                     Flexible(
                       child: Text(
-                        '₹${entry.value.toStringAsFixed(0)}',
+                        '₹${dailyTotal.toStringAsFixed(0)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
+                          color: isToday
+                              ? colorScheme.primary
+                              : colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -586,6 +663,20 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  Widget _buildEmptySection(
+    TextTheme textTheme,
+    ColorScheme colorScheme,
+    String message,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        message,
+        style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
+      ),
     );
   }
 

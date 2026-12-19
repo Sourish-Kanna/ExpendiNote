@@ -319,7 +319,16 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                           );
                           _loadSummary();
                         },
-                        leading: Icon(catIcon, color: catColor, size: 24),
+                        leading: Container(
+                          padding: const EdgeInsets.all(
+                            AppDimensions.spacingSm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: catColor.withValues(alpha: 0.2),
+                            borderRadius: AppShapes.smallRadius,
+                          ),
+                          child: Icon(catIcon, color: catColor, size: 20),
+                        ),
                         title: Text(
                           isToday
                               ? 'Today • ${DateFormat('MMM dd').format(date)}'

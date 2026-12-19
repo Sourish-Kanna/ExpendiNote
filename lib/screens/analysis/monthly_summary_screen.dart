@@ -79,7 +79,25 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _sortedMonths.isEmpty
-          ? const Center(child: Text('No spending history found.'))
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.calendar_month,
+                    size: 64,
+                    color: colorScheme.outline,
+                  ),
+                  const SizedBox(height: AppDimensions.spacingMd),
+                  Text(
+                    'No monthly spending history found.',
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: colorScheme.outline,
+                    ),
+                  ),
+                ],
+              ),
+            )
           : ListView.builder(
               padding: const EdgeInsets.all(AppDimensions.paddingPage),
               itemCount: _sortedMonths.length + 1,
@@ -127,10 +145,17 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                         horizontal: AppDimensions.paddingPage,
                         vertical: AppDimensions.spacingXs,
                       ),
-                      leading: Icon(
-                        Icons.calendar_month,
-                        color: colorScheme.primary,
-                        size: 24,
+                      leading: Container(
+                        padding: const EdgeInsets.all(AppDimensions.spacingSm),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.15),
+                          borderRadius: AppShapes.smallRadius,
+                        ),
+                        child: Icon(
+                          Icons.calendar_month,
+                          color: colorScheme.primary,
+                          size: 20,
+                        ),
                       ),
                       title: Text(
                         DateFormat('MMMM yyyy').format(date),

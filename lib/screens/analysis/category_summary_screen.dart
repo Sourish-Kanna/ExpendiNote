@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/transaction.dart' as txmodel;
 import '../../repositories/transaction_repository.dart';
-import '../../theme/app_shapes.dart';
 import '../../theme/app_dimensions.dart';
+import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
 import '../../widgets/summary_card.dart';
@@ -125,8 +125,26 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                   ),
                 ),
                 _categoryGroups.isEmpty
-                    ? const Expanded(
-                        child: Center(child: Text('No data for this period.')),
+                    ? Expanded(
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.category,
+                                size: 64,
+                                color: colorScheme.outline,
+                              ),
+                              const SizedBox(height: AppDimensions.spacingMd),
+                              Text(
+                                'No category data for this period.',
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: colorScheme.outline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       )
                     : Expanded(
                         child: Column(
@@ -205,12 +223,30 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                                             children: [
                                               Row(
                                                 children: [
-                                                  Icon(
-                                                    catIcon,
-                                                    color: catColor,
-                                                    size: 24,
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          AppDimensions
+                                                              .spacingSm,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: catColor
+                                                          .withValues(
+                                                            alpha: 0.2,
+                                                          ),
+                                                      borderRadius:
+                                                          AppShapes.smallRadius,
+                                                    ),
+                                                    child: Icon(
+                                                      catIcon,
+                                                      color: catColor,
+                                                      size: 20,
+                                                    ),
                                                   ),
-                                                  const SizedBox(width: 16),
+                                                  const SizedBox(
+                                                    width:
+                                                        AppDimensions.spacingMd,
+                                                  ),
                                                   Expanded(
                                                     child: Column(
                                                       crossAxisAlignment:
