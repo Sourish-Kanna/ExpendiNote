@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart' as sql;
 
 import '../constants/database_constants.dart';
+import '../models/analytics_models.dart';
 import '../models/transaction.dart';
 import '../services/database_service.dart';
 import '../utils/logger.dart';
@@ -63,7 +64,8 @@ class TransactionRepository {
       SELECT t.*, 
              c.${DbCols.name} AS categoryName,
              c.${DbCols.icon} AS categoryIcon,
-             c.${DbCols.color} AS categoryColor
+             c.${DbCols.color} AS categoryColor,
+             c.${DbCols.includeInSpendingAnalysis} AS categoryIncludeInSpendingAnalysis
       FROM ${DbTables.transactions} t 
       LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
       ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) DESC, t.${DbCols.id} DESC
@@ -104,7 +106,8 @@ class TransactionRepository {
       SELECT t.*, 
              c.${DbCols.name} AS categoryName,
              c.${DbCols.icon} AS categoryIcon,
-             c.${DbCols.color} AS categoryColor
+             c.${DbCols.color} AS categoryColor,
+             c.${DbCols.includeInSpendingAnalysis} AS categoryIncludeInSpendingAnalysis
       FROM ${DbTables.transactions} t 
       LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
       WHERE t.${DbCols.id} = ? 
@@ -166,24 +169,39 @@ class TransactionRepository {
   }
 
   /// Returns transactions within the date range `[startDate, endDate)` (startDate inclusive, endDate exclusive)
-  /// that satisfy both transaction-level and category-level spending analysis eligibility rules.
-  static Future<List<Transaction>> getEligibleTransactionsInDateRange({
+  /// filtered using the unified [AnalyticsTransactionFilter] eligibility rules.
+  ///
+  /// Eligibility rules:
+  /// - `includedOnly`: `t.includeInSpendingAnalysis = 1 AND c.includeInSpendingAnalysis = 1`
+  /// - `excludedOnly`: `NOT (t.includeInSpendingAnalysis = 1 AND COALESCE(c.includeInSpendingAnalysis, 0) = 1)`
+  /// - `all`: no eligibility filtering
+  static Future<List<Transaction>> getTransactionsInDateRange({
     required DateTime startDate,
     required DateTime endDate,
+    AnalyticsTransactionFilter filter = AnalyticsTransactionFilter.includedOnly,
   }) async {
     final db = await _dbService.database;
+    final eligibilityClause = switch (filter) {
+      AnalyticsTransactionFilter.includedOnly =>
+        ' AND t.${DbCols.includeInSpendingAnalysis} = 1'
+            ' AND c.${DbCols.includeInSpendingAnalysis} = 1',
+      AnalyticsTransactionFilter.excludedOnly =>
+        ' AND NOT (t.${DbCols.includeInSpendingAnalysis} = 1'
+            ' AND COALESCE(c.${DbCols.includeInSpendingAnalysis}, 0) = 1)',
+      AnalyticsTransactionFilter.all => '',
+    };
+
     final List<Map<String, dynamic>> maps = await db.rawQuery(
       '''
       SELECT t.*, 
              c.${DbCols.name} AS categoryName,
              c.${DbCols.icon} AS categoryIcon,
-             c.${DbCols.color} AS categoryColor
+             c.${DbCols.color} AS categoryColor,
+             c.${DbCols.includeInSpendingAnalysis} AS categoryIncludeInSpendingAnalysis
       FROM ${DbTables.transactions} t 
       LEFT JOIN ${DbTables.categories} c ON t.${DbCols.categoryId} = c.${DbCols.id} 
       WHERE t.${DbCols.date} >= ? 
-        AND t.${DbCols.date} < ? 
-        AND t.${DbCols.includeInSpendingAnalysis} = 1 
-        AND c.${DbCols.includeInSpendingAnalysis} = 1
+        AND t.${DbCols.date} < ?$eligibilityClause
       ORDER BY SUBSTR(t.${DbCols.date}, 1, 10) DESC, t.${DbCols.id} DESC
       ''',
       [startDate.toIso8601String(), endDate.toIso8601String()],
@@ -191,6 +209,19 @@ class TransactionRepository {
     return maps.map((m) => Transaction.fromMap(m)).where((tx) {
       return !tx.date.isBefore(startDate) && tx.date.isBefore(endDate);
     }).toList();
+  }
+
+  /// Returns transactions within the date range `[startDate, endDate)` (startDate inclusive, endDate exclusive)
+  /// that satisfy both transaction-level and category-level spending analysis eligibility rules.
+  static Future<List<Transaction>> getEligibleTransactionsInDateRange({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) {
+    return getTransactionsInDateRange(
+      startDate: startDate,
+      endDate: endDate,
+      filter: AnalyticsTransactionFilter.includedOnly,
+    );
   }
 
   static Future<double> getCategoryMonthlySpending({

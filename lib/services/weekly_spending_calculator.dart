@@ -1,3 +1,4 @@
+import '../models/analytics_models.dart';
 import '../models/transaction.dart';
 import '../models/weekly_report.dart';
 import '../repositories/transaction_repository.dart';
@@ -7,9 +8,11 @@ import '../utils/weekly_date_utils.dart';
 class WeeklySpendingCalculator {
   /// Calculates the complete [WeeklyReport] relative to [referenceDate] (defaults to DateTime.now()).
   ///
-  /// Queries the database for all eligible transactions across the 12 completed weeks window.
+  /// Queries the database for transactions across the 12 completed weeks window
+  /// using the unified [AnalyticsTransactionFilter] (defaults to [AnalyticsTransactionFilter.includedOnly]).
   static Future<WeeklyReport> calculateWeeklyReport([
     DateTime? referenceDate,
+    AnalyticsTransactionFilter filter = AnalyticsTransactionFilter.includedOnly,
   ]) async {
     final ref = referenceDate ?? DateTime.now();
 
@@ -19,11 +22,11 @@ class WeeklySpendingCalculator {
     final overallStart = twelveWeeksRanges.first.start;
     final overallEnd = twelveWeeksRanges.last.end;
 
-    final transactions =
-        await TransactionRepository.getEligibleTransactionsInDateRange(
-          startDate: overallStart,
-          endDate: overallEnd,
-        );
+    final transactions = await TransactionRepository.getTransactionsInDateRange(
+      startDate: overallStart,
+      endDate: overallEnd,
+      filter: filter,
+    );
 
     return generateReport(
       referenceDate: ref,

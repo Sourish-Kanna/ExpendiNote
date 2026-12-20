@@ -12,6 +12,7 @@ class Transaction {
   final String? categoryName;
   final String? categoryIcon;
   final int? categoryColor;
+  final bool? categoryIncludeInSpendingAnalysis;
   final String? description;
   final bool includeInSpendingAnalysis;
   final DateTime createdAt;
@@ -25,6 +26,7 @@ class Transaction {
     this.categoryName,
     this.categoryIcon,
     this.categoryColor,
+    this.categoryIncludeInSpendingAnalysis,
     this.description,
     this.includeInSpendingAnalysis = true,
     DateTime? createdAt,
@@ -64,6 +66,7 @@ class Transaction {
     }
 
     final rawInclude = map[DbCols.includeInSpendingAnalysis];
+    final rawCategoryInclude = map['categoryIncludeInSpendingAnalysis'];
 
     return Transaction(
       id: map[DbCols.id] as int?,
@@ -78,6 +81,9 @@ class Transaction {
       categoryIcon:
           map['categoryIcon'] as String? ?? map[DbCols.icon] as String?,
       categoryColor: map['categoryColor'] as int? ?? map[DbCols.color] as int?,
+      categoryIncludeInSpendingAnalysis: rawCategoryInclude == null
+          ? null
+          : (rawCategoryInclude == 1 || rawCategoryInclude == true),
       description: map[DbCols.description] as String?,
       includeInSpendingAnalysis: rawInclude == null
           ? true
@@ -95,6 +101,7 @@ class Transaction {
     String? categoryName,
     String? categoryIcon,
     int? categoryColor,
+    bool? categoryIncludeInSpendingAnalysis,
     String? description,
     bool? includeInSpendingAnalysis,
     DateTime? createdAt,
@@ -108,6 +115,9 @@ class Transaction {
       categoryName: categoryName ?? this.categoryName,
       categoryIcon: categoryIcon ?? this.categoryIcon,
       categoryColor: categoryColor ?? this.categoryColor,
+      categoryIncludeInSpendingAnalysis:
+          categoryIncludeInSpendingAnalysis ??
+          this.categoryIncludeInSpendingAnalysis,
       description: description ?? this.description,
       includeInSpendingAnalysis:
           includeInSpendingAnalysis ?? this.includeInSpendingAnalysis,
@@ -127,6 +137,8 @@ class Transaction {
         other.categoryName == categoryName &&
         other.categoryIcon == categoryIcon &&
         other.categoryColor == categoryColor &&
+        other.categoryIncludeInSpendingAnalysis ==
+            categoryIncludeInSpendingAnalysis &&
         other.description == description &&
         other.includeInSpendingAnalysis == includeInSpendingAnalysis &&
         other.createdAt == createdAt;
@@ -143,6 +155,7 @@ class Transaction {
       categoryName,
       categoryIcon,
       categoryColor,
+      categoryIncludeInSpendingAnalysis,
       description,
       includeInSpendingAnalysis,
       createdAt,
