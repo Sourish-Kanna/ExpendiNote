@@ -10,12 +10,14 @@ class CategoryBarChart extends StatelessWidget {
   final List<CategoryBreakdownItem> categories;
   final bool isLoading;
   final String currencySymbol;
+  final ValueChanged<CategoryBreakdownItem>? onCategoryTap;
 
   const CategoryBarChart({
     super.key,
     required this.categories,
     this.isLoading = false,
     this.currencySymbol = '₹',
+    this.onCategoryTap,
   });
 
   @override
@@ -77,10 +79,17 @@ class CategoryBarChart extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < categories.length; i++) ...[
-          _CategoryBarRow(
-            item: categories[i],
-            maxAmount: maxAmount,
-            currencySymbol: currencySymbol,
+          InkWell(
+            onTap: () => onCategoryTap?.call(categories[i]),
+            borderRadius: AppShapes.smallRadius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+              child: _CategoryBarRow(
+                item: categories[i],
+                maxAmount: maxAmount,
+                currencySymbol: currencySymbol,
+              ),
+            ),
           ),
           if (i < categories.length - 1)
             const SizedBox(height: AppDimensions.spacingSm),
@@ -128,6 +137,8 @@ class _CategoryBarRow extends StatelessWidget {
             const SizedBox(width: AppDimensions.spacingSm),
             Text(
               '$currencySymbol${item.totalAmount.toStringAsFixed(2)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),

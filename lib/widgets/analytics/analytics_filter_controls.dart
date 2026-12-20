@@ -127,30 +127,34 @@ class AnalyticsTransactionFilterSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<AnalyticsTransactionFilter>(
-        segments: const [
-          ButtonSegment<AnalyticsTransactionFilter>(
-            value: AnalyticsTransactionFilter.includedOnly,
-            label: Text('Included'),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ChoiceChip(
+            label: const Text('Included'),
+            selected: selectedFilter == AnalyticsTransactionFilter.includedOnly,
+            onSelected: (_) =>
+                onFilterChanged(AnalyticsTransactionFilter.includedOnly),
+            shape: RoundedRectangleBorder(borderRadius: AppShapes.smallRadius),
           ),
-          ButtonSegment<AnalyticsTransactionFilter>(
-            value: AnalyticsTransactionFilter.excludedOnly,
-            label: Text('Excluded'),
+          const SizedBox(width: AppDimensions.spacingSm),
+          ChoiceChip(
+            label: const Text('Excluded'),
+            selected: selectedFilter == AnalyticsTransactionFilter.excludedOnly,
+            onSelected: (_) =>
+                onFilterChanged(AnalyticsTransactionFilter.excludedOnly),
+            shape: RoundedRectangleBorder(borderRadius: AppShapes.smallRadius),
           ),
-          ButtonSegment<AnalyticsTransactionFilter>(
-            value: AnalyticsTransactionFilter.all,
-            label: Text('All'),
+          const SizedBox(width: AppDimensions.spacingSm),
+          ChoiceChip(
+            label: const Text('All'),
+            selected: selectedFilter == AnalyticsTransactionFilter.all,
+            onSelected: (_) => onFilterChanged(AnalyticsTransactionFilter.all),
+            shape: RoundedRectangleBorder(borderRadius: AppShapes.smallRadius),
           ),
         ],
-        selected: {selectedFilter},
-        onSelectionChanged: (selection) {
-          if (selection.isNotEmpty) {
-            onFilterChanged(selection.first);
-          }
-        },
-        showSelectedIcon: false,
       ),
     );
   }

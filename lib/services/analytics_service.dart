@@ -664,8 +664,15 @@ class AnalyticsService {
     }
 
     final insights = <AnalyticsInsight>[];
-    String fmtAmount(double value) =>
-        '$currencySymbol${value.toStringAsFixed(2)}';
+    String fmtAmount(double value) {
+      if (value >= 10000000) {
+        return '$currencySymbol${(value / 10000000).toStringAsFixed(1)}Cr';
+      }
+      if (value >= 100000) {
+        return '$currencySymbol${(value / 100000).toStringAsFixed(1)}L';
+      }
+      return '$currencySymbol${value.toStringAsFixed(2)}';
+    }
 
     // 1. Largest category share
     if (categoryBreakdown.isNotEmpty) {

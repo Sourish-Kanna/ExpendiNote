@@ -11,12 +11,14 @@ class MonthlyTrendChart extends StatelessWidget {
   final List<MonthlyTrendPoint> points;
   final bool isLoading;
   final String currencySymbol;
+  final ValueChanged<MonthlyTrendPoint>? onMonthTap;
 
   const MonthlyTrendChart({
     super.key,
     required this.points,
     this.isLoading = false,
     this.currencySymbol = '₹',
+    this.onMonthTap,
   });
 
   @override
@@ -107,10 +109,13 @@ class MonthlyTrendChart extends StatelessWidget {
                     reservedSize: 48,
                     getTitlesWidget: (value, meta) {
                       if (value == 0) return const SizedBox.shrink();
-                      return Text(
-                        _compactAmount(value),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                      return FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _compactAmount(value),
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       );
                     },
@@ -142,6 +147,16 @@ class MonthlyTrendChart extends StatelessWidget {
                 ),
               ),
               barTouchData: BarTouchData(
+                touchCallback: (event, response) {
+                  if (event is FlTapUpEvent &&
+                      response != null &&
+                      response.spot != null) {
+                    final idx = response.spot!.touchedBarGroupIndex;
+                    if (idx >= 0 && idx < points.length) {
+                      onMonthTap?.call(points[idx]);
+                    }
+                  }
+                },
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipItem: (group, groupIndex, rod, rodIndex) {
                     final pt = points[group.x];
@@ -199,11 +214,14 @@ class MonthlyTrendChart extends StatelessWidget {
   }
 
   String _compactAmount(double value) {
+    if (value >= 10000000) {
+      return '$currencySymbol${(value / 10000000).toStringAsFixed(0)}Cr';
+    }
     if (value >= 100000) {
-      return '$currencySymbol${(value / 100000).toStringAsFixed(1)}L';
+      return '$currencySymbol${(value / 100000).toStringAsFixed(0)}L';
     }
     if (value >= 1000) {
-      return '$currencySymbol${(value / 1000).toStringAsFixed(1)}k';
+      return '$currencySymbol${(value / 1000).toStringAsFixed(0)}k';
     }
     return '$currencySymbol${value.toStringAsFixed(0)}';
   }

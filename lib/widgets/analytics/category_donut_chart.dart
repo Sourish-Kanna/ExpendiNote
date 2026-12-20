@@ -11,12 +11,14 @@ class CategoryDonutChart extends StatefulWidget {
   final List<CategoryBreakdownItem> categories;
   final bool isLoading;
   final String currencySymbol;
+  final ValueChanged<CategoryBreakdownItem>? onCategoryTap;
 
   const CategoryDonutChart({
     super.key,
     required this.categories,
     this.isLoading = false,
     this.currencySymbol = '₹',
+    this.onCategoryTap,
   });
 
   @override
@@ -107,6 +109,14 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                     _touchedIndex =
                         response.touchedSection!.touchedSectionIndex;
                   });
+                  if (event is FlTapUpEvent &&
+                      response != null &&
+                      response.touchedSection != null) {
+                    final idx = response.touchedSection!.touchedSectionIndex;
+                    if (idx >= 0 && idx < items.length) {
+                      widget.onCategoryTap?.call(items[idx]);
+                    }
+                  }
                 },
               ),
               sections: List.generate(items.length, (index) {
@@ -134,12 +144,19 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
         ),
         const SizedBox(height: AppDimensions.spacingMd),
         for (var i = 0; i < items.length; i++) ...[
-          _LegendRow(
-            item: items[i],
-            color: items[i].categoryColor != null
-                ? ColorUtils.fromInt(items[i].categoryColor)
-                : fallbackPalette[i % fallbackPalette.length],
-            currencySymbol: widget.currencySymbol,
+          InkWell(
+            onTap: () => widget.onCategoryTap?.call(items[i]),
+            borderRadius: AppShapes.smallRadius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+              child: _LegendRow(
+                item: items[i],
+                color: items[i].categoryColor != null
+                    ? ColorUtils.fromInt(items[i].categoryColor)
+                    : fallbackPalette[i % fallbackPalette.length],
+                currencySymbol: widget.currencySymbol,
+              ),
+            ),
           ),
           if (i < items.length - 1)
             const SizedBox(height: AppDimensions.spacingXs),
@@ -193,6 +210,8 @@ class _LegendRow extends StatelessWidget {
         const SizedBox(width: AppDimensions.spacingSm),
         Text(
           '$currencySymbol${item.totalAmount.toStringAsFixed(2)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
       ],

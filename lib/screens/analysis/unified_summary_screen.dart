@@ -37,6 +37,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   List<CategoryBreakdownItem> _categoryBreakdown = const [];
   List<MonthlyTrendPoint> _monthlyTrends = const [];
   WeekdayWeekendComparison? _weekdayWeekend;
+  List<AnalyticsInsight> _insights = [];
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -84,12 +85,21 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
         range: _selectedRange,
         filter: _selectedFilter,
       );
+      final insights = AnalyticsService.generateInsights(
+        overview: overview,
+        categoryBreakdown: categories,
+        monthlyTrends: monthlyTrends,
+        weekdayWeekend: weekdayWeekend,
+        filter: _selectedFilter,
+        currencySymbol: '₹',
+      );
       setState(() {
         _allSpendings = data;
         _overview = overview;
         _categoryBreakdown = categories;
         _monthlyTrends = monthlyTrends;
         _weekdayWeekend = weekdayWeekend;
+        _insights = insights;
         _isLoading = false;
       });
     } catch (e) {
@@ -181,69 +191,69 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       ),
                       child: Column(
                         children: [
-                          IntrinsicHeight(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'Total Spending',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.labelLarge?.copyWith(
-                                          color: colorScheme.primary,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'Total Spending',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: colorScheme.primary,
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '₹${(overview?.totalAmount ?? 0.0).toStringAsFixed(2)}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.headlineMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: colorScheme.primary,
-                                            ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '₹${(overview?.totalAmount ?? 0.0).toStringAsFixed(2)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: colorScheme.primary,
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                                VerticalDivider(
-                                  color: colorScheme.primary.withValues(
-                                    alpha: 0.2,
-                                  ),
-                                  thickness: 2,
+                              ),
+                              Container(
+                                height: 40,
+                                width: 1,
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.2,
                                 ),
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'Total Entries',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.labelLarge?.copyWith(
-                                          color: colorScheme.primary,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${overview?.transactionCount ?? 0}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.headlineMedium
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: colorScheme.primary,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 12,
                                 ),
-                              ],
-                            ),
+                              ),
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'Total Entries',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: colorScheme.primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${overview?.transactionCount ?? 0}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: colorScheme.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                           if (overview != null &&
                               overview.transactionCount > 0) ...[
@@ -283,13 +293,120 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  MonthlyTrendChart(points: _monthlyTrends),
+                  if (_insights.isNotEmpty) ...[
+                    Card(
+                      elevation: 0,
+                      color: colorScheme.surfaceContainerHighest.withValues(
+                        alpha: 0.3,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppShapes.largeRadius,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(
+                          AppDimensions.paddingPage,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.lightbulb_outline_rounded,
+                                  color: colorScheme.primary,
+                                ),
+                                const SizedBox(width: AppDimensions.spacingSm),
+                                Expanded(
+                                  child: Text(
+                                    'Spending Insights',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppDimensions.spacingMd),
+                            ..._insights.map(
+                              (insight) => Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppDimensions.spacingSm,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.arrow_right_rounded,
+                                      color: colorScheme.primary,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        insight.message,
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: colorScheme.onSurface,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  MonthlyTrendChart(
+                    points: _monthlyTrends,
+                    onMonthTap: (pt) async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => HistoryScreen(
+                            filterMonth: DateFormat('MMM yyyy')
+                                .format(DateTime(pt.year, pt.month, 1)),
+                          ),
+                        ),
+                      );
+                      _loadData();
+                    },
+                  ),
                   const SizedBox(height: 16),
 
-                  CategoryBarChart(categories: _categoryBreakdown),
+                  CategoryBarChart(
+                    categories: _categoryBreakdown,
+                    onCategoryTap: (cat) async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              HistoryScreen(filterCategory: cat.categoryName),
+                        ),
+                      );
+                      _loadData();
+                    },
+                  ),
                   const SizedBox(height: 16),
 
-                  CategoryDonutChart(categories: _categoryBreakdown),
+                  CategoryDonutChart(
+                    categories: _categoryBreakdown,
+                    onCategoryTap: (cat) async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              HistoryScreen(filterCategory: cat.categoryName),
+                        ),
+                      );
+                      _loadData();
+                    },
+                  ),
                   const SizedBox(height: 16),
 
                   if (_weekdayWeekend != null) ...[
@@ -831,6 +948,7 @@ class _MetricChip extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
+      constraints: const BoxConstraints(maxWidth: 110),
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.spacingSm,
         vertical: AppDimensions.spacingXs,
@@ -844,15 +962,22 @@ class _MetricChip extends StatelessWidget {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: textTheme.labelSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          Text(
-            value,
-            style: textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.onSurface,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
         ],
