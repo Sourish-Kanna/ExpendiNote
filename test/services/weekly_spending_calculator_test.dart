@@ -7,44 +7,66 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('WeeklyDateUtils Tests', () {
-    test('getWeekStart returns Monday 00:00:00 for any given day of week', () {
-      // Wednesday Oct 15, 2025
+    test('getWeekStart returns Sunday 00:00:00 for any given day of week', () {
+      // Wednesday Oct 15, 2025 -> Sunday Oct 12, 2025
       final wednesday = DateTime(2025, 10, 15, 14, 30);
-      final monday = WeeklyDateUtils.getWeekStart(wednesday);
-      expect(monday, DateTime(2025, 10, 13, 0, 0, 0));
-
-      // Monday Oct 13, 2025
-      final mondayInput = DateTime(2025, 10, 13, 8, 0);
       expect(
-        WeeklyDateUtils.getWeekStart(mondayInput),
-        DateTime(2025, 10, 13, 0, 0, 0),
+        WeeklyDateUtils.getWeekStart(wednesday),
+        DateTime(2025, 10, 12, 0, 0, 0),
       );
 
-      // Sunday Oct 19, 2025
-      final sundayInput = DateTime(2025, 10, 19, 23, 59);
+      // Sunday Oct 12, 2025 -> Sunday Oct 12, 2025
+      final sundayInput = DateTime(2025, 10, 12, 8, 0);
       expect(
         WeeklyDateUtils.getWeekStart(sundayInput),
-        DateTime(2025, 10, 13, 0, 0, 0),
+        DateTime(2025, 10, 12, 0, 0, 0),
+      );
+
+      // Saturday Oct 18, 2025 (immediately before Sunday boundary) -> Sunday Oct 12, 2025
+      final saturdayInput = DateTime(2025, 10, 18, 23, 59, 59);
+      expect(
+        WeeklyDateUtils.getWeekStart(saturdayInput),
+        DateTime(2025, 10, 12, 0, 0, 0),
+      );
+
+      // Sunday Oct 19, 2025 (immediately after Saturday boundary) -> Sunday Oct 19, 2025
+      final nextSundayInput = DateTime(2025, 10, 19, 0, 0, 0);
+      expect(
+        WeeklyDateUtils.getWeekStart(nextSundayInput),
+        DateTime(2025, 10, 19, 0, 0, 0),
       );
     });
 
     test('getLatestCompletedWeekRange excludes current incomplete week', () {
       // Reference date: Wednesday Oct 15, 2025
-      // Current week is Oct 13 - Oct 19 (incomplete)
-      // Latest completed week: Mon Oct 6 to Mon Oct 13 (exclusive end)
+      // Current week is Sun Oct 12 - Sat Oct 18 (incomplete)
+      // Latest completed week: Sun Oct 5 to Sun Oct 12 (exclusive end)
       final ref = DateTime(2025, 10, 15, 10, 0);
       final range = WeeklyDateUtils.getLatestCompletedWeekRange(ref);
 
-      expect(range.start, DateTime(2025, 10, 6, 0, 0, 0));
-      expect(range.end, DateTime(2025, 10, 13, 0, 0, 0));
+      expect(range.start, DateTime(2025, 10, 5, 0, 0, 0));
+      expect(range.end, DateTime(2025, 10, 12, 0, 0, 0));
     });
+
+    test(
+      'getLatestCompletedWeekRange on Sunday returns the week that just ended',
+      () {
+        // Reference date: Sunday Oct 12, 2025 at 10:00 AM
+        // Latest completed week: Sun Oct 5 to Sun Oct 12 (exclusive end)
+        final sundayRef = DateTime(2025, 10, 12, 10, 0);
+        final range = WeeklyDateUtils.getLatestCompletedWeekRange(sundayRef);
+
+        expect(range.start, DateTime(2025, 10, 5, 0, 0, 0));
+        expect(range.end, DateTime(2025, 10, 12, 0, 0, 0));
+      },
+    );
 
     test('getPreviousCompletedWeekRange returns week immediately preceding latest completed week', () {
       final ref = DateTime(2025, 10, 15, 10, 0);
       final range = WeeklyDateUtils.getPreviousCompletedWeekRange(ref);
 
-      expect(range.start, DateTime(2025, 9, 29, 0, 0, 0));
-      expect(range.end, DateTime(2025, 10, 6, 0, 0, 0));
+      expect(range.start, DateTime(2025, 9, 28, 0, 0, 0));
+      expect(range.end, DateTime(2025, 10, 5, 0, 0, 0));
     });
 
     test('getTwelveCompletedWeeksRanges returns 12 consecutive weeks in chronological order', () {
@@ -52,12 +74,12 @@ void main() {
       final ranges = WeeklyDateUtils.getTwelveCompletedWeeksRanges(ref);
 
       expect(ranges.length, 12);
-      expect(ranges.last.start, DateTime(2025, 10, 6, 0, 0, 0));
-      expect(ranges.last.end, DateTime(2025, 10, 13, 0, 0, 0));
+      expect(ranges.last.start, DateTime(2025, 10, 5, 0, 0, 0));
+      expect(ranges.last.end, DateTime(2025, 10, 12, 0, 0, 0));
 
       // First week should be 11 weeks before latest completed week
-      expect(ranges.first.start, DateTime(2025, 7, 21, 0, 0, 0));
-      expect(ranges.first.end, DateTime(2025, 7, 28, 0, 0, 0));
+      expect(ranges.first.start, DateTime(2025, 7, 20, 0, 0, 0));
+      expect(ranges.first.end, DateTime(2025, 7, 27, 0, 0, 0));
 
       // Verify strict continuity
       for (var i = 0; i < ranges.length - 1; i++) {
@@ -67,27 +89,27 @@ void main() {
 
     test('Handles month and year boundaries correctly', () {
       // Reference date: Jan 5, 2026 (Monday)
-      // Latest completed week: Dec 29, 2025 to Jan 5, 2026
+      // Latest completed week: Sun Dec 28, 2025 to Sun Jan 4, 2026
       final ref = DateTime(2026, 1, 5, 10, 0);
       final range = WeeklyDateUtils.getLatestCompletedWeekRange(ref);
 
-      expect(range.start, DateTime(2025, 12, 29, 0, 0, 0));
-      expect(range.end, DateTime(2026, 1, 5, 0, 0, 0));
+      expect(range.start, DateTime(2025, 12, 28, 0, 0, 0));
+      expect(range.end, DateTime(2026, 1, 4, 0, 0, 0));
     });
   });
 
   group('WeeklySpendingCalculator Engine Tests', () {
     final refDate = DateTime(2025, 10, 15, 12, 0); // Wed Oct 15
-    // Latest week: Oct 6 (Mon) -> Oct 13 (Mon 00:00)
-    // Previous week: Sep 29 (Mon) -> Oct 6 (Mon 00:00)
+    // Latest week: Oct 5 (Sun) -> Oct 12 (Sun 00:00)
+    // Previous week: Sep 28 (Sun) -> Oct 5 (Sun 00:00)
 
-    test('Scenario 1: Multiple transactions on the same day', () {
+    test('Scenario 1: Multiple transactions on the same day (Sunday)', () {
       final txs = [
         Transaction(
           id: 1,
           title: 'Lunch',
           amount: 25.0,
-          date: DateTime(2025, 10, 6, 12, 0), // Mon
+          date: DateTime(2025, 10, 5, 12, 0), // Sun
           categoryId: 1,
           categoryName: 'Food',
         ),
@@ -95,7 +117,7 @@ void main() {
           id: 2,
           title: 'Dinner',
           amount: 45.0,
-          date: DateTime(2025, 10, 6, 19, 0), // Mon
+          date: DateTime(2025, 10, 5, 19, 0), // Sun
           categoryId: 1,
           categoryName: 'Food',
         ),
@@ -108,7 +130,9 @@ void main() {
 
       expect(report.latestWeekTotal, 70.0);
       expect(report.latestWeekTransactionCount, 2);
-      expect(report.dailySpending[0].total, 70.0); // Monday
+      expect(report.dailySpending[0].total, 70.0); // Sunday
+      expect(report.dailySpending[0].date.weekday, DateTime.sunday);
+      expect(report.dailySpending[6].date.weekday, DateTime.saturday);
       expect(report.dailySpending[0].transactionCount, 2);
     });
 

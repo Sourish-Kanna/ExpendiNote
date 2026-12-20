@@ -99,10 +99,10 @@ WeeklyReport _buildSampleReport({
 }
 
 void main() {
-  // Wednesday, Oct 14, 2026 -> latest completed week is Oct 5 - Oct 11, 2026
+  // Wednesday, Oct 14, 2026 -> latest completed week is Sun Oct 4 - Sat Oct 10, 2026
   final referenceWednesday = DateTime(2026, 10, 14);
-  final latestCompletedStart = DateTime(2026, 10, 5);
-  final previousCompletedStart = DateTime(2026, 9, 28);
+  final latestCompletedStart = DateTime(2026, 10, 4);
+  final previousCompletedStart = DateTime(2026, 9, 27);
 
   testWidgets(
     'displays latest completed week by default and disables next-week button',
@@ -123,7 +123,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Oct 5 – Oct 11, 2026'), findsOneWidget);
+      expect(find.text('Oct 4 – Oct 10, 2026'), findsOneWidget);
       expect(find.text('Latest completed week'), findsOneWidget);
       expect(find.text('₹450.00'), findsOneWidget);
       expect(find.text('+₹150.00 (50.0%) vs previous week'), findsOneWidget);
@@ -136,7 +136,7 @@ void main() {
         find.widgetWithIcon(IconButton, Icons.chevron_right),
       );
       expect(nextButton.onPressed, isNull);
-      expect(requestedRefs.single, DateTime(2026, 10, 12));
+      expect(requestedRefs.single, DateTime(2026, 10, 11));
     },
   );
 
@@ -169,7 +169,7 @@ void main() {
     await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_left));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sep 28 – Oct 4, 2026'), findsOneWidget);
+    expect(find.text('Sep 27 – Oct 3, 2026'), findsOneWidget);
     expect(find.text('Latest completed week'), findsNothing);
     expect(find.text('₹300.00'), findsWidgets);
     expect(find.text('+₹300.00 vs ₹0.00 previous week'), findsOneWidget);
@@ -182,7 +182,7 @@ void main() {
     await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_right));
     await tester.pumpAndSettle();
 
-    expect(find.text('Oct 5 – Oct 11, 2026'), findsOneWidget);
+    expect(find.text('Oct 4 – Oct 10, 2026'), findsOneWidget);
     expect(find.text('Latest completed week'), findsOneWidget);
   });
 

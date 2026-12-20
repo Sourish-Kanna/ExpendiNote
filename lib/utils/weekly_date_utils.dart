@@ -1,18 +1,18 @@
 class WeeklyDateUtils {
-  /// Returns the start of the week (Monday at 00:00:00.000) for the given [date].
+  /// Returns the start of the week (Sunday at 00:00:00.000) for the given [date].
   static DateTime getWeekStart(DateTime date) {
     final dateOnly = DateTime(date.year, date.month, date.day);
     return DateTime(
       dateOnly.year,
       dateOnly.month,
-      dateOnly.day - (dateOnly.weekday - 1),
+      dateOnly.day - (dateOnly.weekday % 7),
     );
   }
 
   /// Calculates the date range for the latest completed week relative to [referenceDate].
   ///
-  /// The latest completed week is the most recent Monday-to-Sunday period that has fully ended.
-  /// Returns a record with start (Monday 00:00:00.000) and exclusive end (following Monday 00:00:00.000).
+  /// The latest completed week is the most recent Sunday-to-Saturday period that has fully ended.
+  /// Returns a record with start (Sunday 00:00:00.000) and exclusive end (following Sunday 00:00:00.000).
   static ({DateTime start, DateTime end}) getLatestCompletedWeekRange([
     DateTime? referenceDate,
   ]) {
@@ -28,7 +28,7 @@ class WeeklyDateUtils {
 
   /// Calculates the date range for the previous completed week relative to [referenceDate].
   ///
-  /// Returns a record with start (Monday 00:00:00.000) and exclusive end (following Monday 00:00:00.000).
+  /// Returns a record with start (Sunday 00:00:00.000) and exclusive end (following Sunday 00:00:00.000).
   static ({DateTime start, DateTime end}) getPreviousCompletedWeekRange([
     DateTime? referenceDate,
   ]) {
@@ -41,7 +41,7 @@ class WeeklyDateUtils {
     return (start: start, end: latest.start);
   }
 
-  /// Returns 12 consecutive completed Monday-to-Sunday week ranges in chronological order
+  /// Returns 12 consecutive completed Sunday-to-Saturday week ranges in chronological order
   /// (oldest week first, latest completed week last), relative to [referenceDate].
   static List<({DateTime start, DateTime end})> getTwelveCompletedWeeksRanges([
     DateTime? referenceDate,
