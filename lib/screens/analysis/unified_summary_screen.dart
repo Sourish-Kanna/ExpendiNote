@@ -1,17 +1,17 @@
-import 'dart:convert';
-
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../models/analytics_models.dart';
 import '../../models/transaction.dart' as txmodel;
-import '../../repositories/transaction_repository.dart';
-import '../../services/export_service.dart';
+import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
-import '../../widgets/app_snackbar.dart';
+import '../../widgets/analytics/analytics_filter_controls.dart';
+import '../../widgets/analytics/category_bar_chart.dart';
+import '../../widgets/analytics/category_donut_chart.dart';
+import '../../widgets/analytics/monthly_trend_chart.dart';
 import 'category_summary_screen.dart';
 import 'daily_summary_screen.dart';
 import 'history_screen.dart';
@@ -28,7 +28,14 @@ class UnifiedSummaryScreen extends StatefulWidget {
 
 class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   List<txmodel.Transaction> _allSpendings = [];
+  AnalyticsDateRange _selectedRange = AnalyticsDateRange.currentMonth();
+  AnalyticsTransactionFilter _selectedFilter =
+      AnalyticsTransactionFilter.includedOnly;
+  SpendingOverviewMetrics? _overview;
+  List<CategoryBreakdownItem> _categoryBreakdown = const [];
+  List<MonthlyTrendPoint> _monthlyTrends = const [];
   bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -44,13 +51,45 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
-    final data = await TransactionRepository.getAllTransactions();
-    if (!mounted) return;
     setState(() {
-      _allSpendings = data;
-      _isLoading = false;
+      _isLoading = true;
+      _errorMessage = null;
     });
+    try {
+      final data = await AnalyticsService.loadTransactions(
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
+      if (!mounted) return;
+      final overview = AnalyticsService.calculateOverviewMetrics(
+        transactions: data,
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
+      final categories = AnalyticsService.calculateCategoryBreakdown(
+        transactions: data,
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
+      final monthlyTrends = AnalyticsService.calculateMonthlyTrends(
+        transactions: data,
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
+      setState(() {
+        _allSpendings = data;
+        _overview = overview;
+        _categoryBreakdown = categories;
+        _monthlyTrends = monthlyTrends;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Failed to load analytics data.';
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -58,10 +97,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-
-    final totalAnalysisSpending = _allSpendings
-        .where((s) => s.includeInSpendingAnalysis)
-        .fold(0.0, (sum, item) => sum + item.amount);
+    final overview = _overview;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -72,56 +108,31 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
         ),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.share),
-            tooltip: 'Share CSV',
-
-            onPressed: () async {
-              if (_allSpendings.isEmpty) {
-                AppSnackBar.show(context, message: 'No data to export');
-                return;
-              }
-
-              try {
-                final result = await ExportService().exportToCSV(_allSpendings);
-
-                if (!context.mounted) return;
-
-                AppSnackBar.show(
-                  context,
-                  message:
-                      'CSV exported successfully\nSaved to ${result.displayPath}',
-                  duration: const Duration(seconds: 6),
-                  action: SnackBarAction(
-                    label: 'Share',
-                    onPressed: () {
-                      SharePlus.instance.share(
-                        ShareParams(
-                          files: [
-                            XFile.fromData(
-                              utf8.encode(result.content),
-                              name: result.fileName,
-                              mimeType: 'text/csv',
-                            ),
-                          ],
-                          subject: 'Transactions Export',
-                        ),
-                      );
-                    },
-                  ),
-                );
-              } catch (e) {
-                if (!context.mounted) return;
-
-                AppSnackBar.show(context, message: 'CSV export failed: $e');
-              }
-            },
-          ),
-        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
+          : _errorMessage != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimensions.paddingPage),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _errorMessage!,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    FilledButton(
+                      onPressed: _loadData,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : RefreshIndicator(
               onRefresh: _loadData,
               child: ListView(
@@ -130,6 +141,23 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   vertical: 12,
                 ),
                 children: [
+                  AnalyticsDateRangeSelector(
+                    selectedRange: _selectedRange,
+                    onRangeChanged: (range) {
+                      setState(() => _selectedRange = range);
+                      _loadData();
+                    },
+                  ),
+                  const SizedBox(height: AppDimensions.spacingSm),
+                  AnalyticsTransactionFilterSelector(
+                    selectedFilter: _selectedFilter,
+                    onFilterChanged: (filter) {
+                      setState(() => _selectedFilter = filter);
+                      _loadData();
+                    },
+                  ),
+                  const SizedBox(height: AppDimensions.spacingMd),
+
                   // Overview Primary Metric Card
                   Card(
                     elevation: 0,
@@ -142,68 +170,117 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                         vertical: 24,
                         horizontal: 16,
                       ),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  Text(
-                                    'Total Spending',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                      child: Column(
+                        children: [
+                          IntrinsicHeight(
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Total Spending',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.labelLarge?.copyWith(
+                                          color: colorScheme.primary,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '₹${(overview?.totalAmount ?? 0.0).toStringAsFixed(2)}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.headlineMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: colorScheme.primary,
+                                            ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '₹${totalAnalysisSpending.toStringAsFixed(2)}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.headlineMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: colorScheme.primary,
-                                    ),
+                                ),
+                                VerticalDivider(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.2,
                                   ),
-                                ],
-                              ),
+                                  thickness: 2,
+                                ),
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Total Entries',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.labelLarge?.copyWith(
+                                          color: colorScheme.primary,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${overview?.transactionCount ?? 0}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.headlineMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: colorScheme.primary,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            VerticalDivider(
-                              color: colorScheme.primary.withValues(alpha: 0.2),
-                              thickness: 2,
-                            ),
-                            Expanded(
-                              child: Column(
-                                children: [
-                                  Text(
-                                    'Total Entries',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                          ),
+                          if (overview != null &&
+                              overview.transactionCount > 0) ...[
+                            const SizedBox(height: AppDimensions.spacingMd),
+                            Wrap(
+                              spacing: AppDimensions.spacingMd,
+                              runSpacing: AppDimensions.spacingSm,
+                              alignment: WrapAlignment.center,
+                              children: [
+                                _MetricChip(
+                                  label: 'Avg / Tx',
+                                  value:
+                                      '₹${overview.averageTransactionAmount.toStringAsFixed(2)}',
+                                ),
+                                _MetricChip(
+                                  label: 'Min',
+                                  value:
+                                      '₹${overview.minTransactionAmount.toStringAsFixed(2)}',
+                                ),
+                                _MetricChip(
+                                  label: 'Max',
+                                  value:
+                                      '₹${overview.maxTransactionAmount.toStringAsFixed(2)}',
+                                ),
+                                if (overview.totalDays > 0)
+                                  _MetricChip(
+                                    label: 'Avg / Day',
+                                    value:
+                                        '₹${overview.averagePerDay.toStringAsFixed(2)}',
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${_allSpendings.length}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.headlineMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: colorScheme.primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+
+                  MonthlyTrendChart(points: _monthlyTrends),
+                  const SizedBox(height: 16),
+
+                  CategoryBarChart(categories: _categoryBreakdown),
+                  const SizedBox(height: 16),
+
+                  CategoryDonutChart(categories: _categoryBreakdown),
                   const SizedBox(height: 16),
 
                   Card(
@@ -698,4 +775,46 @@ class _CategorySummary {
     this.color,
     required this.total,
   });
+}
+
+class _MetricChip extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _MetricChip({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.spacingSm,
+        vertical: AppDimensions.spacingXs,
+      ),
+      decoration: BoxDecoration(
+        color: colorScheme.surface.withValues(alpha: 0.7),
+        borderRadius: AppShapes.smallRadius,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Text(
+            value,
+            style: textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
