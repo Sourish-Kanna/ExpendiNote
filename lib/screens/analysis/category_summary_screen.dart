@@ -1,14 +1,13 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/transaction.dart' as txmodel;
-import '../../repositories/transaction_repository.dart';
+import '../../models/analytics_models.dart';
+import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
-import '../../widgets/summary_card.dart';
-import '../analysis/history_screen.dart';
+import '../../widgets/analytics/analytics_filter_controls.dart';
+import 'history_screen.dart';
 
 class CategorySummaryScreen extends StatefulWidget {
   const CategorySummaryScreen({super.key});
@@ -18,61 +17,46 @@ class CategorySummaryScreen extends StatefulWidget {
 }
 
 class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
-  Map<int, _CategoryGroup> _categoryGroups = {};
-  double _grandTotal = 0;
+  AnalyticsDateRange _selectedRange = AnalyticsDateRange.currentMonth();
+  AnalyticsTransactionFilter _selectedFilter =
+      AnalyticsTransactionFilter.includedOnly;
+  List<CategoryBreakdownItem> _categories = [];
   bool _isLoading = true;
-  String _selectedPeriod = 'This Month';
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _loadCategoryData();
+    _loadData();
   }
 
-  Future<void> _loadCategoryData() async {
-    setState(() => _isLoading = true);
-    final allSpendings = await TransactionRepository.getAllTransactions();
-
-    final now = DateTime.now();
-    final monthStr = DateFormat('yyyy-MM').format(now);
-
-    List<txmodel.Transaction> filtered;
-    if (_selectedPeriod == 'This Month') {
-      filtered = allSpendings
-          .where((s) => DateFormat('yyyy-MM').format(s.date) == monthStr)
-          .toList();
-    } else {
-      filtered = allSpendings;
-    }
-
-    Map<int, _CategoryGroup> groups = {};
-    double grand = 0;
-    for (var s in filtered) {
-      final id = s.categoryId ?? -1;
-      if (!groups.containsKey(id)) {
-        groups[id] = _CategoryGroup(
-          name: s.categoryName ?? 'Other',
-          icon: s.categoryIcon,
-          color: s.categoryColor,
-          total: 0,
-        );
-      }
-      groups[id]!.total += s.amount;
-      grand += s.amount;
-    }
-
-    // Sort categories by amount descending
-    final sortedGroups = Map.fromEntries(
-      groups.entries.toList()
-        ..sort((a, b) => b.value.total.compareTo(a.value.total)),
-    );
-
-    if (!mounted) return;
+  Future<void> _loadData() async {
     setState(() {
-      _categoryGroups = sortedGroups;
-      _grandTotal = grand;
-      _isLoading = false;
+      _isLoading = true;
+      _errorMessage = null;
     });
+    try {
+      final transactions = await AnalyticsService.loadTransactions(
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
+      final categories = AnalyticsService.calculateCategoryBreakdown(
+        transactions: transactions,
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
+      if (!mounted) return;
+      setState(() {
+        _categories = categories;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Failed to load category breakdown.';
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -80,6 +64,11 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+
+    final grandTotal = _categories.fold<double>(
+      0.0,
+      (sum, c) => sum + c.totalAmount,
+    );
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -93,192 +82,179 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppDimensions.paddingPage,
-                    AppDimensions.spacingSm,
-                    AppDimensions.paddingPage,
-                    AppDimensions.spacingSm,
-                  ),
-                  child: SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(
-                        value: 'This Month',
-                        label: Text('This Month'),
-                        icon: Icon(Icons.calendar_month),
-                      ),
-                      ButtonSegment(
-                        value: 'All Time',
-                        label: Text('All Time'),
-                        icon: Icon(Icons.all_inclusive),
-                      ),
-                    ],
-                    selected: {_selectedPeriod},
-                    onSelectionChanged: (newSelection) {
-                      setState(() {
-                        _selectedPeriod = newSelection.first;
-                      });
-                      _loadCategoryData();
+          : _errorMessage != null
+          ? Center(
+              child: Text(
+                _errorMessage!,
+                style: TextStyle(color: colorScheme.error),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: ListView(
+                padding: const EdgeInsets.all(AppDimensions.paddingPage),
+                children: [
+                  AnalyticsDateRangeSelector(
+                    selectedRange: _selectedRange,
+                    onRangeChanged: (range) {
+                      setState(() => _selectedRange = range);
+                      _loadData();
                     },
                   ),
-                ),
-                _categoryGroups.isEmpty
-                    ? Expanded(
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.category,
-                                size: 64,
-                                color: colorScheme.outline,
-                              ),
-                              const SizedBox(height: AppDimensions.spacingMd),
-                              Text(
-                                'No category data for this period.',
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: colorScheme.outline,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : Expanded(
-                        child: Column(
+                  const SizedBox(height: AppDimensions.spacingSm),
+                  AnalyticsTransactionFilterSelector(
+                    selectedFilter: _selectedFilter,
+                    onFilterChanged: (filter) {
+                      setState(() => _selectedFilter = filter);
+                      _loadData();
+                    },
+                  ),
+                  const SizedBox(height: AppDimensions.spacingMd),
+                  Card(
+                    elevation: 0,
+                    color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppShapes.extraLargeRadius,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 20,
+                        horizontal: AppDimensions.paddingPage,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Row(
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.all(
-                                AppDimensions.paddingPage,
-                              ),
-                              child: SummaryCard(
-                                items: [
-                                  MetricItem(
-                                    label: 'Total Spending ($_selectedPeriod)',
-                                    value: '₹${_grandTotal.toStringAsFixed(0)}',
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'Total Category Spending',
+                                    style: textTheme.labelLarge?.copyWith(
+                                      color: colorScheme.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '₹${grandTotal.toStringAsFixed(2)}',
+                                    style: textTheme.headlineMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.primary,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
+                            VerticalDivider(
+                              color: colorScheme.primary.withValues(alpha: 0.2),
+                              thickness: 2,
+                            ),
                             Expanded(
-                              child: ListView.builder(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppDimensions.paddingPage,
-                                  vertical: AppDimensions.spacingXs,
-                                ),
-                                itemCount: _categoryGroups.length,
-                                itemBuilder: (context, index) {
-                                  final entry = _categoryGroups.entries
-                                      .elementAt(index);
-                                  final group = entry.value;
-                                  final percentage = _grandTotal > 0
-                                      ? (group.total / _grandTotal) * 100
-                                      : 0.0;
-                                  final catColor = ColorUtils.fromInt(
-                                    group.color,
-                                  );
-                                  final catIcon = IconUtils.fromString(
-                                    group.icon,
-                                  );
-
-                                  return Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: AppDimensions.spacingSm,
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'Categories',
+                                    style: textTheme.labelLarge?.copyWith(
+                                      color: colorScheme.primary,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                    child: Card(
-                                      elevation: 0,
-                                      color: catColor.withValues(alpha: 0.12),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: AppShapes.mediumRadius,
-                                      ),
-                                      child: InkWell(
-                                        onTap: () async {
-                                          final now = DateTime.now();
-                                          final filterMonth =
-                                              _selectedPeriod == 'This Month'
-                                              ? DateFormat('MMM yyyy')
-                                                    .format(now)
-                                              : null;
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${_categories.length}',
+                                    style: textTheme.headlineMedium?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppDimensions.spacingMd),
+                  _categories.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Text(
+                              'No category data for this period.',
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: colorScheme.outline,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Column(
+                          children: _categories.map((cat) {
+                            final catColor = ColorUtils.fromInt(
+                              cat.categoryColor,
+                            );
+                            final catIcon = IconUtils.fromString(
+                              cat.categoryIcon,
+                            );
 
-                                          await Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  HistoryScreen(
-                                                    filterCategory: group.name,
-                                                    filterMonth: filterMonth,
-                                                  ),
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppDimensions.spacingSm,
+                              ),
+                              child: Card(
+                                elevation: 0,
+                                color: catColor.withValues(alpha: 0.12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: AppShapes.mediumRadius,
+                                ),
+                                child: InkWell(
+                                  onTap: () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => HistoryScreen(
+                                          filterCategory: cat.categoryName,
+                                        ),
+                                      ),
+                                    );
+                                    _loadData();
+                                  },
+                                  borderRadius: AppShapes.mediumRadius,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(
+                                                AppDimensions.spacingSm,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: catColor.withValues(
+                                                  alpha: 0.2,
+                                                ),
+                                                borderRadius:
+                                                    AppShapes.smallRadius,
+                                              ),
+                                              child: Icon(
+                                                catIcon,
+                                                color: catColor,
+                                                size: 20,
+                                              ),
                                             ),
-                                          );
-                                          _loadCategoryData();
-                                        },
-                                        borderRadius: AppShapes.mediumRadius,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(
-                                            AppDimensions.paddingPage,
-                                          ),
-                                          child: Column(
-                                            children: [
-                                              Row(
+                                            const SizedBox(
+                                              width: AppDimensions.spacingMd,
+                                            ),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
-                                                  Container(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                          AppDimensions
-                                                              .spacingSm,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: catColor
-                                                          .withValues(
-                                                            alpha: 0.2,
-                                                          ),
-                                                      borderRadius:
-                                                          AppShapes.smallRadius,
-                                                    ),
-                                                    child: Icon(
-                                                      catIcon,
-                                                      color: catColor,
-                                                      size: 20,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(
-                                                    width:
-                                                        AppDimensions.spacingMd,
-                                                  ),
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Text(
-                                                          group.name,
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                color: colorScheme
-                                                                    .onSurface,
-                                                              ),
-                                                        ),
-                                                        Text(
-                                                          '${percentage.toStringAsFixed(1)}% of total',
-                                                          style: textTheme
-                                                              .bodySmall
-                                                              ?.copyWith(
-                                                                color: colorScheme
-                                                                    .onSurfaceVariant,
-                                                              ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
                                                   Text(
-                                                    '₹${group.total.toStringAsFixed(0)}',
+                                                    cat.categoryName,
                                                     style: textTheme.titleMedium
                                                         ?.copyWith(
                                                           fontWeight:
@@ -287,50 +263,62 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                                                               .onSurface,
                                                         ),
                                                   ),
-                                                  const SizedBox(width: 8),
-                                                  const Icon(
-                                                    Icons.chevron_right,
-                                                    size: 20,
+                                                  Text(
+                                                    '${cat.percentageOfTotal.toStringAsFixed(1)}% of total • ${cat.transactionCount} txs',
+                                                    style: textTheme.bodySmall
+                                                        ?.copyWith(
+                                                          color: colorScheme
+                                                              .onSurfaceVariant,
+                                                        ),
                                                   ),
                                                 ],
                                               ),
-                                              const SizedBox(height: 12),
-                                              LinearProgressIndicator(
-                                                value: percentage / 100,
-                                                backgroundColor: catColor
-                                                    .withValues(alpha: 0.2),
-                                                color: catColor,
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                            Text(
+                                              '₹${cat.totalAmount.toStringAsFixed(2)}',
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                    color:
+                                                        colorScheme.onSurface,
+                                                  ),
+                                            ),
+                                          ],
                                         ),
-                                      ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              'Avg: ₹${cat.averageTransactionAmount.toStringAsFixed(2)}',
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                            Text(
+                                              'Min: ₹${cat.minTransactionAmount.toStringAsFixed(0)} • Max: ₹${cat.maxTransactionAmount.toStringAsFixed(0)}',
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
                               ),
-                            ),
-                          ],
+                            );
+                          }).toList(),
                         ),
-                      ),
-              ],
+                ],
+              ),
             ),
     );
   }
-}
-
-class _CategoryGroup {
-  final String name;
-  final String? icon;
-  final int? color;
-  double total;
-
-  _CategoryGroup({
-    required this.name,
-    this.icon,
-    this.color,
-    required this.total,
-  });
 }

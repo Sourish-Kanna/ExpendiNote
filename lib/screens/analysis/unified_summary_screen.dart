@@ -12,10 +12,12 @@ import '../../widgets/analytics/analytics_filter_controls.dart';
 import '../../widgets/analytics/category_bar_chart.dart';
 import '../../widgets/analytics/category_donut_chart.dart';
 import '../../widgets/analytics/monthly_trend_chart.dart';
+import '../../widgets/analytics/weekday_weekend_card.dart';
 import 'category_summary_screen.dart';
 import 'daily_summary_screen.dart';
 import 'history_screen.dart';
 import 'monthly_summary_screen.dart';
+import 'small_expense_analyzer_screen.dart';
 import 'weekly_report_screen.dart';
 
 class UnifiedSummaryScreen extends StatefulWidget {
@@ -34,6 +36,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   SpendingOverviewMetrics? _overview;
   List<CategoryBreakdownItem> _categoryBreakdown = const [];
   List<MonthlyTrendPoint> _monthlyTrends = const [];
+  WeekdayWeekendComparison? _weekdayWeekend;
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -76,11 +79,17 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
         range: _selectedRange,
         filter: _selectedFilter,
       );
+      final weekdayWeekend = AnalyticsService.calculateWeekdayWeekendComparison(
+        transactions: data,
+        range: _selectedRange,
+        filter: _selectedFilter,
+      );
       setState(() {
         _allSpendings = data;
         _overview = overview;
         _categoryBreakdown = categories;
         _monthlyTrends = monthlyTrends;
+        _weekdayWeekend = weekdayWeekend;
         _isLoading = false;
       });
     } catch (e) {
@@ -281,6 +290,39 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   const SizedBox(height: 16),
 
                   CategoryDonutChart(categories: _categoryBreakdown),
+                  const SizedBox(height: 16),
+
+                  if (_weekdayWeekend != null) ...[
+                    WeekdayWeekendCard(comparison: _weekdayWeekend!),
+                    const SizedBox(height: 16),
+                  ],
+
+                  Card(
+                    elevation: 0,
+                    color: colorScheme.surfaceContainerLow,
+                    shape: AppShapes.mediumShape,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.filter_list_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: const Text('Small Expense Analyzer'),
+                      subtitle: const Text(
+                        'Analyze qualifying small transactions & thresholds',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const SmallExpenseAnalyzerScreen(),
+                          ),
+                        );
+                        _loadData();
+                      },
+                    ),
+                  ),
                   const SizedBox(height: 16),
 
                   Card(

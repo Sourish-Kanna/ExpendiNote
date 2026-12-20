@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/analytics_models.dart';
 import '../../models/weekly_report.dart';
 import '../../services/weekly_spending_calculator.dart';
 import '../../theme/app_dimensions.dart';
@@ -9,6 +10,7 @@ import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
 import '../../utils/weekly_date_utils.dart';
+import '../../widgets/analytics/analytics_filter_controls.dart';
 
 typedef WeeklyReportLoader = Future<WeeklyReport> Function(
   DateTime referenceDate,
@@ -31,6 +33,8 @@ class WeeklyReportScreen extends StatefulWidget {
 class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   late final DateTime _latestCompletedWeekStart;
   late DateTime _selectedWeekStart;
+  AnalyticsTransactionFilter _selectedFilter =
+      AnalyticsTransactionFilter.includedOnly;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -55,16 +59,20 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     });
 
     try {
-      // WeeklySpendingCalculator computes the latest completed week *before* referenceDate.
-      // Passing selectedWeekStart + 7 days makes selectedWeekStart the target week.
       final referenceDate = DateTime(
         _selectedWeekStart.year,
         _selectedWeekStart.month,
         _selectedWeekStart.day + 7,
       );
-      final loader =
-          widget.reportLoader ?? WeeklySpendingCalculator.calculateWeeklyReport;
-      final report = await loader(referenceDate);
+      final WeeklyReport report;
+      if (widget.reportLoader != null) {
+        report = await widget.reportLoader!(referenceDate);
+      } else {
+        report = await WeeklySpendingCalculator.calculateWeeklyReport(
+          referenceDate,
+          _selectedFilter,
+        );
+      }
       if (!mounted) return;
       setState(() {
         _report = report;
@@ -122,6 +130,19 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
       body: Column(
         children: [
           _buildWeekNavigator(colorScheme, textTheme),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingPage,
+            ),
+            child: AnalyticsTransactionFilterSelector(
+              selectedFilter: _selectedFilter,
+              onFilterChanged: (filter) {
+                setState(() => _selectedFilter = filter);
+                _loadReport();
+              },
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spacingSm),
           Expanded(child: _buildBody(colorScheme, textTheme)),
         ],
       ),
