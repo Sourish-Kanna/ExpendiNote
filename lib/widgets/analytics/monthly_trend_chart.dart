@@ -35,27 +35,17 @@ class MonthlyTrendChart extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Monthly Spending Trend',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text('Monthly Spending Trend', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: AppDimensions.spacingMd),
             if (isLoading)
-              const SizedBox(
-                height: 180,
-                child: Center(child: CircularProgressIndicator()),
-              )
+              const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()))
             else if (points.isEmpty || points.every((p) => p.totalAmount == 0))
               SizedBox(
                 height: 140,
                 child: Center(
                   child: Text(
                     'No monthly spending data for this period.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                 ),
               )
@@ -67,15 +57,8 @@ class MonthlyTrendChart extends StatelessWidget {
     );
   }
 
-  Widget _buildChart(
-    BuildContext context,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
-    final maxVal = points.fold<double>(
-      0.0,
-      (prev, p) => p.totalAmount > prev ? p.totalAmount : prev,
-    );
+  Widget _buildChart(BuildContext context, ColorScheme colorScheme, TextTheme textTheme) {
+    final maxVal = points.fold<double>(0.0, (prev, p) => p.totalAmount > prev ? p.totalAmount : prev);
     final maxY = maxVal > 0 ? maxVal * 1.2 : 100.0;
 
     return Column(
@@ -90,19 +73,13 @@ class MonthlyTrendChart extends StatelessWidget {
                 show: true,
                 drawVerticalLine: false,
                 horizontalInterval: maxY / 4,
-                getDrawingHorizontalLine: (value) => FlLine(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (value) =>
+                    FlLine(color: colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
-                topTitles: const AxisTitles(
-                  sideTitles: SideTitles(showTitles: false),
-                ),
-                rightTitles: const AxisTitles(
-                  sideTitles: SideTitles(showTitles: false),
-                ),
+                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -113,9 +90,7 @@ class MonthlyTrendChart extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           _compactAmount(value),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                          style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       );
                     },
@@ -131,15 +106,12 @@ class MonthlyTrendChart extends StatelessWidget {
                         return const SizedBox.shrink();
                       }
                       final pt = points[idx];
-                      final label = DateFormat('MMM')
-                          .format(DateTime(pt.year, pt.month, 1));
+                      final label = DateFormat('MMM').format(DateTime(pt.year, pt.month, 1));
                       return Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           pt.isPartialMonth ? '$label*' : label,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                          style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),
                       );
                     },
@@ -148,9 +120,7 @@ class MonthlyTrendChart extends StatelessWidget {
               ),
               barTouchData: BarTouchData(
                 touchCallback: (event, response) {
-                  if (event is FlTapUpEvent &&
-                      response != null &&
-                      response.spot != null) {
+                  if (event is FlTapUpEvent && response != null && response.spot != null) {
                     final idx = response.spot!.touchedBarGroupIndex;
                     if (idx >= 0 && idx < points.length) {
                       onMonthTap?.call(points[idx]);
@@ -160,8 +130,7 @@ class MonthlyTrendChart extends StatelessWidget {
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipItem: (group, groupIndex, rod, rodIndex) {
                     final pt = points[group.x];
-                    final monthLabel = DateFormat('MMM yyyy')
-                        .format(DateTime(pt.year, pt.month, 1));
+                    final monthLabel = DateFormat('MMM yyyy').format(DateTime(pt.year, pt.month, 1));
                     final subtitle = pt.isPartialMonth
                         ? 'Month-to-date'
                         : (pt.hasValidComparison && pt.percentageChange != null
@@ -170,11 +139,7 @@ class MonthlyTrendChart extends StatelessWidget {
                     return BarTooltipItem(
                       '$monthLabel\n$currencySymbol${pt.totalAmount.toStringAsFixed(2)}'
                       '${subtitle.isNotEmpty ? '\n$subtitle' : ''}',
-                      TextStyle(
-                        color: colorScheme.onInverseSurface,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
+                      TextStyle(color: colorScheme.onInverseSurface, fontWeight: FontWeight.w600, fontSize: 12),
                     );
                   },
                 ),
@@ -187,12 +152,8 @@ class MonthlyTrendChart extends StatelessWidget {
                     BarChartRodData(
                       toY: pt.totalAmount,
                       width: points.length <= 3 ? 28 : 18,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(6),
-                      ),
-                      color: pt.isPartialMonth
-                          ? colorScheme.primary.withValues(alpha: 0.55)
-                          : colorScheme.primary,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                      color: pt.isPartialMonth ? colorScheme.primary.withValues(alpha: 0.55) : colorScheme.primary,
                     ),
                   ],
                 );
@@ -204,9 +165,7 @@ class MonthlyTrendChart extends StatelessWidget {
           const SizedBox(height: AppDimensions.spacingSm),
           Text(
             '* Current month-to-date (partial month)',
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ],
       ],

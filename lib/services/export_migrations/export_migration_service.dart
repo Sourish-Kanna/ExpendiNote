@@ -19,24 +19,19 @@ class InvalidBackupFormatException implements Exception {
 }
 
 class ExportMigrationService {
-  static int get currentSupportedVersion =>
-      ExportConstants.currentExportVersion;
+  static int get currentSupportedVersion => ExportConstants.currentExportVersion;
 
   /// Takes decoded JSON object (List or Map) and migrates it to the latest Export Version 1 structure.
   /// Throws [UnsupportedExportVersionException] if export_version > currentSupportedVersion.
   /// Throws [InvalidBackupFormatException] if structure is invalid.
   static Map<String, dynamic> migrateToLatest(dynamic rawJson) {
     if (rawJson == null) {
-      throw InvalidBackupFormatException(
-        'Backup file is empty or invalid JSON.',
-      );
+      throw InvalidBackupFormatException('Backup file is empty or invalid JSON.');
     }
 
     // Case 1: Legacy Flat JSON Array [...]
     if (rawJson is List) {
-      AppLogger.info(
-        'Detected legacy flat JSON array. Migrating to Export Version 1...',
-      );
+      AppLogger.info('Detected legacy flat JSON array. Migrating to Export Version 1...');
       return _migrateLegacyFlatListToV1(rawJson);
     }
 
@@ -47,14 +42,10 @@ class ExportMigrationService {
       // Check export_version if present
       final rawVersion = map['export_version'];
       if (rawVersion != null) {
-        final version = (rawVersion is int)
-            ? rawVersion
-            : int.tryParse(rawVersion.toString()) ?? 0;
+        final version = (rawVersion is int) ? rawVersion : int.tryParse(rawVersion.toString()) ?? 0;
 
         if (version > currentSupportedVersion) {
-          AppLogger.warning(
-            'Backup export_version $version is higher than supported version $currentSupportedVersion',
-          );
+          AppLogger.warning('Backup export_version $version is higher than supported version $currentSupportedVersion');
           throw UnsupportedExportVersionException(version);
         }
 
@@ -64,12 +55,8 @@ class ExportMigrationService {
       }
 
       // If version is missing or 0: check if it's an unversioned map (e.g. {"transactions": [...]})
-      if (map.containsKey('transactions') ||
-          map.containsKey('spendings') ||
-          map.containsKey('data')) {
-        AppLogger.info(
-          'Detected unversioned JSON map. Migrating to Export Version 1...',
-        );
+      if (map.containsKey('transactions') || map.containsKey('spendings') || map.containsKey('data')) {
+        AppLogger.info('Detected unversioned JSON map. Migrating to Export Version 1...');
         return _migrateUnversionedMapToV1(map);
       }
 
@@ -110,25 +97,16 @@ class ExportMigrationService {
           nextCatId++;
         }
 
-        final catId =
-            categoryList.firstWhere(
-                  (c) => (c['name'] as String).toLowerCase() == catKey,
-                )['id']
-                as int;
+        final catId = categoryList.firstWhere((c) => (c['name'] as String).toLowerCase() == catKey)['id'] as int;
 
         final title = (itemMap['title'] as String? ?? '').trim();
         final rawAmount = itemMap['amount'];
-        final amount = (rawAmount is num)
-            ? rawAmount.toDouble()
-            : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
+        final amount = (rawAmount is num) ? rawAmount.toDouble() : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
 
-        final dateStr =
-            itemMap['date'] as String? ?? DateTime.now().toIso8601String();
+        final dateStr = itemMap['date'] as String? ?? DateTime.now().toIso8601String();
         final description = itemMap['description'] as String?;
 
-        final rawInclude =
-            itemMap['includeInSpendingAnalysis'] ??
-            itemMap['include_in_spending_analysis'];
+        final rawInclude = itemMap['includeInSpendingAnalysis'] ?? itemMap['include_in_spending_analysis'];
         final bool includeInSpendingAnalysis = rawInclude is bool
             ? rawInclude
             : (rawInclude is num ? rawInclude == 1 : true);
@@ -152,26 +130,19 @@ class ExportMigrationService {
       'export_version': 1,
       'app_version': AppConstants.appVersion,
       'exported_at': DateTime.now().toIso8601String(),
-      'data': {
-        'categories': categoryList,
-        'transactions': transactions,
-        'settings': [],
-      },
+      'data': {'categories': categoryList, 'transactions': transactions, 'settings': []},
     };
   }
 
   /// Migrates unversioned map into Export Version 1 format.
-  static Map<String, dynamic> _migrateUnversionedMapToV1(
-    Map<String, dynamic> map,
-  ) {
-    dynamic dataObj = map['data'] ?? map;
+  static Map<String, dynamic> _migrateUnversionedMapToV1(Map<String, dynamic> map) {
+    final dynamic dataObj = map['data'] ?? map;
     List rawTransactions = [];
     List rawCategories = [];
     List rawSettings = [];
 
     if (dataObj is Map) {
-      rawTransactions =
-          (dataObj['transactions'] ?? dataObj['spendings']) as List? ?? [];
+      rawTransactions = (dataObj['transactions'] ?? dataObj['spendings']) as List? ?? [];
       rawCategories = dataObj['categories'] as List? ?? [];
       rawSettings = dataObj['settings'] as List? ?? [];
     }
@@ -184,13 +155,8 @@ class ExportMigrationService {
       'format': ExportConstants.backupFormatName,
       'export_version': 1,
       'app_version': AppConstants.appVersion,
-      'exported_at':
-          map['exported_at'] as String? ?? DateTime.now().toIso8601String(),
-      'data': {
-        'categories': rawCategories,
-        'transactions': rawTransactions,
-        'settings': rawSettings,
-      },
+      'exported_at': map['exported_at'] as String? ?? DateTime.now().toIso8601String(),
+      'data': {'categories': rawCategories, 'transactions': rawTransactions, 'settings': rawSettings},
     };
   }
 
@@ -247,8 +213,7 @@ class ExportMigrationService {
         if (rawAmount == null) {
           return 'Transaction at index $i is missing an amount.';
         }
-        if (rawAmount is! num &&
-            double.tryParse(rawAmount.toString()) == null) {
+        if (rawAmount is! num && double.tryParse(rawAmount.toString()) == null) {
           return 'Transaction at index $i has an invalid amount value.';
         }
         final dateStr = tx['date'];

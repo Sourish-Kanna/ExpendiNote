@@ -18,9 +18,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
-    final tempDir = Directory.systemTemp.createTempSync(
-      'theme_controller_test_',
-    );
+    final tempDir = Directory.systemTemp.createTempSync('theme_controller_test_');
     databaseFactory.setDatabasesPath(tempDir.path);
   });
 
@@ -30,11 +28,10 @@ void main() {
     await databaseFactory.deleteDatabase(p.join(dbPath, DbConfig.databaseFile));
 
     // Reset default binary messenger mock handler for dynamic_color plugin
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('io.material.plugins/dynamic_color'),
-          (MethodCall call) async => null,
-        );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('io.material.plugins/dynamic_color'),
+      (MethodCall call) async => null,
+    );
 
     await DatabaseService.instance.database;
   });
@@ -91,31 +88,27 @@ void main() {
       expect(await SettingsRepository.getBool('custom_theme_enabled'), isTrue);
     });
 
-    test(
-      'applies defaults when saved theme mode or color are invalid',
-      () async {
-        await SettingsRepository.set('theme_mode', 'invalid_mode');
-        await SettingsRepository.set('selected_theme_color', 'InvalidColor');
+    test('applies defaults when saved theme mode or color are invalid', () async {
+      await SettingsRepository.set('theme_mode', 'invalid_mode');
+      await SettingsRepository.set('selected_theme_color', 'InvalidColor');
 
-        final controller = AppThemeController();
-        await Future.delayed(const Duration(milliseconds: 50));
+      final controller = AppThemeController();
+      await Future.delayed(const Duration(milliseconds: 50));
 
-        expect(controller.themeMode, equals(ThemeMode.system));
-        expect(controller.selectedThemeColor, equals(AppThemeColor.blue));
-      },
-    );
+      expect(controller.themeMode, equals(ThemeMode.system));
+      expect(controller.selectedThemeColor, equals(AppThemeColor.blue));
+    });
 
     test('applies customThemeEnabled = false default when dynamic color core palette is available', () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('io.material.plugins/dynamic_color'),
-            (MethodCall call) async {
-              if (call.method == 'getCorePalette') {
-                return Int32List.fromList(List<int>.filled(65, 0xFF123456));
-              }
-              return null;
-            },
-          );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('io.material.plugins/dynamic_color'),
+        (MethodCall call) async {
+          if (call.method == 'getCorePalette') {
+            return Int32List.fromList(List<int>.filled(65, 0xFF123456));
+          }
+          return null;
+        },
+      );
 
       final controller = AppThemeController();
       await Future.delayed(const Duration(milliseconds: 50));
@@ -124,25 +117,22 @@ void main() {
       expect(await SettingsRepository.getBool('custom_theme_enabled'), isFalse);
     });
 
-    test(
-      'setThemeMode updates state, notifies listeners, and persists choice',
-      () async {
-        await SettingsRepository.setBool('custom_theme_enabled', true);
-        final controller = AppThemeController();
-        await Future.delayed(const Duration(milliseconds: 50));
+    test('setThemeMode updates state, notifies listeners, and persists choice', () async {
+      await SettingsRepository.setBool('custom_theme_enabled', true);
+      final controller = AppThemeController();
+      await Future.delayed(const Duration(milliseconds: 50));
 
-        bool listenerNotified = false;
-        controller.addListener(() {
-          listenerNotified = true;
-        });
+      bool listenerNotified = false;
+      controller.addListener(() {
+        listenerNotified = true;
+      });
 
-        await controller.setThemeMode(ThemeMode.light);
+      await controller.setThemeMode(ThemeMode.light);
 
-        expect(controller.themeMode, equals(ThemeMode.light));
-        expect(listenerNotified, isTrue);
-        expect(await SettingsRepository.get('theme_mode'), equals('light'));
-      },
-    );
+      expect(controller.themeMode, equals(ThemeMode.light));
+      expect(listenerNotified, isTrue);
+      expect(await SettingsRepository.get('theme_mode'), equals('light'));
+    });
 
     test('setCustomThemeEnabled updates state, notifies listeners, and persists choice', () async {
       await SettingsRepository.setBool('custom_theme_enabled', false);
@@ -175,10 +165,7 @@ void main() {
 
       expect(controller.selectedThemeColor, equals(AppThemeColor.orange));
       expect(listenerNotified, isTrue);
-      expect(
-        await SettingsRepository.get('selected_theme_color'),
-        equals('Orange'),
-      );
+      expect(await SettingsRepository.get('selected_theme_color'), equals('Orange'));
     });
 
     test('AppThemeColor.fromName handles all 4 color options and fallback', () {
@@ -186,10 +173,7 @@ void main() {
       expect(AppThemeColor.fromName('Green'), equals(AppThemeColor.green));
       expect(AppThemeColor.fromName('Purple'), equals(AppThemeColor.purple));
       expect(AppThemeColor.fromName('Orange'), equals(AppThemeColor.orange));
-      expect(
-        AppThemeColor.fromName('InvalidColor'),
-        equals(AppThemeColor.blue),
-      );
+      expect(AppThemeColor.fromName('InvalidColor'), equals(AppThemeColor.blue));
       expect(AppThemeColor.fromName(null), equals(AppThemeColor.blue));
     });
   });

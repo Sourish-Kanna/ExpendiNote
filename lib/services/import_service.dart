@@ -32,12 +32,10 @@ class RestoreResult {
       errorMessage = null,
       isUnsupportedVersion = false;
 
-  const RestoreResult.failure(
-    this.errorMessage, {
-    this.isUnsupportedVersion = false,
-  }) : isSuccess = false,
-       isCancelled = false,
-       transactionsRestored = 0;
+  const RestoreResult.failure(this.errorMessage, {this.isUnsupportedVersion = false})
+    : isSuccess = false,
+      isCancelled = false,
+      transactionsRestored = 0;
 }
 
 class ImportService {
@@ -56,10 +54,7 @@ class ImportService {
   Future<RestoreResult> restoreFromJSON() async {
     try {
       // 1. Pick JSON backup file
-      final result = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-      );
+      final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
 
       if (result.isEmpty || result.first.path == null) {
         AppLogger.info('Restore cancelled: no file selected.');
@@ -70,9 +65,7 @@ class ImportService {
 
       if (!fileInfo.name.toLowerCase().endsWith('.json')) {
         AppLogger.warning('Selected file is not a JSON file: ${fileInfo.name}');
-        return const RestoreResult.failure(
-          'Selected file is not a JSON backup file (.json).',
-        );
+        return const RestoreResult.failure('Selected file is not a JSON backup file (.json).');
       }
 
       final file = File(fileInfo.path!);
@@ -83,9 +76,7 @@ class ImportService {
         parsedJson = json.decode(content);
       } catch (e) {
         AppLogger.warning('Failed to parse JSON file: $e');
-        return const RestoreResult.failure(
-          'Failed to parse file: Invalid JSON format.',
-        );
+        return const RestoreResult.failure('Failed to parse file: Invalid JSON format.');
       }
 
       // 2. Migrate JSON to latest Export Version format
@@ -101,22 +92,16 @@ class ImportService {
       }
 
       // 3. Validate backup data structure
-      final validationError = ExportMigrationService.validateBackupData(
-        migratedData,
-      );
+      final validationError = ExportMigrationService.validateBackupData(migratedData);
       if (validationError != null) {
         AppLogger.warning('Validation failed: $validationError');
-        return RestoreResult.failure(
-          'Invalid backup structure: $validationError',
-        );
+        return RestoreResult.failure('Invalid backup structure: $validationError');
       }
 
       // 4. Perform atomic database restore
       final restoredCount = await restoreMigratedData(migratedData);
 
-      AppLogger.info(
-        'Restore completed successfully. $restoredCount transactions restored.',
-      );
+      AppLogger.info('Restore completed successfully. $restoredCount transactions restored.');
       return RestoreResult.success(transactionsRestored: restoredCount);
     } catch (e, stackTrace) {
       AppLogger.error('Restore failed unexpectedly', e, stackTrace);
@@ -125,13 +110,8 @@ class ImportService {
   }
 
   /// Replaces local data with already-migrated and validated backup data.
-  Future<int> restoreMigratedData(
-    Map<String, dynamic> backupDataMap, {
-    sql.Database? database,
-  }) async {
-    final validationError = ExportMigrationService.validateBackupData(
-      backupDataMap,
-    );
+  Future<int> restoreMigratedData(Map<String, dynamic> backupDataMap, {sql.Database? database}) async {
+    final validationError = ExportMigrationService.validateBackupData(backupDataMap);
     if (validationError != null) {
       throw FormatException('Invalid backup structure: $validationError');
     }
@@ -140,10 +120,7 @@ class ImportService {
   }
 
   /// Executes atomic restore inside a single SQLite transaction.
-  Future<int> _executeDatabaseRestore(
-    Map<String, dynamic> backupDataMap, {
-    sql.Database? database,
-  }) async {
+  Future<int> _executeDatabaseRestore(Map<String, dynamic> backupDataMap, {sql.Database? database}) async {
     final db = database ?? await DatabaseService.instance.database;
 
     final data = Map<String, dynamic>.from(backupDataMap['data'] as Map);
@@ -175,15 +152,11 @@ class ImportService {
 
         var icon = catMap['icon'] as String?;
         if (icon == null || icon.trim().isEmpty) {
-          icon = IconUtils.iconToString(
-            availableIcons[random.nextInt(availableIcons.length)],
-          );
+          icon = IconUtils.iconToString(availableIcons[random.nextInt(availableIcons.length)]);
         }
 
         var color = catMap['color'] as int?;
-        color ??= ColorUtils.colorToInt(
-          availableColors[random.nextInt(availableColors.length)],
-        );
+        color ??= ColorUtils.colorToInt(availableColors[random.nextInt(availableColors.length)]);
 
         final isPinnedVal = catMap['is_pinned'] ?? catMap['isPinned'];
         final isPinned = isPinnedVal == true || isPinnedVal == 1;
@@ -191,17 +164,11 @@ class ImportService {
         final isArchivedVal = catMap['is_archived'] ?? catMap['isArchived'];
         final isArchived = isArchivedVal == true || isArchivedVal == 1;
 
-        final rawInclude =
-            catMap['include_in_spending_analysis'] ??
-            catMap['includeInSpendingAnalysis'];
-        final includeInSpendingAnalysis = rawInclude == null
-            ? true
-            : (rawInclude == true || rawInclude == 1);
+        final rawInclude = catMap['include_in_spending_analysis'] ?? catMap['includeInSpendingAnalysis'];
+        final includeInSpendingAnalysis = rawInclude == null ? true : (rawInclude == true || rawInclude == 1);
 
         final createdAt =
-            catMap['created_at'] as String? ??
-            catMap['createdAt'] as String? ??
-            DateTime.now().toIso8601String();
+            catMap['created_at'] as String? ?? catMap['createdAt'] as String? ?? DateTime.now().toIso8601String();
 
         final finalCatId = await txn.insert(DbTables.categories, {
           DbCols.id: null,
@@ -226,12 +193,8 @@ class ImportService {
 
         final categoryId = await txn.insert(DbTables.categories, {
           DbCols.name: name,
-          DbCols.icon: IconUtils.iconToString(
-            availableIcons[random.nextInt(availableIcons.length)],
-          ),
-          DbCols.color: ColorUtils.colorToInt(
-            availableColors[random.nextInt(availableColors.length)],
-          ),
+          DbCols.icon: IconUtils.iconToString(availableIcons[random.nextInt(availableIcons.length)]),
+          DbCols.color: ColorUtils.colorToInt(availableColors[random.nextInt(availableColors.length)]),
           DbCols.isPinned: 0,
           DbCols.isArchived: 0,
           DbCols.includeInSpendingAnalysis: name == 'Investment' ? 0 : 1,
@@ -248,23 +211,15 @@ class ImportService {
         final title = (txMap['title'] as String? ?? '').trim();
 
         final rawAmount = txMap['amount'];
-        final amount = (rawAmount is num)
-            ? rawAmount.toDouble()
-            : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
+        final amount = (rawAmount is num) ? rawAmount.toDouble() : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
 
-        final dateStr =
-            txMap['date'] as String? ?? DateTime.now().toIso8601String();
+        final dateStr = txMap['date'] as String? ?? DateTime.now().toIso8601String();
 
         final rawCatId = txMap['category_id'] ?? txMap['categoryId'];
-        final rawCatName =
-            txMap['category_name'] ??
-            txMap['categoryName'] ??
-            txMap['category'];
+        final rawCatName = txMap['category_name'] ?? txMap['categoryName'] ?? txMap['category'];
 
         int? categoryId;
-        if (rawCatId != null &&
-            rawCatId is int &&
-            categoryIdMap.containsKey(rawCatId)) {
+        if (rawCatId != null && rawCatId is int && categoryIdMap.containsKey(rawCatId)) {
           categoryId = categoryIdMap[rawCatId];
         } else if (rawCatName != null &&
             rawCatName is String &&
@@ -273,22 +228,15 @@ class ImportService {
         }
 
         // Dynamically create category if transaction specifies a category name missing from category table
-        if (categoryId == null &&
-            rawCatName != null &&
-            rawCatName is String &&
-            rawCatName.trim().isNotEmpty) {
+        if (categoryId == null && rawCatName != null && rawCatName is String && rawCatName.trim().isNotEmpty) {
           final catNameClean = rawCatName.trim();
           final catKey = catNameClean.toLowerCase();
           if (categoryNameMap.containsKey(catKey)) {
             categoryId = categoryNameMap[catKey];
           } else {
             final nowStr = DateTime.now().toIso8601String();
-            final randomIcon = IconUtils.iconToString(
-              availableIcons[random.nextInt(availableIcons.length)],
-            );
-            final randomColor = ColorUtils.colorToInt(
-              availableColors[random.nextInt(availableColors.length)],
-            );
+            final randomIcon = IconUtils.iconToString(availableIcons[random.nextInt(availableIcons.length)]);
+            final randomColor = ColorUtils.colorToInt(availableColors[random.nextInt(availableColors.length)]);
             final newCatId = await txn.insert(DbTables.categories, {
               DbCols.name: catNameClean,
               DbCols.icon: randomIcon,
@@ -303,17 +251,11 @@ class ImportService {
 
         final description = txMap['description'] as String?;
 
-        final rawInclude =
-            txMap['include_in_spending_analysis'] ??
-            txMap['includeInSpendingAnalysis'];
-        final includeInSpendingAnalysis = rawInclude == null
-            ? true
-            : (rawInclude == true || rawInclude == 1);
+        final rawInclude = txMap['include_in_spending_analysis'] ?? txMap['includeInSpendingAnalysis'];
+        final includeInSpendingAnalysis = rawInclude == null ? true : (rawInclude == true || rawInclude == 1);
 
         final createdAt =
-            txMap['created_at'] as String? ??
-            txMap['createdAt'] as String? ??
-            DateTime.now().toIso8601String();
+            txMap['created_at'] as String? ?? txMap['createdAt'] as String? ?? DateTime.now().toIso8601String();
 
         await txn.insert(DbTables.transactions, {
           DbCols.title: title,

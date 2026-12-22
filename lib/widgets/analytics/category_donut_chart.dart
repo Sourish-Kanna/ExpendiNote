@@ -44,27 +44,17 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Category Distribution',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text('Category Distribution', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: AppDimensions.spacingMd),
             if (widget.isLoading)
-              const SizedBox(
-                height: 180,
-                child: Center(child: CircularProgressIndicator()),
-              )
+              const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()))
             else if (nonZero.isEmpty)
               SizedBox(
                 height: 120,
                 child: Center(
                   child: Text(
                     'No category distribution data for this period.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                 ),
               )
@@ -82,12 +72,7 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
     ColorScheme colorScheme,
     TextTheme textTheme,
   ) {
-    final fallbackPalette = [
-      colorScheme.primary,
-      colorScheme.secondary,
-      colorScheme.tertiary,
-      colorScheme.error,
-    ];
+    final fallbackPalette = [colorScheme.primary, colorScheme.secondary, colorScheme.tertiary, colorScheme.error];
 
     return Column(
       children: [
@@ -100,18 +85,13 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
               pieTouchData: PieTouchData(
                 touchCallback: (event, response) {
                   setState(() {
-                    if (!event.isInterestedForInteractions ||
-                        response == null ||
-                        response.touchedSection == null) {
+                    if (!event.isInterestedForInteractions || response == null || response.touchedSection == null) {
                       _touchedIndex = -1;
                       return;
                     }
-                    _touchedIndex =
-                        response.touchedSection!.touchedSectionIndex;
+                    _touchedIndex = response.touchedSection!.touchedSectionIndex;
                   });
-                  if (event is FlTapUpEvent &&
-                      response != null &&
-                      response.touchedSection != null) {
+                  if (event is FlTapUpEvent && response != null && response.touchedSection != null) {
                     final idx = response.touchedSection!.touchedSectionIndex;
                     if (idx >= 0 && idx < items.length) {
                       widget.onCategoryTap?.call(items[idx]);
@@ -129,14 +109,8 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                   value: item.totalAmount,
                   color: color,
                   radius: isTouched ? 54 : 46,
-                  title: item.percentageOfTotal >= 8
-                      ? '${item.percentageOfTotal.toStringAsFixed(0)}%'
-                      : '',
-                  titleStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                  title: item.percentageOfTotal >= 8 ? '${item.percentageOfTotal.toStringAsFixed(0)}%' : '',
+                  titleStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                 );
               }),
             ),
@@ -158,8 +132,7 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
               ),
             ),
           ),
-          if (i < items.length - 1)
-            const SizedBox(height: AppDimensions.spacingXs),
+          if (i < items.length - 1) const SizedBox(height: AppDimensions.spacingXs),
         ],
       ],
     );
@@ -171,11 +144,7 @@ class _LegendRow extends StatelessWidget {
   final Color color;
   final String currencySymbol;
 
-  const _LegendRow({
-    required this.item,
-    required this.color,
-    required this.currencySymbol,
-  });
+  const _LegendRow({required this.item, required this.color, required this.currencySymbol});
 
   @override
   Widget build(BuildContext context) {
@@ -187,25 +156,15 @@ class _LegendRow extends StatelessWidget {
         Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-          ),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
         ),
         const SizedBox(width: AppDimensions.spacingSm),
         Expanded(
-          child: Text(
-            item.categoryName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyMedium,
-          ),
+          child: Text(item.categoryName, maxLines: 1, overflow: TextOverflow.ellipsis, style: textTheme.bodyMedium),
         ),
         Text(
           '${item.percentageOfTotal.toStringAsFixed(1)}%',
-          style: textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(width: AppDimensions.spacingSm),
         Text(

@@ -17,10 +17,7 @@ Future<CategoryOption?> showCategoryOptionsBottomSheet({
   final result = await showModalBottomSheet<CategoryOption>(
     context: context,
     showDragHandle: true,
-    builder: (context) => CategoryOptionsBottomSheet(
-      category: category,
-      transactionCount: transactionCount,
-    ),
+    builder: (context) => CategoryOptionsBottomSheet(category: category, transactionCount: transactionCount),
   );
   HapticFeedback.lightImpact();
   return result;
@@ -30,11 +27,7 @@ class CategoryOptionsBottomSheet extends StatelessWidget {
   final Category category;
   final int transactionCount;
 
-  const CategoryOptionsBottomSheet({
-    super.key,
-    required this.category,
-    required this.transactionCount,
-  });
+  const CategoryOptionsBottomSheet({super.key, required this.category, required this.transactionCount});
 
   @override
   Widget build(BuildContext context) {
@@ -58,30 +51,20 @@ class CategoryOptionsBottomSheet extends StatelessWidget {
               ),
               child: Text(
                 category.name,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
-                ),
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(height: AppDimensions.spacingSm),
             ListTile(
-              leading: Icon(
-                category.isPinned ? Icons.push_pin_outlined : Icons.push_pin,
-              ),
+              leading: Icon(category.isPinned ? Icons.push_pin_outlined : Icons.push_pin),
               title: Text(
                 category.isPinned ? 'Unpin category' : 'Pin category',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w500),
               ),
               onTap: () async {
-                await CategoryRepository.updateCategory(
-                  category.copyWith(isPinned: !category.isPinned),
-                );
+                await CategoryRepository.updateCategory(category.copyWith(isPinned: !category.isPinned));
                 if (context.mounted) {
                   Navigator.pop(context, CategoryOption.pin);
                 }
@@ -91,10 +74,7 @@ class CategoryOptionsBottomSheet extends StatelessWidget {
               leading: const Icon(Icons.edit),
               title: Text(
                 'Edit',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w500),
               ),
               onTap: () {
                 Navigator.pop(context, CategoryOption.edit);
@@ -104,10 +84,7 @@ class CategoryOptionsBottomSheet extends StatelessWidget {
               leading: const Icon(Icons.merge_type),
               title: Text(
                 'Merge',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w500),
               ),
               onTap: () {
                 Navigator.pop(context, CategoryOption.merge);
@@ -115,10 +92,7 @@ class CategoryOptionsBottomSheet extends StatelessWidget {
             ),
             ListTile(
               enabled: canDelete,
-              leading: Icon(
-                Icons.delete,
-                color: canDelete ? colorScheme.error : null,
-              ),
+              leading: Icon(Icons.delete, color: canDelete ? colorScheme.error : null),
               title: Text(
                 canDelete ? 'Delete' : 'Delete (Disabled)',
                 style: textTheme.bodyLarge?.copyWith(

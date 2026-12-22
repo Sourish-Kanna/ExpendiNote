@@ -8,9 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('Analytics filter controls', () {
-    testWidgets('AnalyticsTransactionFilterSelector emits all three modes', (
-      tester,
-    ) async {
+    testWidgets('AnalyticsTransactionFilterSelector emits all three modes', (tester) async {
       var selected = AnalyticsTransactionFilter.includedOnly;
 
       await tester.pumpWidget(
@@ -41,18 +39,13 @@ void main() {
       expect(selected, AnalyticsTransactionFilter.includedOnly);
     });
 
-    testWidgets('AnalyticsDateRangeSelector emits preset changes', (
-      tester,
-    ) async {
+    testWidgets('AnalyticsDateRangeSelector emits preset changes', (tester) async {
       var selected = AnalyticsDateRange.currentMonth(DateTime(2025, 4, 10));
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: AnalyticsDateRangeSelector(
-              selectedRange: selected,
-              onRangeChanged: (r) => selected = r,
-            ),
+            body: AnalyticsDateRangeSelector(selectedRange: selected, onRangeChanged: (r) => selected = r),
           ),
         ),
       );
@@ -64,9 +57,7 @@ void main() {
   });
 
   group('MonthlyTrendChart', () {
-    testWidgets('renders empty state when points are empty or zero', (
-      tester,
-    ) async {
+    testWidgets('renders empty state when points are empty or zero', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(body: MonthlyTrendChart(points: [])),
@@ -74,10 +65,7 @@ void main() {
       );
 
       expect(find.text('Monthly Spending Trend'), findsOneWidget);
-      expect(
-        find.text('No monthly spending data for this period.'),
-        findsOneWidget,
-      );
+      expect(find.text('No monthly spending data for this period.'), findsOneWidget);
     });
 
     testWidgets('renders bars and partial month footnote', (tester) async {
@@ -105,17 +93,12 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: SingleChildScrollView(
-              child: MonthlyTrendChart(points: points),
-            ),
+            body: SingleChildScrollView(child: MonthlyTrendChart(points: points)),
           ),
         ),
       );
 
-      expect(
-        find.text('* Current month-to-date (partial month)'),
-        findsOneWidget,
-      );
+      expect(find.text('* Current month-to-date (partial month)'), findsOneWidget);
     });
   });
 
@@ -145,18 +128,13 @@ void main() {
       ),
     ];
 
-    testWidgets('CategoryBarChart renders empty state and non-empty bars', (
-      tester,
-    ) async {
+    testWidgets('CategoryBarChart renders empty state and non-empty bars', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(body: CategoryBarChart(categories: [])),
         ),
       );
-      expect(
-        find.text('No category spending data for this period.'),
-        findsOneWidget,
-      );
+      expect(find.text('No category spending data for this period.'), findsOneWidget);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -168,9 +146,7 @@ void main() {
       expect(find.text('Transport'), findsOneWidget);
     });
 
-    testWidgets('CategoryDonutChart handles zero totals and renders legend', (
-      tester,
-    ) async {
+    testWidgets('CategoryDonutChart handles zero totals and renders legend', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -192,17 +168,12 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('No category distribution data for this period.'),
-        findsOneWidget,
-      );
+      expect(find.text('No category distribution data for this period.'), findsOneWidget);
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: SingleChildScrollView(
-              child: CategoryDonutChart(categories: sampleCategories),
-            ),
+            body: SingleChildScrollView(child: CategoryDonutChart(categories: sampleCategories)),
           ),
         ),
       );

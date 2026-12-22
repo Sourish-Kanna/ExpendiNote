@@ -12,15 +12,12 @@ class SmallExpenseAnalyzerScreen extends StatefulWidget {
   const SmallExpenseAnalyzerScreen({super.key});
 
   @override
-  State<SmallExpenseAnalyzerScreen> createState() =>
-      _SmallExpenseAnalyzerScreenState();
+  State<SmallExpenseAnalyzerScreen> createState() => _SmallExpenseAnalyzerScreenState();
 }
 
-class _SmallExpenseAnalyzerScreenState
-    extends State<SmallExpenseAnalyzerScreen> {
+class _SmallExpenseAnalyzerScreenState extends State<SmallExpenseAnalyzerScreen> {
   AnalyticsDateRange _selectedRange = AnalyticsDateRange.currentMonth();
-  AnalyticsTransactionFilter _selectedFilter =
-      AnalyticsTransactionFilter.includedOnly;
+  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
   double _threshold = 100.0;
   bool _isLoading = true;
   SmallExpenseSummary? _summary;
@@ -38,10 +35,7 @@ class _SmallExpenseAnalyzerScreenState
       _errorMessage = null;
     });
     try {
-      final transactions = await AnalyticsService.loadTransactions(
-        range: _selectedRange,
-        filter: _selectedFilter,
-      );
+      final transactions = await AnalyticsService.loadTransactions(range: _selectedRange, filter: _selectedFilter);
       if (!mounted) return;
       final summary = AnalyticsService.calculateSmallExpenseSummary(
         transactions: transactions,
@@ -99,15 +93,11 @@ class _SmallExpenseAnalyzerScreenState
                   children: [
                     Text(
                       'Expense Threshold: ₹${_threshold.toStringAsFixed(0)}',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     Text(
                       'Transactions ≤ ₹${_threshold.toStringAsFixed(0)}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -133,18 +123,13 @@ class _SmallExpenseAnalyzerScreenState
                 ? const Center(child: CircularProgressIndicator())
                 : _errorMessage != null
                 ? Center(
-                    child: Text(
-                      _errorMessage!,
-                      style: TextStyle(color: colorScheme.error),
-                    ),
+                    child: Text(_errorMessage!, style: TextStyle(color: colorScheme.error)),
                   )
                 : summary == null || summary.qualifyingTransactionCount == 0
                 ? Center(
                     child: Text(
                       'No qualifying small expenses below ₹${_threshold.toStringAsFixed(0)}.',
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: colorScheme.outline,
-                      ),
+                      style: textTheme.bodyLarge?.copyWith(color: colorScheme.outline),
                     ),
                   )
                 : ListView(
@@ -152,12 +137,8 @@ class _SmallExpenseAnalyzerScreenState
                     children: [
                       Card(
                         elevation: 0,
-                        color: colorScheme.primaryContainer.withValues(
-                          alpha: 0.3,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppShapes.extraLargeRadius,
-                        ),
+                        color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                        shape: RoundedRectangleBorder(borderRadius: AppShapes.extraLargeRadius),
                         child: Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(
@@ -180,16 +161,12 @@ class _SmallExpenseAnalyzerScreenState
                               const SizedBox(height: 8),
                               Text(
                                 '${summary.qualifyingTransactionCount} transactions (${summary.percentageOfTotalSpending.toStringAsFixed(1)}% of total spending)',
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onPrimaryContainer,
-                                ),
+                                style: textTheme.bodyMedium?.copyWith(color: colorScheme.onPrimaryContainer),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 'Average: ₹${summary.averageQualifyingAmount.toStringAsFixed(2)} per transaction',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
+                                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                               ),
                             ],
                           ),
@@ -198,45 +175,32 @@ class _SmallExpenseAnalyzerScreenState
                       const SizedBox(height: 16),
                       Text(
                         'Frequent Small Titles',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       ...summary.frequentTitles.map(
                         (t) => Card(
                           elevation: 0,
                           color: colorScheme.surfaceContainerLow,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: AppShapes.mediumRadius,
-                          ),
+                          shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                           child: ListTile(
                             title: Text(t.title),
                             subtitle: Text('${t.count} times'),
                             trailing: Text(
                               '₹${t.totalAmount.toStringAsFixed(2)}',
-                              style: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        'Category Breakdown',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text('Category Breakdown', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       ...summary.categoryBreakdown.map(
                         (cat) => Card(
                           elevation: 0,
                           color: colorScheme.surfaceContainerLow,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: AppShapes.mediumRadius,
-                          ),
+                          shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                           child: ListTile(
                             leading: Icon(
                               IconUtils.fromString(cat.categoryIcon),
@@ -248,9 +212,7 @@ class _SmallExpenseAnalyzerScreenState
                             ),
                             trailing: Text(
                               '₹${cat.totalAmount.toStringAsFixed(2)}',
-                              style: textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),

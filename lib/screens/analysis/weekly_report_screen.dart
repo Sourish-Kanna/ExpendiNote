@@ -12,19 +12,13 @@ import '../../utils/icon_utils.dart';
 import '../../utils/weekly_date_utils.dart';
 import '../../widgets/analytics/analytics_filter_controls.dart';
 
-typedef WeeklyReportLoader = Future<WeeklyReport> Function(
-  DateTime referenceDate,
-);
+typedef WeeklyReportLoader = Future<WeeklyReport> Function(DateTime referenceDate);
 
 class WeeklyReportScreen extends StatefulWidget {
   final DateTime? initialReferenceDate;
   final WeeklyReportLoader? reportLoader;
 
-  const WeeklyReportScreen({
-    super.key,
-    this.initialReferenceDate,
-    this.reportLoader,
-  });
+  const WeeklyReportScreen({super.key, this.initialReferenceDate, this.reportLoader});
 
   @override
   State<WeeklyReportScreen> createState() => _WeeklyReportScreenState();
@@ -33,8 +27,7 @@ class WeeklyReportScreen extends StatefulWidget {
 class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   late final DateTime _latestCompletedWeekStart;
   late DateTime _selectedWeekStart;
-  AnalyticsTransactionFilter _selectedFilter =
-      AnalyticsTransactionFilter.includedOnly;
+  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -43,9 +36,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   @override
   void initState() {
     super.initState();
-    _latestCompletedWeekStart = WeeklyDateUtils.getLatestCompletedWeekRange(
-      widget.initialReferenceDate,
-    ).start;
+    _latestCompletedWeekStart = WeeklyDateUtils.getLatestCompletedWeekRange(widget.initialReferenceDate).start;
     _selectedWeekStart = _latestCompletedWeekStart;
     _loadReport();
   }
@@ -59,19 +50,12 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     });
 
     try {
-      final referenceDate = DateTime(
-        _selectedWeekStart.year,
-        _selectedWeekStart.month,
-        _selectedWeekStart.day + 7,
-      );
+      final referenceDate = DateTime(_selectedWeekStart.year, _selectedWeekStart.month, _selectedWeekStart.day + 7);
       final WeeklyReport report;
       if (widget.reportLoader != null) {
         report = await widget.reportLoader!(referenceDate);
       } else {
-        report = await WeeklySpendingCalculator.calculateWeeklyReport(
-          referenceDate,
-          _selectedFilter,
-        );
+        report = await WeeklySpendingCalculator.calculateWeeklyReport(referenceDate, _selectedFilter);
       }
       if (!mounted) return;
       setState(() {
@@ -89,22 +73,14 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
 
   void _goToPreviousWeek() {
     setState(() {
-      _selectedWeekStart = DateTime(
-        _selectedWeekStart.year,
-        _selectedWeekStart.month,
-        _selectedWeekStart.day - 7,
-      );
+      _selectedWeekStart = DateTime(_selectedWeekStart.year, _selectedWeekStart.month, _selectedWeekStart.day - 7);
     });
     _loadReport();
   }
 
   void _goToNextWeek() {
     if (!_canGoNext) return;
-    final next = DateTime(
-      _selectedWeekStart.year,
-      _selectedWeekStart.month,
-      _selectedWeekStart.day + 7,
-    );
+    final next = DateTime(_selectedWeekStart.year, _selectedWeekStart.month, _selectedWeekStart.day + 7);
     if (next.isAfter(_latestCompletedWeekStart)) return;
     setState(() {
       _selectedWeekStart = next;
@@ -131,9 +107,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         children: [
           _buildWeekNavigator(colorScheme, textTheme),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.paddingPage,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingPage),
             child: AnalyticsTransactionFilterSelector(
               selectedFilter: _selectedFilter,
               onFilterChanged: (filter) {
@@ -150,9 +124,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   }
 
   Widget _buildWeekNavigator(ColorScheme colorScheme, TextTheme textTheme) {
-    final isLatest = _selectedWeekStart.isAtSameMomentAs(
-      _latestCompletedWeekStart,
-    );
+    final isLatest = _selectedWeekStart.isAtSameMomentAs(_latestCompletedWeekStart);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -166,10 +138,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         color: colorScheme.surfaceContainerLow,
         shape: AppShapes.mediumShape,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.spacingSm,
-            vertical: AppDimensions.spacingXs,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spacingSm, vertical: AppDimensions.spacingXs),
           child: Row(
             children: [
               IconButton(
@@ -184,17 +153,10 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                     Text(
                       _formatWeekRange(_selectedWeekStart),
                       textAlign: TextAlign.center,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     if (isLatest)
-                      Text(
-                        'Latest completed week',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.primary,
-                        ),
-                      ),
+                      Text('Latest completed week', style: textTheme.labelSmall?.copyWith(color: colorScheme.primary)),
                   ],
                 ),
               ),
@@ -224,16 +186,9 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
             children: [
               Icon(Icons.error_outline, size: 48, color: colorScheme.error),
               const SizedBox(height: AppDimensions.spacingMd),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyLarge,
-              ),
+              Text(_errorMessage!, textAlign: TextAlign.center, style: textTheme.bodyLarge),
               const SizedBox(height: AppDimensions.spacingMd),
-              FilledButton.tonal(
-                onPressed: _loadReport,
-                child: const Text('Retry'),
-              ),
+              FilledButton.tonal(onPressed: _loadReport, child: const Text('Retry')),
             ],
           ),
         ),
@@ -276,11 +231,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     );
   }
 
-  Widget _buildSummaryCard(
-    WeeklyReport report,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
+  Widget _buildSummaryCard(WeeklyReport report, ColorScheme colorScheme, TextTheme textTheme) {
     final comparison = _buildComparisonDisplay(report, colorScheme);
 
     return Card(
@@ -295,28 +246,18 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Total Spending',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
+                Text('Total Spending', style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurfaceVariant)),
                 Text(
                   '${report.latestWeekTransactionCount} '
                   '${report.latestWeekTransactionCount == 1 ? 'entry' : 'entries'}',
-                  style: textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: textTheme.labelMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
             const SizedBox(height: AppDimensions.spacingXs),
             Text(
               '₹${report.latestWeekTotal.toStringAsFixed(2)}',
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
+              style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.primary),
             ),
             const SizedBox(height: AppDimensions.spacingSm),
             Row(
@@ -326,10 +267,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                 Expanded(
                   child: Text(
                     comparison.text,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: comparison.color,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: textTheme.bodyMedium?.copyWith(color: comparison.color, fontWeight: FontWeight.w500),
                   ),
                 ),
               ],
@@ -340,44 +278,25 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     );
   }
 
-  ({IconData icon, Color color, String text}) _buildComparisonDisplay(
-    WeeklyReport report,
-    ColorScheme colorScheme,
-  ) {
+  ({IconData icon, Color color, String text}) _buildComparisonDisplay(WeeklyReport report, ColorScheme colorScheme) {
     final absDiff = report.absoluteDifference.abs().toStringAsFixed(2);
     switch (report.direction) {
       case SpendingDirection.increased:
-        final pct = report.percentageDifference != null
-            ? ' (${report.percentageDifference!.toStringAsFixed(1)}%)'
-            : '';
-        return (
-          icon: Icons.trending_up,
-          color: colorScheme.error,
-          text: '+₹$absDiff$pct vs previous week',
-        );
+        final pct = report.percentageDifference != null ? ' (${report.percentageDifference!.toStringAsFixed(1)}%)' : '';
+        return (icon: Icons.trending_up, color: colorScheme.error, text: '+₹$absDiff$pct vs previous week');
       case SpendingDirection.decreased:
         final pct = report.percentageDifference != null
             ? ' (${report.percentageDifference!.abs().toStringAsFixed(1)}%)'
             : '';
-        return (
-          icon: Icons.trending_down,
-          color: colorScheme.primary,
-          text: '-₹$absDiff$pct vs previous week',
-        );
+        return (icon: Icons.trending_down, color: colorScheme.primary, text: '-₹$absDiff$pct vs previous week');
       case SpendingDirection.unchanged:
         return (
           icon: Icons.trending_flat,
           color: colorScheme.onSurfaceVariant,
-          text: report.latestWeekTotal == 0
-              ? 'No spending in either week'
-              : 'Unchanged vs previous week',
+          text: report.latestWeekTotal == 0 ? 'No spending in either week' : 'Unchanged vs previous week',
         );
       case SpendingDirection.startedFromZero:
-        return (
-          icon: Icons.trending_up,
-          color: colorScheme.error,
-          text: '+₹$absDiff vs ₹0.00 previous week',
-        );
+        return (icon: Icons.trending_up, color: colorScheme.error, text: '+₹$absDiff vs ₹0.00 previous week');
     }
   }
 
@@ -390,25 +309,14 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         padding: const EdgeInsets.all(AppDimensions.spacingLg),
         child: Column(
           children: [
-            Icon(
-              Icons.receipt_long_outlined,
-              size: 40,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            Icon(Icons.receipt_long_outlined, size: 40, color: colorScheme.onSurfaceVariant),
             const SizedBox(height: AppDimensions.spacingSm),
-            Text(
-              'No eligible spending this week',
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text('No eligible spending this week', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppDimensions.spacingXs),
             Text(
               'Try navigating to another completed week.',
               textAlign: TextAlign.center,
-              style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+              style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -416,16 +324,9 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     );
   }
 
-  Widget _buildDailyChartCard(
-    WeeklyReport report,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
+  Widget _buildDailyChartCard(WeeklyReport report, ColorScheme colorScheme, TextTheme textTheme) {
     final daily = report.dailySpending;
-    final maxY = daily.fold<double>(
-      0.0,
-      (max, d) => d.total > max ? d.total : max,
-    );
+    final maxY = daily.fold<double>(0.0, (max, d) => d.total > max ? d.total : max);
     final effectiveMaxY = maxY > 0 ? maxY * 1.2 : 100.0;
 
     return Card(
@@ -437,12 +338,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Daily Spending',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text('Daily Spending', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppDimensions.spacingMd),
             SizedBox(
               height: 200,
@@ -457,22 +353,14 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                         final dayLabel = DateFormat('EEE').format(item.date);
                         return BarTooltipItem(
                           '$dayLabel\n₹${item.total.toStringAsFixed(2)}',
-                          TextStyle(
-                            color: colorScheme.onInverseSurface,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                          ),
+                          TextStyle(color: colorScheme.onInverseSurface, fontWeight: FontWeight.w600, fontSize: 12),
                         );
                       },
                     ),
                   ),
                   titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
@@ -481,17 +369,13 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                           if (value == 0) {
                             return Text(
                               '₹0',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
+                              style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                             );
                           }
                           if (value == meta.max) return const SizedBox.shrink();
                           return Text(
                             _formatCompactCurrency(value),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                           );
                         },
                       ),
@@ -508,9 +392,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
                               DateFormat('E').format(daily[idx].date),
-                              style: textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
+                              style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                             ),
                           );
                         },
@@ -520,10 +402,8 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                   gridData: FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    getDrawingHorizontalLine: (value) => FlLine(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-                      strokeWidth: 1,
-                    ),
+                    getDrawingHorizontalLine: (value) =>
+                        FlLine(color: colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1),
                   ),
                   borderData: FlBorderData(show: false),
                   barGroups: List.generate(daily.length, (index) {
@@ -534,9 +414,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                           toY: daily[index].total,
                           color: colorScheme.primary,
                           width: 18,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(6),
-                          ),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
                         ),
                       ],
                     );
@@ -550,11 +428,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     );
   }
 
-  Widget _buildTopCategoriesCard(
-    WeeklyReport report,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
+  Widget _buildTopCategoriesCard(WeeklyReport report, ColorScheme colorScheme, TextTheme textTheme) {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
@@ -564,24 +438,15 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Top Categories',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text('Top Categories', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppDimensions.spacingSm),
             ...report.topCategories.map((cat) {
-              final share = report.latestWeekTotal > 0
-                  ? (cat.total / report.latestWeekTotal) * 100
-                  : 0.0;
+              final share = report.latestWeekTotal > 0 ? (cat.total / report.latestWeekTotal) * 100 : 0.0;
               final catColor = ColorUtils.fromInt(cat.categoryColor);
               final catIcon = IconUtils.fromString(cat.categoryIcon);
 
               return Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppDimensions.spacingXs,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingXs),
                 child: Row(
                   children: [
                     CircleAvatar(
@@ -598,24 +463,18 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                             cat.categoryName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                           ),
                           Text(
                             '${share.toStringAsFixed(1)}% of total',
-                            style: textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
                     ),
                     Text(
                       '₹${cat.total.toStringAsFixed(2)}',
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -627,11 +486,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     );
   }
 
-  Widget _buildCategoryComparisonsCard(
-    WeeklyReport report,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
+  Widget _buildCategoryComparisonsCard(WeeklyReport report, ColorScheme colorScheme, TextTheme textTheme) {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
@@ -641,12 +496,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Category Comparisons',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text('Category Comparisons', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppDimensions.spacingSm),
             ...report.categoryComparisons.map((comp) {
               final catColor = ColorUtils.fromInt(comp.categoryColor);
@@ -654,9 +504,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
               final delta = _buildCategoryDeltaText(comp, colorScheme);
 
               return Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppDimensions.spacingXs,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingXs),
                 child: Row(
                   children: [
                     CircleAvatar(
@@ -673,26 +521,19 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                             comp.categoryName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                           ),
                           Text(
                             '₹${comp.latestTotal.toStringAsFixed(2)} '
                             '(prev ₹${comp.previousTotal.toStringAsFixed(2)})',
-                            style: textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                           ),
                         ],
                       ),
                     ),
                     Text(
                       delta.text,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: delta.color,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.labelMedium?.copyWith(color: delta.color, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -704,18 +545,13 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     );
   }
 
-  ({String text, Color color}) _buildCategoryDeltaText(
-    CategoryComparison comp,
-    ColorScheme colorScheme,
-  ) {
+  ({String text, Color color}) _buildCategoryDeltaText(CategoryComparison comp, ColorScheme colorScheme) {
     final absDiff = comp.absoluteDifference.abs().toStringAsFixed(2);
     switch (comp.direction) {
       case SpendingDirection.startedFromZero:
         return (text: 'New (+₹$absDiff)', color: colorScheme.error);
       case SpendingDirection.increased:
-        final pct = comp.percentageDifference != null
-            ? ' (+${comp.percentageDifference!.toStringAsFixed(0)}%)'
-            : '';
+        final pct = comp.percentageDifference != null ? ' (+${comp.percentageDifference!.toStringAsFixed(0)}%)' : '';
         return (text: '+₹$absDiff$pct', color: colorScheme.error);
       case SpendingDirection.decreased:
         final pct = comp.percentageDifference != null
@@ -727,18 +563,11 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     }
   }
 
-  Widget _buildTwelveWeekTrendCard(
-    WeeklyReport report,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
+  Widget _buildTwelveWeekTrendCard(WeeklyReport report, ColorScheme colorScheme, TextTheme textTheme) {
     final trend = report.twelveWeekTrend;
     if (trend.isEmpty) return const SizedBox.shrink();
 
-    final maxY = trend.fold<double>(
-      0.0,
-      (max, item) => item.totalSpending > max ? item.totalSpending : max,
-    );
+    final maxY = trend.fold<double>(0.0, (max, item) => item.totalSpending > max ? item.totalSpending : max);
     final effectiveMaxY = maxY > 0 ? maxY * 1.2 : 100.0;
 
     return Card(
@@ -750,12 +579,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '12-Week Trend',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text('12-Week Trend', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppDimensions.spacingMd),
             SizedBox(
               height: 200,
@@ -769,27 +593,18 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                       getTooltipItems: (spots) {
                         return spots.map((spot) {
                           final item = trend[spot.x.toInt()];
-                          final label = DateFormat('MMM d')
-                              .format(item.startDate);
+                          final label = DateFormat('MMM d').format(item.startDate);
                           return LineTooltipItem(
                             'Wk $label\n₹${item.totalSpending.toStringAsFixed(2)}',
-                            TextStyle(
-                              color: colorScheme.onInverseSurface,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                            ),
+                            TextStyle(color: colorScheme.onInverseSurface, fontWeight: FontWeight.w600, fontSize: 12),
                           );
                         }).toList();
                       },
                     ),
                   ),
                   titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
@@ -798,17 +613,13 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                           if (value == 0) {
                             return Text(
                               '₹0',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
+                              style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                             );
                           }
                           if (value == meta.max) return const SizedBox.shrink();
                           return Text(
                             _formatCompactCurrency(value),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                           );
                         },
                       ),
@@ -830,9 +641,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
                               DateFormat('M/d').format(trend[idx].startDate),
-                              style: textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
+                              style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                             ),
                           );
                         },
@@ -842,35 +651,26 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                   gridData: FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    getDrawingHorizontalLine: (value) => FlLine(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-                      strokeWidth: 1,
-                    ),
+                    getDrawingHorizontalLine: (value) =>
+                        FlLine(color: colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1),
                   ),
                   borderData: FlBorderData(show: false),
                   lineBarsData: [
                     LineChartBarData(
-                      spots: List.generate(
-                        trend.length,
-                        (i) => FlSpot(i.toDouble(), trend[i].totalSpending),
-                      ),
+                      spots: List.generate(trend.length, (i) => FlSpot(i.toDouble(), trend[i].totalSpending)),
                       isCurved: false,
                       color: colorScheme.primary,
                       barWidth: 2.5,
                       dotData: FlDotData(
                         show: true,
-                        getDotPainter: (spot, percent, barData, index) =>
-                            FlDotCirclePainter(
-                              radius: 3.5,
-                              color: colorScheme.primary,
-                              strokeWidth: 1.5,
-                              strokeColor: colorScheme.surface,
-                            ),
+                        getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
+                          radius: 3.5,
+                          color: colorScheme.primary,
+                          strokeWidth: 1.5,
+                          strokeColor: colorScheme.surface,
+                        ),
                       ),
-                      belowBarData: BarAreaData(
-                        show: true,
-                        color: colorScheme.primary.withValues(alpha: 0.12),
-                      ),
+                      belowBarData: BarAreaData(show: true, color: colorScheme.primary.withValues(alpha: 0.12)),
                     ),
                   ],
                 ),

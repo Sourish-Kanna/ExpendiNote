@@ -74,11 +74,7 @@ void main() {
         ),
       );
 
-      final list =
-          await TransactionRepository.getEligibleTransactionsInDateRange(
-            startDate: start,
-            endDate: end,
-          );
+      final list = await TransactionRepository.getEligibleTransactionsInDateRange(startDate: start, endDate: end);
 
       expect(list.length, 1);
       expect(list.first.title, 'Eligible Tx');
@@ -87,11 +83,7 @@ void main() {
 
     test('Scenario 9: Archived category with includeInSpendingAnalysis=true remains eligible', () async {
       final archivedCat = await CategoryRepository.createCategory(
-        Category(
-          name: 'Archived Groceries',
-          isArchived: true,
-          includeInSpendingAnalysis: true,
-        ),
+        Category(name: 'Archived Groceries', isArchived: true, includeInSpendingAnalysis: true),
       );
 
       await TransactionRepository.insertTransaction(
@@ -104,11 +96,7 @@ void main() {
         ),
       );
 
-      final list =
-          await TransactionRepository.getEligibleTransactionsInDateRange(
-            startDate: start,
-            endDate: end,
-          );
+      final list = await TransactionRepository.getEligibleTransactionsInDateRange(startDate: start, endDate: end);
 
       expect(list.length, 1);
       expect(list.first.title, 'Historical Grocery');
@@ -129,11 +117,7 @@ void main() {
         ),
       );
 
-      final list =
-          await TransactionRepository.getEligibleTransactionsInDateRange(
-            startDate: start,
-            endDate: end,
-          );
+      final list = await TransactionRepository.getEligibleTransactionsInDateRange(startDate: start, endDate: end);
 
       expect(list, isEmpty);
     });
@@ -149,19 +133,13 @@ void main() {
         ),
       );
 
-      final list =
-          await TransactionRepository.getEligibleTransactionsInDateRange(
-            startDate: start,
-            endDate: end,
-          );
+      final list = await TransactionRepository.getEligibleTransactionsInDateRange(startDate: start, endDate: end);
 
       expect(list, isEmpty);
     });
 
     test('Exclusive end boundary is strictly respected', () async {
-      final cat = await CategoryRepository.createCategory(
-        Category(name: 'Food', includeInSpendingAnalysis: true),
-      );
+      final cat = await CategoryRepository.createCategory(Category(name: 'Food', includeInSpendingAnalysis: true));
 
       // Exactly at end boundary (Mon Oct 13 00:00:00)
       await TransactionRepository.insertTransaction(
@@ -185,11 +163,7 @@ void main() {
         ),
       );
 
-      final list =
-          await TransactionRepository.getEligibleTransactionsInDateRange(
-            startDate: start,
-            endDate: end,
-          );
+      final list = await TransactionRepository.getEligibleTransactionsInDateRange(startDate: start, endDate: end);
 
       expect(list.length, 1);
       expect(list.first.title, 'Inside Tx');

@@ -44,8 +44,7 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
     }
 
     _isPinned = widget.category?.isPinned ?? false;
-    _includeInSpendingAnalysis =
-        widget.category?.includeInSpendingAnalysis ?? true;
+    _includeInSpendingAnalysis = widget.category?.includeInSpendingAnalysis ?? true;
   }
 
   @override
@@ -58,25 +57,17 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
     if (_formKey.currentState!.validate()) {
       final name = _nameController.text.trim();
 
-      final isTaken = await CategoryRepository.isNameTaken(
-        name,
-        excludeId: widget.category?.id,
-      );
+      final isTaken = await CategoryRepository.isNameTaken(name, excludeId: widget.category?.id);
 
       if (isTaken) {
         if (mounted) {
-          AppSnackBar.show(
-            context,
-            message: 'A category named "$name" already exists.',
-          );
+          AppSnackBar.show(context, message: 'A category named "$name" already exists.');
         }
         return;
       }
 
       final bool analysisSettingChanged =
-          widget.category != null &&
-          _includeInSpendingAnalysis !=
-              widget.category!.includeInSpendingAnalysis;
+          widget.category != null && _includeInSpendingAnalysis != widget.category!.includeInSpendingAnalysis;
 
       if (analysisSettingChanged && mounted) {
         final choice = await showDialog<String>(
@@ -87,10 +78,7 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
               'Would you like to apply the updated default spending analysis setting ("${_includeInSpendingAnalysis ? 'Included' : 'Excluded'}") to existing transactions in this category?',
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, 'cancel'),
-                child: const Text('Cancel'),
-              ),
+              TextButton(onPressed: () => Navigator.pop(context, 'cancel'), child: const Text('Cancel')),
               TextButton(
                 onPressed: () => Navigator.pop(context, 'future_only'),
                 child: const Text('Future transactions only'),
@@ -105,8 +93,7 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
 
         if (choice == 'cancel' || choice == null) {
           setState(() {
-            _includeInSpendingAnalysis =
-                widget.category!.includeInSpendingAnalysis;
+            _includeInSpendingAnalysis = widget.category!.includeInSpendingAnalysis;
           });
           return;
         }
@@ -170,14 +157,8 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
     final inputDecorationTheme = InputDecorationTheme(
       filled: true,
       fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-      border: OutlineInputBorder(
-        borderRadius: AppShapes.mediumRadius,
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: AppShapes.mediumRadius,
-        borderSide: BorderSide.none,
-      ),
+      border: OutlineInputBorder(borderRadius: AppShapes.mediumRadius, borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: AppShapes.mediumRadius, borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: AppShapes.mediumRadius,
         borderSide: BorderSide(color: _selectedColor, width: 2),
@@ -211,26 +192,16 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                 Card(
                   elevation: 0,
                   color: _selectedColor.withValues(alpha: 0.15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppShapes.extraLargeRadius,
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: AppShapes.extraLargeRadius),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 24,
-                      horizontal: 16,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                     child: Column(
                       children: [
                         Icon(_selectedIcon, size: 48, color: _selectedColor),
                         const SizedBox(height: 12),
                         Text(
-                          _nameController.text.isEmpty
-                              ? 'Category Name'
-                              : _nameController.text,
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: _selectedColor,
-                          ),
+                          _nameController.text.isEmpty ? 'Category Name' : _nameController.text,
+                          style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: _selectedColor),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -240,19 +211,11 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                 const SizedBox(height: 24),
 
                 // 2. Name
-                Text(
-                  'Name',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text('Name', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter category name...',
-                    prefixIcon: Icon(Icons.label),
-                  ),
+                  decoration: const InputDecoration(hintText: 'Enter category name...', prefixIcon: Icon(Icons.label)),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter a name';
@@ -263,12 +226,7 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                 const SizedBox(height: 24),
 
                 // 3. Icon
-                Text(
-                  'Icon',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text('Icon', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
@@ -285,23 +243,11 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? _selectedColor.withValues(alpha: 0.2)
-                              : colorScheme.surfaceContainerHighest.withValues(
-                                  alpha: 0.3,
-                                ),
+                              : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                           borderRadius: AppShapes.mediumRadius,
-                          border: Border.all(
-                            color: isSelected
-                                ? _selectedColor
-                                : Colors.transparent,
-                            width: 2,
-                          ),
+                          border: Border.all(color: isSelected ? _selectedColor : Colors.transparent, width: 2),
                         ),
-                        child: Icon(
-                          icon,
-                          color: isSelected
-                              ? _selectedColor
-                              : colorScheme.onSurfaceVariant,
-                        ),
+                        child: Icon(icon, color: isSelected ? _selectedColor : colorScheme.onSurfaceVariant),
                       ),
                     );
                   }).toList(),
@@ -309,12 +255,7 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                 const SizedBox(height: 24),
 
                 // 4. Color
-                Text(
-                  'Color',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text('Color', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
@@ -330,19 +271,12 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                         decoration: BoxDecoration(
                           color: color,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? colorScheme.onSurface
-                                : Colors.transparent,
-                            width: 3,
-                          ),
+                          border: Border.all(color: isSelected ? colorScheme.onSurface : Colors.transparent, width: 3),
                         ),
                         child: isSelected
                             ? Icon(
                                 Icons.check,
-                                color: color.computeLuminance() > 0.5
-                                    ? Colors.black
-                                    : Colors.white,
+                                color: color.computeLuminance() > 0.5 ? Colors.black : Colors.white,
                                 size: 20,
                               )
                             : null,
@@ -355,9 +289,7 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                 // 5. Switches
                 SwitchListTile(
                   title: const Text('Pin category'),
-                  subtitle: const Text(
-                    'Pinned categories appear first in lists',
-                  ),
+                  subtitle: const Text('Pinned categories appear first in lists'),
                   value: _isPinned,
                   onChanged: (value) => setState(() => _isPinned = value),
                   secondary: Icon(_isPinned ? Icons.push_pin : Icons.push_pin),
@@ -366,13 +298,10 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                 const SizedBox(height: 16),
                 SwitchListTile(
                   title: const Text('Include in spending analysis by default'),
-                  subtitle: const Text(
-                    'New transactions in this category will default to this setting',
-                  ),
+                  subtitle: const Text('New transactions in this category will default to this setting'),
                   value: _includeInSpendingAnalysis,
-                  onChanged: (value) =>
-                      setState(() => _includeInSpendingAnalysis = value),
-                  secondary: Icon(Icons.analytics),
+                  onChanged: (value) => setState(() => _includeInSpendingAnalysis = value),
+                  secondary: const Icon(Icons.analytics),
                   contentPadding: EdgeInsets.zero,
                 ),
                 const SizedBox(height: 40),
@@ -383,20 +312,12 @@ class _EditCategoryScreenState extends State<EditCategoryScreen> {
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     backgroundColor: _selectedColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppShapes.mediumRadius,
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                   ),
-                  icon: Icon(
-                    isEditing ? Icons.check : Icons.save,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  icon: Icon(isEditing ? Icons.check : Icons.save, fontWeight: FontWeight.bold),
                   label: Text(
                     isEditing ? 'Update Category' : 'Save Category',
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 ),
               ],

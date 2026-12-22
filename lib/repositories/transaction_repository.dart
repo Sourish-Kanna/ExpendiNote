@@ -12,27 +12,17 @@ class TransactionRepository {
   static Future<int> insertTransaction(Transaction tx) async {
     final db = await _dbService.database;
     final map = tx.toMap();
-    final id = await db.insert(
-      DbTables.transactions,
-      map,
-      conflictAlgorithm: sql.ConflictAlgorithm.replace,
-    );
+    final id = await db.insert(DbTables.transactions, map, conflictAlgorithm: sql.ConflictAlgorithm.replace);
     AppLogger.info('Inserted transaction: ${tx.title} (${tx.amount}), id=$id');
     return id;
   }
 
-  static Future<void> insertTransactionsBatch(
-    List<Transaction> transactions,
-  ) async {
+  static Future<void> insertTransactionsBatch(List<Transaction> transactions) async {
     final db = await _dbService.database;
     await db.transaction((txn) async {
       final batch = txn.batch();
       for (final tx in transactions) {
-        batch.insert(
-          DbTables.transactions,
-          tx.toMap(),
-          conflictAlgorithm: sql.ConflictAlgorithm.replace,
-        );
+        batch.insert(DbTables.transactions, tx.toMap(), conflictAlgorithm: sql.ConflictAlgorithm.replace);
       }
       await batch.commit(noResult: true);
     });
@@ -45,20 +35,12 @@ class TransactionRepository {
     }
     final db = await _dbService.database;
     final map = tx.toMap();
-    final rows = await db.update(
-      DbTables.transactions,
-      map,
-      where: '${DbCols.id} = ?',
-      whereArgs: [tx.id],
-    );
+    final rows = await db.update(DbTables.transactions, map, where: '${DbCols.id} = ?', whereArgs: [tx.id]);
     AppLogger.info('Updated transaction ID: ${tx.id}');
     return rows;
   }
 
-  static Future<List<Transaction>> getAllTransactions({
-    int? limit,
-    int? offset,
-  }) async {
+  static Future<List<Transaction>> getAllTransactions({int? limit, int? offset}) async {
     final db = await _dbService.database;
     final q = StringBuffer('''
       SELECT t.*, 
@@ -74,14 +56,11 @@ class TransactionRepository {
     if (offset != null) q.write(' OFFSET $offset');
 
     final List<Map<String, dynamic>> maps = await db.rawQuery(q.toString());
-    return maps.map((m) => Transaction.fromMap(m)).toList();
+    return maps.map(Transaction.fromMap).toList();
   }
 
   /// Returns raw maps joined with category name for legacy UI components
-  static Future<List<Map<String, dynamic>>> getAllWithCategoryName({
-    int? limit,
-    int? offset,
-  }) async {
+  static Future<List<Map<String, dynamic>>> getAllWithCategoryName({int? limit, int? offset}) async {
     final db = await _dbService.database;
     final q = StringBuffer('''
       SELECT t.*, 
@@ -121,18 +100,12 @@ class TransactionRepository {
 
   static Future<int> deleteTransaction(int id) async {
     final db = await _dbService.database;
-    final rows = await db.delete(
-      DbTables.transactions,
-      where: '${DbCols.id} = ?',
-      whereArgs: [id],
-    );
+    final rows = await db.delete(DbTables.transactions, where: '${DbCols.id} = ?', whereArgs: [id]);
     AppLogger.info('Deleted transaction ID: $id');
     return rows;
   }
 
-  static Future<List<Map<String, dynamic>>> searchTransactions(
-    String keyword,
-  ) async {
+  static Future<List<Map<String, dynamic>>> searchTransactions(String keyword) async {
     final db = await _dbService.database;
     final searchPattern = '%${keyword.trim().toLowerCase()}%';
 
@@ -152,10 +125,7 @@ class TransactionRepository {
     );
   }
 
-  static Future<void> updateTransactionsIncludeInAnalysisForCategory(
-    int categoryId,
-    bool include,
-  ) async {
+  static Future<void> updateTransactionsIncludeInAnalysisForCategory(int categoryId, bool include) async {
     final db = await _dbService.database;
     await db.update(
       DbTables.transactions,
@@ -163,9 +133,7 @@ class TransactionRepository {
       where: '${DbCols.categoryId} = ?',
       whereArgs: [categoryId],
     );
-    AppLogger.info(
-      'Updated includeInSpendingAnalysis=$include for transactions in category ID: $categoryId',
-    );
+    AppLogger.info('Updated includeInSpendingAnalysis=$include for transactions in category ID: $categoryId');
   }
 
   /// Returns transactions within the date range `[startDate, endDate)` (startDate inclusive, endDate exclusive)
@@ -206,7 +174,7 @@ class TransactionRepository {
       ''',
       [startDate.toIso8601String(), endDate.toIso8601String()],
     );
-    return maps.map((m) => Transaction.fromMap(m)).where((tx) {
+    return maps.map(Transaction.fromMap).where((tx) {
       return !tx.date.isBefore(startDate) && tx.date.isBefore(endDate);
     }).toList();
   }
@@ -239,11 +207,7 @@ class TransactionRepository {
     } else {
       whereClause =
           't.${DbCols.categoryId} = ? AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ? AND t.${DbCols.includeInSpendingAnalysis} = 1 AND (c.${DbCols.includeInSpendingAnalysis} = 1 OR c.${DbCols.includeInSpendingAnalysis} IS NULL)';
-      whereArgs = [
-        categoryId,
-        startDate.toIso8601String(),
-        endDate.toIso8601String(),
-      ];
+      whereArgs = [categoryId, startDate.toIso8601String(), endDate.toIso8601String()];
     }
 
     final List<Map<String, dynamic>> maps = await db.rawQuery('''
@@ -268,17 +232,11 @@ class TransactionRepository {
     String whereClause;
     List<Object?> whereArgs;
     if (categoryId == null) {
-      whereClause =
-          't.${DbCols.categoryId} IS NULL AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ?';
+      whereClause = 't.${DbCols.categoryId} IS NULL AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ?';
       whereArgs = [startDate.toIso8601String(), endDate.toIso8601String()];
     } else {
-      whereClause =
-          't.${DbCols.categoryId} = ? AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ?';
-      whereArgs = [
-        categoryId,
-        startDate.toIso8601String(),
-        endDate.toIso8601String(),
-      ];
+      whereClause = 't.${DbCols.categoryId} = ? AND t.${DbCols.date} >= ? AND t.${DbCols.date} < ?';
+      whereArgs = [categoryId, startDate.toIso8601String(), endDate.toIso8601String()];
     }
 
     final List<Map<String, dynamic>> maps = await db.rawQuery('''

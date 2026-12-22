@@ -7,8 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-class _FakePathProvider extends PathProviderPlatform
-    with MockPlatformInterfaceMixin {
+class _FakePathProvider extends PathProviderPlatform with MockPlatformInterfaceMixin {
   _FakePathProvider(this.directory);
 
   final String directory;
@@ -37,10 +36,7 @@ void main() {
   test('saves binary bytes without text conversion', () async {
     final bytes = Uint8List.fromList([0, 255, 1, 128]);
 
-    final savedPath = await FileExportHelper.saveBytesToDownloads(
-      'binary.dat',
-      bytes,
-    );
+    final savedPath = await FileExportHelper.saveBytesToDownloads('binary.dat', bytes);
 
     expect(
       p.normalize(savedPath.replaceAll('/', Platform.pathSeparator)),
@@ -52,25 +48,12 @@ void main() {
   test('keeps the string-saving API UTF-8 compatible', () async {
     const content = 'Résumé\n';
 
-    final savedPath = await FileExportHelper.saveToDownloads(
-      'notes.txt',
-      content,
-    );
+    final savedPath = await FileExportHelper.saveToDownloads('notes.txt', content);
 
     expect(
       p.normalize(savedPath.replaceAll('/', Platform.pathSeparator)),
       p.join(downloads.path, 'ExpendiNote', 'notes.txt'),
     );
-    expect(await File(savedPath).readAsBytes(), [
-      82,
-      195,
-      169,
-      115,
-      117,
-      109,
-      195,
-      169,
-      10,
-    ]);
+    expect(await File(savedPath).readAsBytes(), [82, 195, 169, 115, 117, 109, 195, 169, 10]);
   });
 }

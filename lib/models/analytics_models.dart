@@ -23,14 +23,7 @@ enum AnalyticsTransactionFilter {
 }
 
 /// Supported date range presets for analytics calculations.
-enum AnalyticsDateRangePreset {
-  thisMonth,
-  lastMonth,
-  last3Months,
-  last6Months,
-  thisYear,
-  custom,
-}
+enum AnalyticsDateRangePreset { thisMonth, lastMonth, last3Months, last6Months, thisYear, custom }
 
 /// Immutable calendar date range with an inclusive [start] and exclusive [end].
 ///
@@ -57,20 +50,9 @@ class AnalyticsDateRange {
   });
 
   /// Constructs a custom range covering `[startInclusive, endInclusive]` (whole local calendar days).
-  factory AnalyticsDateRange.custom({
-    required DateTime startInclusive,
-    required DateTime endInclusive,
-  }) {
-    final normalizedStart = DateTime(
-      startInclusive.year,
-      startInclusive.month,
-      startInclusive.day,
-    );
-    final normalizedEndExclusive = DateTime(
-      endInclusive.year,
-      endInclusive.month,
-      endInclusive.day + 1,
-    );
+  factory AnalyticsDateRange.custom({required DateTime startInclusive, required DateTime endInclusive}) {
+    final normalizedStart = DateTime(startInclusive.year, startInclusive.month, startInclusive.day);
+    final normalizedEndExclusive = DateTime(endInclusive.year, endInclusive.month, endInclusive.day + 1);
     if (!normalizedEndExclusive.isAfter(normalizedStart)) {
       throw ArgumentError('endInclusive must be on or after startInclusive.');
     }
@@ -118,11 +100,7 @@ class AnalyticsDateRange {
   ///   calendar month `[1st, next 1st)` with [isMonthToDate] = `false`.
   /// - If `(year, month)` is strictly in the future, returns an empty range
   ///   `[1st, 1st)`.
-  factory AnalyticsDateRange.forMonth(
-    int year,
-    int month, [
-    DateTime? referenceDate,
-  ]) {
+  factory AnalyticsDateRange.forMonth(int year, int month, [DateTime? referenceDate]) {
     final ref = referenceDate ?? DateTime.now();
     final monthStart = DateTime(year, month, 1);
     final nextMonthStart = DateTime(year, month + 1, 1);
@@ -153,18 +131,13 @@ class AnalyticsDateRange {
     return AnalyticsDateRange._(
       start: monthStart,
       end: nextMonthStart,
-      preset: isLastMonth
-          ? AnalyticsDateRangePreset.lastMonth
-          : AnalyticsDateRangePreset.custom,
+      preset: isLastMonth ? AnalyticsDateRangePreset.lastMonth : AnalyticsDateRangePreset.custom,
       isMonthToDate: false,
     );
   }
 
   /// Trailing [monthCount] calendar months ending with today inclusive.
-  factory AnalyticsDateRange.lastNMonths(
-    int monthCount, [
-    DateTime? referenceDate,
-  ]) {
+  factory AnalyticsDateRange.lastNMonths(int monthCount, [DateTime? referenceDate]) {
     if (monthCount < 1) {
       throw ArgumentError.value(monthCount, 'monthCount', 'Must be >= 1.');
     }
@@ -176,12 +149,7 @@ class AnalyticsDateRange {
       6 => AnalyticsDateRangePreset.last6Months,
       _ => AnalyticsDateRangePreset.custom,
     };
-    return AnalyticsDateRange._(
-      start: start,
-      end: end,
-      preset: preset,
-      isMonthToDate: true,
-    );
+    return AnalyticsDateRange._(start: start, end: end, preset: preset, isMonthToDate: true);
   }
 
   /// Year-to-date range from Jan 1 through today inclusive.
@@ -189,24 +157,14 @@ class AnalyticsDateRange {
     final ref = referenceDate ?? DateTime.now();
     final start = DateTime(ref.year, 1, 1);
     final end = DateTime(ref.year, ref.month, ref.day + 1);
-    return AnalyticsDateRange._(
-      start: start,
-      end: end,
-      preset: AnalyticsDateRangePreset.thisYear,
-      isMonthToDate: true,
-    );
+    return AnalyticsDateRange._(start: start, end: end, preset: AnalyticsDateRangePreset.thisYear, isMonthToDate: true);
   }
 
   /// Sunday-to-Saturday week containing [date], using [WeeklyDateUtils.getWeekStart].
   factory AnalyticsDateRange.forWeekContaining(DateTime date) {
     final start = WeeklyDateUtils.getWeekStart(date);
     final end = DateTime(start.year, start.month, start.day + 7);
-    return AnalyticsDateRange._(
-      start: start,
-      end: end,
-      preset: AnalyticsDateRangePreset.custom,
-      isMonthToDate: false,
-    );
+    return AnalyticsDateRange._(start: start, end: end, preset: AnalyticsDateRangePreset.custom, isMonthToDate: false);
   }
 
   /// Latest completed Sunday-to-Saturday week relative to [referenceDate].
@@ -301,11 +259,7 @@ class FrequentTransactionTitle {
   final int count;
   final double totalAmount;
 
-  const FrequentTransactionTitle({
-    required this.title,
-    required this.count,
-    required this.totalAmount,
-  });
+  const FrequentTransactionTitle({required this.title, required this.count, required this.totalAmount});
 }
 
 /// Category-level spending breakdown computed under the active filter mode.
@@ -382,11 +336,7 @@ class DailySpendingPoint {
   final double totalAmount;
   final int transactionCount;
 
-  const DailySpendingPoint({
-    required this.date,
-    required this.totalAmount,
-    required this.transactionCount,
-  });
+  const DailySpendingPoint({required this.date, required this.totalAmount, required this.transactionCount});
 }
 
 /// Comparison between Monday–Friday and Saturday–Sunday spending.
@@ -445,13 +395,7 @@ class SmallExpenseSummary {
 }
 
 /// Categories of deterministic, factual analytics insights.
-enum AnalyticsInsightType {
-  topCategory,
-  monthOverMonthChange,
-  smallExpenseShare,
-  weekdayVsWeekend,
-  highestSpendingDay,
-}
+enum AnalyticsInsightType { topCategory, monthOverMonthChange, smallExpenseShare, weekdayVsWeekend, highestSpendingDay }
 
 /// A single factual, non-judgmental insight derived from analytics data.
 @immutable
@@ -461,12 +405,7 @@ class AnalyticsInsight {
   final String message;
   final AnalyticsTransactionFilter filter;
 
-  const AnalyticsInsight({
-    required this.type,
-    required this.title,
-    required this.message,
-    required this.filter,
-  });
+  const AnalyticsInsight({required this.type, required this.title, required this.message, required this.filter});
 }
 
 /// Unified weekly analytics summary built on [WeeklyDateUtils] (Sunday–Saturday)

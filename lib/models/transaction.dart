@@ -74,20 +74,14 @@ class Transaction {
       amount: parseAmount(map[DbCols.amount]),
       date: parseDate(map[DbCols.date]),
       categoryId: map[DbCols.categoryId] as int?,
-      categoryName:
-          map['categoryName'] as String? ??
-          map['category'] as String? ??
-          map[DbCols.name] as String?,
-      categoryIcon:
-          map['categoryIcon'] as String? ?? map[DbCols.icon] as String?,
+      categoryName: map['categoryName'] as String? ?? map['category'] as String? ?? map[DbCols.name] as String?,
+      categoryIcon: map['categoryIcon'] as String? ?? map[DbCols.icon] as String?,
       categoryColor: map['categoryColor'] as int? ?? map[DbCols.color] as int?,
       categoryIncludeInSpendingAnalysis: rawCategoryInclude == null
           ? null
           : (rawCategoryInclude == 1 || rawCategoryInclude == true),
       description: map[DbCols.description] as String?,
-      includeInSpendingAnalysis: rawInclude == null
-          ? true
-          : (rawInclude == 1 || rawInclude == true),
+      includeInSpendingAnalysis: rawInclude == null ? true : (rawInclude == 1 || rawInclude == true),
       createdAt: parseDate(map[DbCols.createdAt]),
     );
   }
@@ -115,12 +109,9 @@ class Transaction {
       categoryName: categoryName ?? this.categoryName,
       categoryIcon: categoryIcon ?? this.categoryIcon,
       categoryColor: categoryColor ?? this.categoryColor,
-      categoryIncludeInSpendingAnalysis:
-          categoryIncludeInSpendingAnalysis ??
-          this.categoryIncludeInSpendingAnalysis,
+      categoryIncludeInSpendingAnalysis: categoryIncludeInSpendingAnalysis ?? this.categoryIncludeInSpendingAnalysis,
       description: description ?? this.description,
-      includeInSpendingAnalysis:
-          includeInSpendingAnalysis ?? this.includeInSpendingAnalysis,
+      includeInSpendingAnalysis: includeInSpendingAnalysis ?? this.includeInSpendingAnalysis,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -137,8 +128,7 @@ class Transaction {
         other.categoryName == categoryName &&
         other.categoryIcon == categoryIcon &&
         other.categoryColor == categoryColor &&
-        other.categoryIncludeInSpendingAnalysis ==
-            categoryIncludeInSpendingAnalysis &&
+        other.categoryIncludeInSpendingAnalysis == categoryIncludeInSpendingAnalysis &&
         other.description == description &&
         other.includeInSpendingAnalysis == includeInSpendingAnalysis &&
         other.createdAt == createdAt;

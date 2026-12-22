@@ -22,28 +22,19 @@ class AnalyticsService {
     required AnalyticsDateRange range,
     AnalyticsTransactionFilter filter = AnalyticsTransactionFilter.includedOnly,
   }) {
-    return TransactionRepository.getTransactionsInDateRange(
-      startDate: range.start,
-      endDate: range.end,
-      filter: filter,
-    );
+    return TransactionRepository.getTransactionsInDateRange(startDate: range.start, endDate: range.end, filter: filter);
   }
 
   /// Determines whether [tx] is eligible for ordinary spending analysis.
   ///
   /// Uses `tx.categoryIncludeInSpendingAnalysis` when available (always populated
   /// by [TransactionRepository] joins), falling back to [categoryEligibilityById].
-  static bool isIncludedTransaction(
-    Transaction tx, {
-    Map<int, bool>? categoryEligibilityById,
-  }) {
+  static bool isIncludedTransaction(Transaction tx, {Map<int, bool>? categoryEligibilityById}) {
     if (!tx.includeInSpendingAnalysis) return false;
     final categoryId = tx.categoryId;
     if (categoryId == null) return false;
 
-    final categoryEligible =
-        tx.categoryIncludeInSpendingAnalysis ??
-        categoryEligibilityById?[categoryId];
+    final categoryEligible = tx.categoryIncludeInSpendingAnalysis ?? categoryEligibilityById?[categoryId];
     return categoryEligible == true;
   }
 
@@ -76,11 +67,7 @@ class AnalyticsService {
   }) {
     final filtered = transactions.where((tx) {
       if (range != null && !range.contains(tx.date)) return false;
-      return matchesFilter(
-        tx,
-        filter,
-        categoryEligibilityById: categoryEligibilityById,
-      );
+      return matchesFilter(tx, filter, categoryEligibilityById: categoryEligibilityById);
     }).toList();
 
     filtered.sort(_compareTransactionsDesc);
@@ -137,10 +124,7 @@ class AnalyticsService {
     }
 
     final daysWithTransactions = dayTotals.length;
-    final daysWithoutTransactions = (totalDays - daysWithTransactions).clamp(
-      0,
-      totalDays,
-    );
+    final daysWithoutTransactions = (totalDays - daysWithTransactions).clamp(0, totalDays);
 
     DailySpendingPoint? highestDay;
     for (final entry in dayTotals.entries) {
@@ -151,8 +135,7 @@ class AnalyticsService {
       );
       if (highestDay == null ||
           candidate.totalAmount > highestDay.totalAmount ||
-          (candidate.totalAmount == highestDay.totalAmount &&
-              candidate.date.isAfter(highestDay.date))) {
+          (candidate.totalAmount == highestDay.totalAmount && candidate.date.isAfter(highestDay.date))) {
         highestDay = candidate;
       }
     }
@@ -160,9 +143,7 @@ class AnalyticsService {
     final averagePerDay = totalDays > 0 ? totalAmount / totalDays : 0.0;
     final averagePerWeek = totalDays > 0 ? averagePerDay * 7.0 : 0.0;
     // Never project or pro-rate a partial month-to-date period.
-    final averagePerMonth = (!range.isMonthToDate && totalDays >= 28)
-        ? averagePerDay * 30.0
-        : null;
+    final averagePerMonth = (!range.isMonthToDate && totalDays >= 28) ? averagePerDay * 30.0 : null;
 
     return SpendingOverviewMetrics(
       totalAmount: totalAmount,
@@ -220,8 +201,7 @@ class AnalyticsService {
         if (tx.amount < minAmount) minAmount = tx.amount;
         if (tx.amount > maxAmount) maxAmount = tx.amount;
         if (tx.amount > largestTx.amount ||
-            (tx.amount == largestTx.amount &&
-                _compareTransactionsDesc(tx, largestTx) < 0)) {
+            (tx.amount == largestTx.amount && _compareTransactionsDesc(tx, largestTx) < 0)) {
           largestTx = tx;
         }
       }
@@ -238,18 +218,13 @@ class AnalyticsService {
           categoryIcon: sample.categoryIcon,
           categoryColor: sample.categoryColor,
           totalAmount: categoryTotal,
-          percentageOfTotal: overallTotal > 0
-              ? (categoryTotal / overallTotal) * 100.0
-              : 0.0,
+          percentageOfTotal: overallTotal > 0 ? (categoryTotal / overallTotal) * 100.0 : 0.0,
           transactionCount: categoryTxs.length,
           averageTransactionAmount: categoryTotal / categoryTxs.length,
           minTransactionAmount: minAmount,
           maxTransactionAmount: maxAmount,
           largestTransaction: largestTx,
-          mostFrequentTitles: _computeFrequentTitles(
-            categoryTxs,
-            limit: maxFrequentTitles,
-          ),
+          mostFrequentTitles: _computeFrequentTitles(categoryTxs, limit: maxFrequentTitles),
         ),
       );
     }
@@ -257,9 +232,7 @@ class AnalyticsService {
     items.sort((a, b) {
       final totalCmp = b.totalAmount.compareTo(a.totalAmount);
       if (totalCmp != 0) return totalCmp;
-      final nameCmp = a.categoryName.toLowerCase().compareTo(
-        b.categoryName.toLowerCase(),
-      );
+      final nameCmp = a.categoryName.toLowerCase().compareTo(b.categoryName.toLowerCase());
       if (nameCmp != 0) return nameCmp;
       return (a.categoryId ?? -1).compareTo(b.categoryId ?? -1);
     });
@@ -290,37 +263,24 @@ class AnalyticsService {
       categoryEligibilityById: categoryEligibilityById,
     );
 
-    final lastInclusiveDay = DateTime(
-      range.end.year,
-      range.end.month,
-      range.end.day - 1,
-    );
+    final lastInclusiveDay = DateTime(range.end.year, range.end.month, range.end.day - 1);
 
     var cursor = DateTime(range.start.year, range.start.month, 1);
     final endMonth = DateTime(lastInclusiveDay.year, lastInclusiveDay.month, 1);
 
     final rawPoints = <MonthlyTrendPoint>[];
     while (!cursor.isAfter(endMonth)) {
-      final monthRange = AnalyticsDateRange.forMonth(
-        cursor.year,
-        cursor.month,
-        ref,
-      );
+      final monthRange = AnalyticsDateRange.forMonth(cursor.year, cursor.month, ref);
 
       // Clip to the caller's range bounds while preserving current-month cap.
-      final effectiveStart = monthRange.start.isAfter(range.start)
-          ? monthRange.start
-          : range.start;
-      final effectiveEnd = monthRange.end.isBefore(range.end)
-          ? monthRange.end
-          : range.end;
+      final effectiveStart = monthRange.start.isAfter(range.start) ? monthRange.start : range.start;
+      final effectiveEnd = monthRange.end.isBefore(range.end) ? monthRange.end : range.end;
 
       if (effectiveEnd.isAfter(effectiveStart)) {
         var total = 0.0;
         var count = 0;
         for (final tx in filtered) {
-          if (!tx.date.isBefore(effectiveStart) &&
-              tx.date.isBefore(effectiveEnd)) {
+          if (!tx.date.isBefore(effectiveStart) && tx.date.isBefore(effectiveEnd)) {
             total += tx.amount;
             count++;
           }
@@ -405,16 +365,8 @@ class AnalyticsService {
     }
 
     return List.generate(totalDays, (index) {
-      final day = DateTime(
-        range.start.year,
-        range.start.month,
-        range.start.day + index,
-      );
-      return DailySpendingPoint(
-        date: day,
-        totalAmount: dayTotals[day] ?? 0.0,
-        transactionCount: dayCounts[day] ?? 0,
-      );
+      final day = DateTime(range.start.year, range.start.month, range.start.day + index);
+      return DailySpendingPoint(date: day, totalAmount: dayTotals[day] ?? 0.0, transactionCount: dayCounts[day] ?? 0);
     });
   }
 
@@ -430,11 +382,7 @@ class AnalyticsService {
     var weekendDays = 0;
 
     for (var i = 0; i < totalDays; i++) {
-      final day = DateTime(
-        range.start.year,
-        range.start.month,
-        range.start.day + i,
-      );
+      final day = DateTime(range.start.year, range.start.month, range.start.day + i);
       if (_isWeekend(day)) {
         weekendDays++;
       } else {
@@ -477,17 +425,13 @@ class AnalyticsService {
       weekdayDayCount: weekdayDays,
       weekdayActiveDayCount: weekdayActiveDays.length,
       weekdayAveragePerDay: weekdayDays > 0 ? weekdayTotal / weekdayDays : 0.0,
-      weekdayPercentage: combinedTotal > 0
-          ? (weekdayTotal / combinedTotal) * 100.0
-          : 0.0,
+      weekdayPercentage: combinedTotal > 0 ? (weekdayTotal / combinedTotal) * 100.0 : 0.0,
       weekendTotal: weekendTotal,
       weekendTransactionCount: weekendCount,
       weekendDayCount: weekendDays,
       weekendActiveDayCount: weekendActiveDays.length,
       weekendAveragePerDay: weekendDays > 0 ? weekendTotal / weekendDays : 0.0,
-      weekendPercentage: combinedTotal > 0
-          ? (weekendTotal / combinedTotal) * 100.0
-          : 0.0,
+      weekendPercentage: combinedTotal > 0 ? (weekendTotal / combinedTotal) * 100.0 : 0.0,
     );
   }
 
@@ -500,14 +444,8 @@ class AnalyticsService {
     AnalyticsTransactionFilter filter = AnalyticsTransactionFilter.includedOnly,
     Map<int, bool>? categoryEligibilityById,
   }) {
-    final previousWeekStart = DateTime(
-      weekRange.start.year,
-      weekRange.start.month,
-      weekRange.start.day - 7,
-    );
-    final previousWeekRange = AnalyticsDateRange.forWeekContaining(
-      previousWeekStart,
-    );
+    final previousWeekStart = DateTime(weekRange.start.year, weekRange.start.month, weekRange.start.day - 7);
+    final previousWeekRange = AnalyticsDateRange.forWeekContaining(previousWeekStart);
 
     final overview = calculateOverviewMetrics(
       transactions: transactions,
@@ -540,18 +478,14 @@ class AnalyticsService {
       range: previousWeekRange,
       categoryEligibilityById: categoryEligibilityById,
     );
-    final previousWeekTotal = previousWeekTxs.fold<double>(
-      0.0,
-      (sum, tx) => sum + tx.amount,
-    );
+    final previousWeekTotal = previousWeekTxs.fold<double>(0.0, (sum, tx) => sum + tx.amount);
 
     DailySpendingPoint? lowestActiveDay;
     for (final day in dailySpending) {
       if (day.transactionCount == 0) continue;
       if (lowestActiveDay == null ||
           day.totalAmount < lowestActiveDay.totalAmount ||
-          (day.totalAmount == lowestActiveDay.totalAmount &&
-              day.date.isAfter(lowestActiveDay.date))) {
+          (day.totalAmount == lowestActiveDay.totalAmount && day.date.isAfter(lowestActiveDay.date))) {
         lowestActiveDay = day;
       }
     }
@@ -604,10 +538,7 @@ class AnalyticsService {
       categoryEligibilityById: categoryEligibilityById,
     );
 
-    final overallTotal = filtered.fold<double>(
-      0.0,
-      (sum, tx) => sum + tx.amount,
-    );
+    final overallTotal = filtered.fold<double>(0.0, (sum, tx) => sum + tx.amount);
 
     final qualifying = filtered.where((tx) => tx.amount <= threshold).toList();
     if (qualifying.isEmpty) {
@@ -622,23 +553,15 @@ class AnalyticsService {
       );
     }
 
-    final qualifyingTotal = qualifying.fold<double>(
-      0.0,
-      (sum, tx) => sum + tx.amount,
-    );
+    final qualifyingTotal = qualifying.fold<double>(0.0, (sum, tx) => sum + tx.amount);
 
     return SmallExpenseSummary(
       threshold: threshold,
       qualifyingTransactionCount: qualifying.length,
       qualifyingTotalAmount: qualifyingTotal,
       averageQualifyingAmount: qualifyingTotal / qualifying.length,
-      percentageOfTotalSpending: overallTotal > 0
-          ? (qualifyingTotal / overallTotal) * 100.0
-          : 0.0,
-      frequentTitles: _computeFrequentTitles(
-        qualifying,
-        limit: maxFrequentTitles,
-      ),
+      percentageOfTotalSpending: overallTotal > 0 ? (qualifyingTotal / overallTotal) * 100.0 : 0.0,
+      frequentTitles: _computeFrequentTitles(qualifying, limit: maxFrequentTitles),
       categoryBreakdown: calculateCategoryBreakdown(
         transactions: qualifying,
         filter: AnalyticsTransactionFilter.all,
@@ -691,15 +614,12 @@ class AnalyticsService {
     }
 
     // 2. Latest completed month-over-month change (never compares partial month)
-    final comparableMonths = monthlyTrends
-        .where((m) => m.hasValidComparison)
-        .toList();
+    final comparableMonths = monthlyTrends.where((m) => m.hasValidComparison).toList();
     if (comparableMonths.isNotEmpty) {
       final latest = comparableMonths.last;
       final diff = latest.absoluteChange ?? 0.0;
       final pct = latest.percentageChange;
-      final monthLabel = DateFormat('MMMM yyyy')
-          .format(DateTime(latest.year, latest.month, 1));
+      final monthLabel = DateFormat('MMMM yyyy').format(DateTime(latest.year, latest.month, 1));
       if (diff == 0) {
         insights.add(
           AnalyticsInsight(
@@ -713,9 +633,7 @@ class AnalyticsService {
         );
       } else {
         final direction = diff > 0 ? 'higher' : 'lower';
-        final pctText = pct != null
-            ? ' (${pct.abs().toStringAsFixed(1)}%)'
-            : '';
+        final pctText = pct != null ? ' (${pct.abs().toStringAsFixed(1)}%)' : '';
         insights.add(
           AnalyticsInsight(
             type: AnalyticsInsightType.monthOverMonthChange,
@@ -750,8 +668,7 @@ class AnalyticsService {
     if (weekdayWeekend.weekdayDayCount > 0 &&
         weekdayWeekend.weekendDayCount > 0 &&
         (weekdayWeekend.weekdayTotal > 0 || weekdayWeekend.weekendTotal > 0)) {
-      if (weekdayWeekend.weekendAveragePerDay >
-          weekdayWeekend.weekdayAveragePerDay) {
+      if (weekdayWeekend.weekendAveragePerDay > weekdayWeekend.weekdayAveragePerDay) {
         insights.add(
           AnalyticsInsight(
             type: AnalyticsInsightType.weekdayVsWeekend,
@@ -777,8 +694,7 @@ class AnalyticsService {
     }
 
     // 5. Highest spending day (only meaningful with 2+ active days)
-    if (overview.highestSpendingDay != null &&
-        overview.daysWithTransactions >= 2) {
+    if (overview.highestSpendingDay != null && overview.daysWithTransactions >= 2) {
       final peak = overview.highestSpendingDay!;
       final dateLabel = DateFormat('MMM d, yyyy').format(peak.date);
       insights.add(
@@ -797,10 +713,7 @@ class AnalyticsService {
     return insights.take(5).toList();
   }
 
-  static List<FrequentTransactionTitle> _computeFrequentTitles(
-    List<Transaction> transactions, {
-    required int limit,
-  }) {
+  static List<FrequentTransactionTitle> _computeFrequentTitles(List<Transaction> transactions, {required int limit}) {
     if (limit <= 0 || transactions.isEmpty) return const [];
 
     final counts = <String, int>{};
@@ -812,18 +725,11 @@ class AnalyticsService {
       final key = cleaned.toLowerCase();
       counts[key] = (counts[key] ?? 0) + 1;
       totals[key] = (totals[key] ?? 0.0) + tx.amount;
-      displayTitles.putIfAbsent(
-        key,
-        () => cleaned.isEmpty ? 'Untitled' : cleaned,
-      );
+      displayTitles.putIfAbsent(key, () => cleaned.isEmpty ? 'Untitled' : cleaned);
     }
 
     final entries = counts.keys.map((key) {
-      return FrequentTransactionTitle(
-        title: displayTitles[key]!,
-        count: counts[key]!,
-        totalAmount: totals[key]!,
-      );
+      return FrequentTransactionTitle(title: displayTitles[key]!, count: counts[key]!, totalAmount: totals[key]!);
     }).toList();
 
     entries.sort((a, b) {

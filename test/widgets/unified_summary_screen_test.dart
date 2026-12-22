@@ -18,9 +18,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
-    final tempDir = Directory.systemTemp.createTempSync(
-      'unified_summary_test_',
-    );
+    final tempDir = Directory.systemTemp.createTempSync('unified_summary_test_');
     databaseFactory.setDatabasesPath(tempDir.path);
   });
 
@@ -31,12 +29,7 @@ void main() {
     await DatabaseService.instance.database;
 
     final catId = await CategoryRepository.createCategory(
-      Category(
-        id: 1,
-        name: 'Food',
-        icon: 'restaurant',
-        includeInSpendingAnalysis: true,
-      ),
+      Category(id: 1, name: 'Food', icon: 'restaurant', includeInSpendingAnalysis: true),
     );
 
     // Insert transaction with very large amount to test overflow handling
@@ -56,9 +49,7 @@ void main() {
   });
 
   Widget createWidgetUnderTest() {
-    return MaterialApp(
-      home: UnifiedSummaryScreen(refreshNotifier: ValueNotifier<int>(0)),
-    );
+    return MaterialApp(home: UnifiedSummaryScreen(refreshNotifier: ValueNotifier<int>(0)));
   }
 
   void configureNarrowViewport(WidgetTester tester) {
@@ -69,43 +60,34 @@ void main() {
   }
 
   group('UnifiedSummaryScreen Overflow & Overview Tests', () {
-    testWidgets(
-      'renders overview card at narrow width with long values without overflow',
-      (tester) async {
-        configureNarrowViewport(tester);
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+    testWidgets('renders overview card at narrow width with long values without overflow', (tester) async {
+      configureNarrowViewport(tester);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-        expect(find.text('Analysis'), findsOneWidget);
-        expect(find.text('Total Spending'), findsOneWidget);
-        expect(find.text('Total Entries'), findsOneWidget);
-        expect(find.text('₹999999999.00'), findsWidgets);
-        expect(find.text('1'), findsOneWidget);
+      expect(find.text('Analysis'), findsOneWidget);
+      expect(find.text('Total Spending'), findsOneWidget);
+      expect(find.text('Total Entries'), findsOneWidget);
+      expect(find.text('₹999999999.00'), findsWidgets);
+      expect(find.text('1'), findsOneWidget);
 
-        // Verify no overflow exception was thrown
-        expect(tester.takeException(), isNull);
+      // Verify no overflow exception was thrown
+      expect(tester.takeException(), isNull);
 
-        // Verify text widget properties for singleLine and ellipsis
-        final spendingTextWidget = tester.widget<Text>(
-          find.text('₹999999999.00').first,
-        );
-        expect(spendingTextWidget.maxLines, equals(1));
-        expect(spendingTextWidget.overflow, equals(TextOverflow.ellipsis));
+      // Verify text widget properties for singleLine and ellipsis
+      final spendingTextWidget = tester.widget<Text>(find.text('₹999999999.00').first);
+      expect(spendingTextWidget.maxLines, equals(1));
+      expect(spendingTextWidget.overflow, equals(TextOverflow.ellipsis));
 
-        final totalSpendingLabel = tester.widget<Text>(
-          find.text('Total Spending'),
-        );
-        expect(totalSpendingLabel.maxLines, equals(1));
-        expect(totalSpendingLabel.overflow, equals(TextOverflow.ellipsis));
-      },
-    );
+      final totalSpendingLabel = tester.widget<Text>(find.text('Total Spending'));
+      expect(totalSpendingLabel.maxLines, equals(1));
+      expect(totalSpendingLabel.overflow, equals(TextOverflow.ellipsis));
+    });
 
-    testWidgets('removes export action from UnifiedSummaryScreen AppBar', (
-      tester,
-    ) async {
+    testWidgets('removes export action from UnifiedSummaryScreen AppBar', (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.runAsync(() async {
         await Future.delayed(const Duration(milliseconds: 100));
@@ -116,62 +98,53 @@ void main() {
       expect(find.byTooltip('Share CSV'), findsNothing);
     });
 
-    testWidgets(
-      'refreshes metrics when switching filter modes and date ranges',
-      (tester) async {
-        final now = DateTime.now();
-        await tester.runAsync(() async {
-          final investCatId = await CategoryRepository.createCategory(
-            Category(name: 'Investment', includeInSpendingAnalysis: false),
-          );
-          await TransactionRepository.insertTransaction(
-            Transaction(
-              title: 'SIP',
-              amount: 500,
-              date: now,
-              categoryId: investCatId,
-              includeInSpendingAnalysis: true,
-            ),
-          );
-        });
+    testWidgets('refreshes metrics when switching filter modes and date ranges', (tester) async {
+      final now = DateTime.now();
+      await tester.runAsync(() async {
+        final investCatId = await CategoryRepository.createCategory(
+          Category(name: 'Investment', includeInSpendingAnalysis: false),
+        );
+        await TransactionRepository.insertTransaction(
+          Transaction(title: 'SIP', amount: 500, date: now, categoryId: investCatId, includeInSpendingAnalysis: true),
+        );
+      });
 
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
 
-        // Included only: 999999999.00 (1 entry)
-        expect(find.text('₹999999999.00'), findsWidgets);
-        expect(find.text('1'), findsOneWidget);
+      // Included only: 999999999.00 (1 entry)
+      expect(find.text('₹999999999.00'), findsWidgets);
+      expect(find.text('1'), findsOneWidget);
 
-        // Switch to Excluded: 500.00 (1 entry)
-        await tester.tap(find.text('Excluded'));
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
-        expect(find.text('₹500.00'), findsWidgets);
-        expect(find.text('1'), findsOneWidget);
+      // Switch to Excluded: 500.00 (1 entry)
+      await tester.tap(find.text('Excluded'));
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+      expect(find.text('₹500.00'), findsWidgets);
+      expect(find.text('1'), findsOneWidget);
 
-        // Switch to All: 1000000499.00 (2 entries)
-        await tester.tap(find.text('All'));
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
-        expect(find.text('₹1000000499.00'), findsWidgets);
-        expect(find.text('2'), findsOneWidget);
+      // Switch to All: 1000000499.00 (2 entries)
+      await tester.tap(find.text('All'));
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+      expect(find.text('₹1000000499.00'), findsWidgets);
+      expect(find.text('2'), findsOneWidget);
 
-        // Switch to Last Month: 0.00 (0 entries)
-        await tester.tap(find.text('Last Month'));
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
-        expect(find.text('₹0.00'), findsWidgets);
-        expect(find.text('0'), findsOneWidget);
-      },
-    );
+      // Switch to Last Month: 0.00 (0 entries)
+      await tester.tap(find.text('Last Month'));
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+      expect(find.text('₹0.00'), findsWidgets);
+      expect(find.text('0'), findsOneWidget);
+    });
   });
 }

@@ -14,8 +14,7 @@ class CategoryManagementScreen extends StatefulWidget {
   const CategoryManagementScreen({super.key});
 
   @override
-  State<CategoryManagementScreen> createState() =>
-      _CategoryManagementScreenState();
+  State<CategoryManagementScreen> createState() => _CategoryManagementScreenState();
 }
 
 class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
@@ -46,10 +45,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Manage Categories',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Manage Categories', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -115,9 +111,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
   Future<void> _editCategory(Category? category) async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => EditCategoryScreen(category: category),
-      ),
+      MaterialPageRoute(builder: (context) => EditCategoryScreen(category: category)),
     );
     if (result == true) {
       _loadCategories();
@@ -127,9 +121,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
   Future<void> _viewCategory(Category category) async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => HistoryScreen(filterCategory: category.name),
-      ),
+      MaterialPageRoute(builder: (context) => HistoryScreen(filterCategory: category.name)),
     );
     if (result == true) {
       _loadCategories();
@@ -140,8 +132,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            MergeCategoryScreen(sourceCategory: category, txCount: txCount),
+        builder: (context) => MergeCategoryScreen(sourceCategory: category, txCount: txCount),
       ),
     );
     if (result == true) {
@@ -156,10 +147,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
         title: const Text('Delete Category?'),
         content: Text('Are you sure you want to delete "${category.name}"?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
               Navigator.pop(context);
@@ -173,10 +161,7 @@ class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
                 AppSnackBar.show(context, message: e.toString());
               }
             },
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),

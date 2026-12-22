@@ -10,11 +10,7 @@ import '../../widgets/app_snackbar.dart';
 class MergeCategoryScreen extends StatefulWidget {
   final Category sourceCategory;
   final int txCount;
-  const MergeCategoryScreen({
-    super.key,
-    required this.sourceCategory,
-    required this.txCount,
-  });
+  const MergeCategoryScreen({super.key, required this.sourceCategory, required this.txCount});
 
   @override
   State<MergeCategoryScreen> createState() => _MergeCategoryScreenState();
@@ -49,9 +45,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
       if (query.isEmpty) {
         _filteredCategories = _allOtherCategories;
       } else {
-        _filteredCategories = _allOtherCategories
-            .where((c) => c.name.toLowerCase().contains(query))
-            .toList();
+        _filteredCategories = _allOtherCategories.where((c) => c.name.toLowerCase().contains(query)).toList();
       }
     });
   }
@@ -112,10 +106,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
           'This action cannot be undone.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
@@ -131,10 +122,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
     if (confirmed == true) {
       if (mounted) setState(() => _isLoading = true);
       try {
-        await CategoryRepository.mergeCategories(
-          widget.sourceCategory.id!,
-          _selectedDestination!.id!,
-        );
+        await CategoryRepository.mergeCategories(widget.sourceCategory.id!, _selectedDestination!.id!);
         if (mounted) {
           Navigator.pop(context, true);
         }
@@ -156,10 +144,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Merge Category',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Merge Category', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -173,19 +158,11 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
                   _buildSourceCard(theme),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Center(
-                      child: Icon(
-                        Icons.arrow_downward,
-                        size: 32,
-                        color: colorScheme.outline,
-                      ),
-                    ),
+                    child: Center(child: Icon(Icons.arrow_downward, size: 32, color: colorScheme.outline)),
                   ),
                   Text(
                     'Into Destination Category',
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   if (_allOtherCategories.length >= 5) ...[
@@ -195,22 +172,12 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
                         hintText: 'Search destination categories...',
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear),
-                                onPressed: () => _searchController.clear(),
-                              )
+                            ? IconButton(icon: const Icon(Icons.clear), onPressed: _searchController.clear)
                             : null,
-                        border: OutlineInputBorder(
-                          borderRadius: AppShapes.mediumRadius,
-                          borderSide: BorderSide.none,
-                        ),
+                        border: OutlineInputBorder(borderRadius: AppShapes.mediumRadius, borderSide: BorderSide.none),
                         filled: true,
-                        fillColor: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.3),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
+                        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -244,14 +211,10 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Card(
                           elevation: 0,
-                          color: isSelected
-                              ? catColor.withValues(alpha: 0.2)
-                              : catColor.withValues(alpha: 0.08),
+                          color: isSelected ? catColor.withValues(alpha: 0.2) : catColor.withValues(alpha: 0.08),
                           shape: RoundedRectangleBorder(
                             borderRadius: AppShapes.mediumRadius,
-                            side: isSelected
-                                ? BorderSide(color: catColor, width: 2)
-                                : BorderSide.none,
+                            side: isSelected ? BorderSide(color: catColor, width: 2) : BorderSide.none,
                           ),
                           child: InkWell(
                             borderRadius: AppShapes.mediumRadius,
@@ -261,42 +224,28 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
                               });
                             },
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    IconUtils.fromString(c.icon),
-                                    color: catColor,
-                                    size: 24,
-                                  ),
+                                  Icon(IconUtils.fromString(c.icon), color: catColor, size: 24),
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           c.name,
-                                          style: textTheme.titleMedium
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                              ),
+                                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           '$count transactions • ₹${total.toStringAsFixed(2)}',
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: colorScheme.onSurfaceVariant,
-                                          ),
+                                          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  if (isSelected)
-                                    Icon(Icons.check_circle, color: catColor),
+                                  if (isSelected) Icon(Icons.check_circle, color: catColor),
                                 ],
                               ),
                             ),
@@ -311,9 +260,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: colorScheme.error,
                       foregroundColor: colorScheme.onError,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppShapes.mediumRadius,
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                     ),
                     icon: const Icon(Icons.merge),
                     label: const Text('Merge Categories'),
@@ -322,10 +269,7 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
                   Text(
                     'This moves all associated transactions and deletes the source category.',
                     textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontStyle: FontStyle.italic,
-                      color: colorScheme.outline,
-                    ),
+                    style: textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic, color: colorScheme.outline),
                   ),
                   const SizedBox(height: 24),
                 ],
@@ -352,37 +296,23 @@ class _MergeCategoryScreenState extends State<MergeCategoryScreen> {
           children: [
             Text(
               'Merge From (Source)',
-              style: textTheme.labelLarge?.copyWith(
-                color: catColor,
-                fontWeight: FontWeight.bold,
-              ),
+              style: textTheme.labelLarge?.copyWith(color: catColor, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: catColor.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  IconUtils.fromString(widget.sourceCategory.icon),
-                  color: catColor,
-                  size: 28,
-                ),
+                decoration: BoxDecoration(color: catColor.withValues(alpha: 0.2), shape: BoxShape.circle),
+                child: Icon(IconUtils.fromString(widget.sourceCategory.icon), color: catColor, size: 28),
               ),
               title: Text(
                 widget.sourceCategory.name,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 '${widget.txCount} transactions • ₹${_sourceTotalAmount.toStringAsFixed(2)} will be moved',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ),
           ],

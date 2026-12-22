@@ -61,18 +61,13 @@ void main() {
       ),
     ];
 
-    testWidgets('CategoryBarChart invokes onCategoryTap when row tapped', (
-      tester,
-    ) async {
+    testWidgets('CategoryBarChart invokes onCategoryTap when row tapped', (tester) async {
       CategoryBreakdownItem? tappedItem;
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryBarChart(
-              categories: sampleCategories,
-              onCategoryTap: (item) => tappedItem = item,
-            ),
+            body: CategoryBarChart(categories: sampleCategories, onCategoryTap: (item) => tappedItem = item),
           ),
         ),
       );
@@ -85,18 +80,13 @@ void main() {
       expect(tappedItem?.categoryName, equals('Groceries'));
     });
 
-    testWidgets('CategoryDonutChart invokes onCategoryTap when legend tapped', (
-      tester,
-    ) async {
+    testWidgets('CategoryDonutChart invokes onCategoryTap when legend tapped', (tester) async {
       CategoryBreakdownItem? tappedItem;
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CategoryDonutChart(
-              categories: sampleCategories,
-              onCategoryTap: (item) => tappedItem = item,
-            ),
+            body: CategoryDonutChart(categories: sampleCategories, onCategoryTap: (item) => tappedItem = item),
           ),
         ),
       );
@@ -109,18 +99,13 @@ void main() {
       expect(tappedItem?.categoryName, equals('Dining Out'));
     });
 
-    testWidgets('MonthlyTrendChart renders points and supports tap callback', (
-      tester,
-    ) async {
+    testWidgets('MonthlyTrendChart renders points and supports tap callback', (tester) async {
       MonthlyTrendPoint? tappedPoint;
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: MonthlyTrendChart(
-              points: sampleMonthlyPoints,
-              onMonthTap: (pt) => tappedPoint = pt,
-            ),
+            body: MonthlyTrendChart(points: sampleMonthlyPoints, onMonthTap: (pt) => tappedPoint = pt),
           ),
         ),
       );

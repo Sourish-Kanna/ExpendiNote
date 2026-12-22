@@ -33,9 +33,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
   final FocusNode _amountFocusNode = FocusNode();
   final FocusNode _titleFocusNode = FocusNode();
   final FocusNode _descriptionFocusNode = FocusNode();
-  final FocusNode _categoryFocusNode = FocusNode(
-    debugLabel: 'category-validation',
-  );
+  final FocusNode _categoryFocusNode = FocusNode(debugLabel: 'category-validation');
 
   int? _selectedCategoryId;
   late DateTime _selectedDate;
@@ -50,17 +48,12 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
     super.initState();
     _titleController = TextEditingController(text: widget.transaction?.title);
     _amountController = TextEditingController(
-      text: widget.transaction != null
-          ? widget.transaction!.amount.toString()
-          : '',
+      text: widget.transaction != null ? widget.transaction!.amount.toString() : '',
     );
-    _descriptionController = TextEditingController(
-      text: widget.transaction?.description,
-    );
+    _descriptionController = TextEditingController(text: widget.transaction?.description);
     _selectedCategoryId = widget.transaction?.categoryId;
     _selectedDate = widget.transaction?.date ?? DateTime.now();
-    _includeInSpendingAnalysis =
-        widget.transaction?.includeInSpendingAnalysis ?? true;
+    _includeInSpendingAnalysis = widget.transaction?.includeInSpendingAnalysis ?? true;
     _loadCategories();
   }
 
@@ -120,8 +113,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                 setState(() {
                   _selectedCategoryId = category.id;
                   _showCategoryError = false;
-                  _includeInSpendingAnalysis =
-                      category.includeInSpendingAnalysis;
+                  _includeInSpendingAnalysis = category.includeInSpendingAnalysis;
                 });
               },
               child: const Text('Apply Default'),
@@ -145,10 +137,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
     if (amount == null || amount <= 0) {
       _amountFocusNode.requestFocus();
       _formKey.currentState!.validate();
-      AppSnackBar.show(
-        context,
-        message: 'Please enter a valid number greater than 0',
-      );
+      AppSnackBar.show(context, message: 'Please enter a valid number greater than 0');
       return;
     }
 
@@ -170,10 +159,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
       await _ensureVisible(_categoryKey);
       if (!mounted) return;
       _categoryFocusNode.requestFocus();
-      AppSnackBar.show(
-        context,
-        message: 'Please explicitly select a category before saving.',
-      );
+      AppSnackBar.show(context, message: 'Please explicitly select a category before saving.');
       return;
     }
 
@@ -208,11 +194,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
     final targetContext = targetKey.currentContext;
     if (targetContext == null) return;
 
-    await Scrollable.ensureVisible(
-      targetContext,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+    await Scrollable.ensureVisible(targetContext, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
   }
 
   void _presentDatePicker() {
@@ -245,14 +227,8 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
     final inputDecorationTheme = InputDecorationTheme(
       filled: true,
       fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-      border: OutlineInputBorder(
-        borderRadius: AppShapes.smallRadius,
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: AppShapes.smallRadius,
-        borderSide: BorderSide.none,
-      ),
+      border: OutlineInputBorder(borderRadius: AppShapes.smallRadius, borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: AppShapes.smallRadius, borderSide: BorderSide.none),
       focusedBorder: OutlineInputBorder(
         borderRadius: AppShapes.smallRadius,
         borderSide: BorderSide(color: colorScheme.primary, width: 2),
@@ -298,9 +274,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                 child: Card(
                   elevation: 0,
                   color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppShapes.extraLargeRadius,
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: AppShapes.extraLargeRadius),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       vertical: AppDimensions.spacingLg,
@@ -320,14 +294,8 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                           controller: _amountController,
                           focusNode: _amountFocusNode,
                           autofocus: widget.transaction == null,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*\.?\d*'),
-                            ),
-                          ],
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
                           textInputAction: TextInputAction.next,
                           textAlign: TextAlign.center,
                           style: textTheme.displayMedium?.copyWith(
@@ -340,15 +308,8 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                               color: colorScheme.primary.withValues(alpha: 0.3),
                               fontWeight: FontWeight.bold,
                             ),
-                            prefixIcon: Icon(
-                              Icons.currency_rupee,
-                              size: 36,
-                              color: colorScheme.primary,
-                            ),
-                            prefixIconConstraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
-                            ),
+                            prefixIcon: Icon(Icons.currency_rupee, size: 36, color: colorScheme.primary),
+                            prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                             filled: false,
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
@@ -358,15 +319,12 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                             if (value == null || value.isEmpty) {
                               return 'Please enter an amount';
                             }
-                            if (double.tryParse(value) == null ||
-                                double.parse(value) <= 0) {
+                            if (double.tryParse(value) == null || double.parse(value) <= 0) {
                               return 'Please enter a valid number greater than 0';
                             }
                             return null;
                           },
-                          onFieldSubmitted: (_) =>
-                              FocusScope.of(context)
-                                  .requestFocus(_titleFocusNode),
+                          onFieldSubmitted: (_) => FocusScope.of(context).requestFocus(_titleFocusNode),
                         ),
                       ],
                     ),
@@ -385,12 +343,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Title
-                      Text(
-                        'Title',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text('Title', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       TextFormField(
                         key: _titleKey,
@@ -401,32 +354,17 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                           hintText: 'What did you spend on?',
                           prefixIcon: Icon(Icons.title),
                         ),
-                        validator: (value) =>
-                            value == null || value.trim().isEmpty
-                            ? 'Please enter a title'
-                            : null,
-                        onFieldSubmitted: (_) =>
-                            FocusScope.of(context)
-                                .requestFocus(_descriptionFocusNode),
+                        validator: (value) => value == null || value.trim().isEmpty ? 'Please enter a title' : null,
+                        onFieldSubmitted: (_) => FocusScope.of(context).requestFocus(_descriptionFocusNode),
                       ),
                       const SizedBox(height: 20),
 
                       // Description (Optional)
                       Row(
                         children: [
-                          Text(
-                            'Description',
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          Text('Description', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                           const SizedBox(width: 4),
-                          Text(
-                            '(Optional)',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.outline,
-                            ),
-                          ),
+                          Text('(Optional)', style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -447,28 +385,17 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       const SizedBox(height: 20),
 
                       // Date Picker field
-                      Text(
-                        'Date',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text('Date', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                       const SizedBox(height: 8),
                       InkWell(
                         onTap: _presentDatePicker,
                         borderRadius: AppShapes.mediumRadius,
                         child: InputDecorator(
-                          decoration: const InputDecoration(
-                            prefixIcon: Icon(Icons.calendar_today),
-                          ),
+                          decoration: const InputDecoration(prefixIcon: Icon(Icons.calendar_today)),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                DateFormat('EEEE, MMM dd, yyyy')
-                                    .format(_selectedDate),
-                                style: textTheme.bodyLarge,
-                              ),
+                              Text(DateFormat('EEEE, MMM dd, yyyy').format(_selectedDate), style: textTheme.bodyLarge),
                               const Icon(Icons.arrow_drop_down),
                             ],
                           ),
@@ -485,19 +412,11 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  'Category',
-                                  style: textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                                Text('Category', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                                 const SizedBox(width: 4),
                                 Text(
                                   '*',
-                                  style: TextStyle(
-                                    color: colorScheme.error,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: TextStyle(color: colorScheme.error, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -505,10 +424,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                               onPressed: () async {
                                 final result = await Navigator.push(
                                   context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const CategoryManagementScreen(),
-                                  ),
+                                  MaterialPageRoute(builder: (context) => const CategoryManagementScreen()),
                                 );
                                 if (result == true) {
                                   _loadCategories();
@@ -526,21 +442,15 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                         children: [
                           if (_isLoadingCategories)
                             const Padding(
-                              padding: EdgeInsets.symmetric(
-                                vertical: AppDimensions.spacingMd,
-                              ),
+                              padding: EdgeInsets.symmetric(vertical: AppDimensions.spacingMd),
                               child: Center(child: CircularProgressIndicator()),
                             )
                           else if (_categories.isEmpty)
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppDimensions.spacingSm,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingSm),
                               child: Text(
                                 'No categories available. Please add via Manage.',
-                                style: textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.outline,
-                                ),
+                                style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
                               ),
                             )
                           else
@@ -548,14 +458,9 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                               spacing: 8,
                               runSpacing: 8,
                               children: _categories.map((category) {
-                                final isSelected =
-                                    _selectedCategoryId == category.id;
-                                final catColor = ColorUtils.fromInt(
-                                  category.color,
-                                );
-                                final iconData = IconUtils.fromString(
-                                  category.icon,
-                                );
+                                final isSelected = _selectedCategoryId == category.id;
+                                final catColor = ColorUtils.fromInt(category.color);
+                                final iconData = IconUtils.fromString(category.icon);
 
                                 return InkWell(
                                   onTap: () => _onCategorySelected(category),
@@ -569,36 +474,24 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                                     decoration: BoxDecoration(
                                       color: isSelected
                                           ? catColor.withValues(alpha: 0.15)
-                                          : colorScheme.surfaceContainerHighest
-                                                .withValues(alpha: 0.3),
+                                          : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                                       borderRadius: AppShapes.smallRadius,
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? catColor
-                                            : Colors.transparent,
-                                        width: 2,
-                                      ),
+                                      border: Border.all(color: isSelected ? catColor : Colors.transparent, width: 2),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
                                           iconData,
-                                          color: isSelected
-                                              ? catColor
-                                              : colorScheme.onSurfaceVariant,
+                                          color: isSelected ? catColor : colorScheme.onSurfaceVariant,
                                           size: 20,
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
                                           category.name,
                                           style: textTheme.bodyMedium?.copyWith(
-                                            fontWeight: isSelected
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                            color: isSelected
-                                                ? colorScheme.onSurface
-                                                : colorScheme.onSurfaceVariant,
+                                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                            color: isSelected ? colorScheme.onSurface : colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ],
@@ -615,9 +508,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                               ),
                               child: Text(
                                 'Please explicitly select a category',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.error,
-                                ),
+                                style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
                               ),
                             ),
                         ],
@@ -630,33 +521,23 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                         children: [
                           Text(
                             'Spending Analysis',
-                            style: textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                           ),
-                          if (_selectedCategoryId != null &&
-                              _categories.any(
-                                (c) => c.id == _selectedCategoryId,
-                              )) ...[
+                          if (_selectedCategoryId != null && _categories.any((c) => c.id == _selectedCategoryId)) ...[
                             Builder(
                               builder: (context) {
-                                final currentCat = _categories.firstWhere(
-                                  (c) => c.id == _selectedCategoryId,
-                                );
-                                if (_includeInSpendingAnalysis !=
-                                    currentCat.includeInSpendingAnalysis) {
+                                final currentCat = _categories.firstWhere((c) => c.id == _selectedCategoryId);
+                                if (_includeInSpendingAnalysis != currentCat.includeInSpendingAnalysis) {
                                   return TextButton(
                                     onPressed: () {
                                       setState(() {
-                                        _includeInSpendingAnalysis = currentCat
-                                            .includeInSpendingAnalysis;
+                                        _includeInSpendingAnalysis = currentCat.includeInSpendingAnalysis;
                                       });
                                     },
                                     style: TextButton.styleFrom(
                                       padding: EdgeInsets.zero,
                                       minimumSize: Size.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                     ),
                                     child: const Text('Reset to Default'),
                                   );
@@ -670,25 +551,15 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Should this spending affect normal summary totals?',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.outline,
-                        ),
+                        style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                       ),
                       const SizedBox(height: 12),
                       LayoutBuilder(
                         builder: (context, constraints) {
                           return SegmentedButton<bool>(
                             segments: const [
-                              ButtonSegment<bool>(
-                                value: true,
-                                label: Text('Include'),
-                                icon: Icon(Icons.analytics),
-                              ),
-                              ButtonSegment<bool>(
-                                value: false,
-                                label: Text('Exclude'),
-                                icon: Icon(Icons.block),
-                              ),
+                              ButtonSegment<bool>(value: true, label: Text('Include'), icon: Icon(Icons.analytics)),
+                              ButtonSegment<bool>(value: false, label: Text('Exclude'), icon: Icon(Icons.block)),
                             ],
                             selected: {_includeInSpendingAnalysis},
                             onSelectionChanged: (Set<bool> newSelection) {
@@ -696,9 +567,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                                 _includeInSpendingAnalysis = newSelection.first;
                               });
                             },
-                            style: const ButtonStyle(
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
+                            style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                           );
                         },
                       ),
@@ -717,20 +586,13 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                 child: FilledButton.icon(
                   onPressed: _saveSpending,
                   style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppDimensions.spacingMd,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppShapes.mediumRadius,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingMd),
+                    shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                   ),
                   icon: Icon(isEditing ? Icons.check : Icons.save),
                   label: Text(
                     isEditing ? 'Update Spending' : 'Save Spending',
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onPrimary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: textTheme.titleMedium?.copyWith(color: colorScheme.onPrimary, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -748,10 +610,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
         title: const Text('Delete Spending?'),
         content: const Text('Are you sure you want to delete this entry?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
               Navigator.pop(dialogContext);
@@ -761,10 +620,7 @@ class _AddSpendingScreenState extends State<AddSpendingScreen> {
                 Navigator.pop(context, true);
               }
             },
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),

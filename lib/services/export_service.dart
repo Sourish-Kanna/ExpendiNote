@@ -37,14 +37,12 @@ class ExportService {
       rows.add(ExportTransactionMapper.toRow(t));
     }
 
-    final String csvString = CsvEncoder().convert(rows);
+    final String csvString = const CsvEncoder().convert(rows);
     return Uint8List.fromList(utf8.encode(csvString));
   }
 
   Uint8List generateJSONBytes(List<txmodel.Transaction> transactions) {
-    final list = transactions
-        .map((t) => ExportTransactionMapper.toMap(t))
-        .toList();
+    final list = transactions.map(ExportTransactionMapper.toMap).toList();
     final jsonString = const JsonEncoder.withIndent('  ').convert(list);
     return Uint8List.fromList(utf8.encode(jsonString));
   }
@@ -54,9 +52,7 @@ class ExportService {
     final sheetName = excel.getDefaultSheet() ?? 'Sheet1';
     final sheet = excel[sheetName];
 
-    sheet.appendRow(
-      ExportTransactionMapper.headers.map(TextCellValue.new).toList(),
-    );
+    sheet.appendRow(ExportTransactionMapper.headers.map(TextCellValue.new).toList());
 
     for (final t in transactions) {
       sheet.appendRow([
@@ -68,9 +64,7 @@ class ExportService {
         TextCellValue(t.categoryName ?? 'Uncategorized'),
         TextCellValue(t.description ?? ''),
         TextCellValue(t.includeInSpendingAnalysis ? 'Yes' : 'No'),
-        TextCellValue(
-          ExportTransactionMapper.dateTimeFormat.format(t.createdAt),
-        ),
+        TextCellValue(ExportTransactionMapper.dateTimeFormat.format(t.createdAt)),
       ]);
     }
 
@@ -89,8 +83,7 @@ class ExportService {
     final pdf = pw.Document();
     final maxPages = transactions.fold<int>(
       transactions.length + 20,
-      (pageLimit, transaction) =>
-          pageLimit + (transaction.description?.length ?? 0) ~/ 500,
+      (pageLimit, transaction) => pageLimit + (transaction.description?.length ?? 0) ~/ 500,
     );
     final dateRange = dateFilter.getDateRange(referenceDate);
     final dateRangeStr =
@@ -109,26 +102,17 @@ class ExportService {
               children: [
                 pw.Text(
                   'ExpendiNote - Transaction Report',
-                  style: pw.TextStyle(
-                    fontSize: 18,
-                    fontWeight: pw.FontWeight.bold,
-                  ),
+                  style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
                 ),
                 pw.Text(
                   DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now()),
-                  style: const pw.TextStyle(
-                    fontSize: 10,
-                    color: PdfColors.grey700,
-                  ),
+                  style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
                 ),
               ],
             ),
           ),
           pw.SizedBox(height: 8),
-          pw.Text(
-            dateRangeStr,
-            style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey800),
-          ),
+          pw.Text(dateRangeStr, style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey800)),
           pw.SizedBox(height: 16),
           transactions.isEmpty
               ? pw.Center(
@@ -136,10 +120,7 @@ class ExportService {
                     padding: const pw.EdgeInsets.symmetric(vertical: 40),
                     child: pw.Text(
                       'No transactions found for the selected period.',
-                      style: const pw.TextStyle(
-                        fontSize: 14,
-                        color: PdfColors.grey600,
-                      ),
+                      style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey600),
                     ),
                   ),
                 )
@@ -155,32 +136,16 @@ class ExportService {
                       t.categoryName ?? 'Uncategorized',
                       t.description ?? '',
                       t.includeInSpendingAnalysis ? 'Yes' : 'No',
-                      ExportTransactionMapper.dateTimeFormat.format(
-                        t.createdAt,
-                      ),
+                      ExportTransactionMapper.dateTimeFormat.format(t.createdAt),
                     ];
                   }).toList(),
-                  headerStyle: pw.TextStyle(
-                    fontWeight: pw.FontWeight.bold,
-                    fontSize: 9,
-                    color: PdfColors.white,
-                  ),
-                  headerDecoration: const pw.BoxDecoration(
-                    color: PdfColor.fromInt(0xFF2196F3),
-                  ),
+                  headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9, color: PdfColors.white),
+                  headerDecoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFF2196F3)),
                   cellStyle: const pw.TextStyle(fontSize: 7),
                   rowDecoration: const pw.BoxDecoration(
-                    border: pw.Border(
-                      bottom: pw.BorderSide(
-                        color: PdfColors.grey200,
-                        width: 0.5,
-                      ),
-                    ),
+                    border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey200, width: 0.5)),
                   ),
-                  cellAlignments: {
-                    0: pw.Alignment.center,
-                    2: pw.Alignment.centerRight,
-                  },
+                  cellAlignments: {0: pw.Alignment.center, 2: pw.Alignment.centerRight},
                 ),
         ],
       ),
@@ -209,11 +174,7 @@ class ExportService {
       case ExportFormat.xlsx:
         return generateXLSXBytes(sortedTransactions);
       case ExportFormat.pdf:
-        return await generatePDFBytes(
-          sortedTransactions,
-          dateFilter,
-          referenceDate: referenceDate,
-        );
+        return await generatePDFBytes(sortedTransactions, dateFilter, referenceDate: referenceDate);
     }
   }
 
@@ -223,29 +184,16 @@ class ExportService {
     ExportDateFilter dateFilter, {
     DateTime? referenceDate,
   }) async {
-    AppLogger.info(
-      'Exporting ${transactions.length} transactions to ${format.name.toUpperCase()}...',
-    );
+    AppLogger.info('Exporting ${transactions.length} transactions to ${format.name.toUpperCase()}...');
 
     try {
-      final bytes = await generateBytes(
-        format,
-        transactions,
-        dateFilter,
-        referenceDate: referenceDate,
-      );
+      final bytes = await generateBytes(format, transactions, dateFilter, referenceDate: referenceDate);
       final fileName = ExportFilenameGenerator.generate(format, dateFilter);
       final content = utf8.decode(bytes, allowMalformed: true);
 
-      final savedLocation = await FileExportHelper.saveBytesToDownloads(
-        fileName,
-        bytes,
-        mimeType: format.mimeType,
-      );
+      final savedLocation = await FileExportHelper.saveBytesToDownloads(fileName, bytes, mimeType: format.mimeType);
 
-      AppLogger.info(
-        '${format.name.toUpperCase()} export completed successfully at $savedLocation',
-      );
+      AppLogger.info('${format.name.toUpperCase()} export completed successfully at $savedLocation');
 
       return ExportResult(
         savedLocation: savedLocation,
@@ -255,32 +203,24 @@ class ExportService {
         bytes: bytes,
       );
     } catch (e, stackTrace) {
-      AppLogger.error(
-        '${format.name.toUpperCase()} export failed',
-        e,
-        stackTrace,
-      );
+      AppLogger.error('${format.name.toUpperCase()} export failed', e, stackTrace);
       rethrow;
     }
   }
 
   /// Backwards-compatible exportToCSV method preserving existing callers.
-  Future<ExportResult> exportToCSV(
-    List<txmodel.Transaction> transactions,
-  ) async {
+  Future<ExportResult> exportToCSV(List<txmodel.Transaction> transactions) async {
     AppLogger.info('Exporting ${transactions.length} transactions to CSV...');
 
     try {
       final rows = <List<dynamic>>[ExportTransactionMapper.headers];
-      final sortedTransactions = ExportTransactionMapper.sortTransactions(
-        transactions,
-      );
+      final sortedTransactions = ExportTransactionMapper.sortTransactions(transactions);
 
       for (final t in sortedTransactions) {
         rows.add(ExportTransactionMapper.toRow(t));
       }
 
-      final String csvString = CsvEncoder().convert(rows);
+      final String csvString = const CsvEncoder().convert(rows);
       final bytes = Uint8List.fromList(utf8.encode(csvString));
 
       final dateStamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());

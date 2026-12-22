@@ -9,11 +9,7 @@ class DailySpending {
   final double total;
   final int transactionCount;
 
-  const DailySpending({
-    required this.date,
-    required this.total,
-    required this.transactionCount,
-  });
+  const DailySpending({required this.date, required this.total, required this.transactionCount});
 
   @override
   bool operator ==(Object other) {
@@ -60,14 +56,7 @@ class CategorySpending {
 
   @override
   int get hashCode {
-    return Object.hash(
-      categoryId,
-      categoryName,
-      categoryIcon,
-      categoryColor,
-      total,
-      transactionCount,
-    );
+    return Object.hash(categoryId, categoryName, categoryIcon, categoryColor, total, transactionCount);
   }
 }
 

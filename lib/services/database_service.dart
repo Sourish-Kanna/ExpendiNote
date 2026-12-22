@@ -51,9 +51,7 @@ class DatabaseService {
     return await openDatabase(
       path,
       version: DbConfig.databaseVersion,
-      onOpen: (db) => AppLogger.info(
-        "database table version ${DbConfig.databaseVersion} opened",
-      ),
+      onOpen: (db) => AppLogger.info('database table version ${DbConfig.databaseVersion} opened'),
       onConfigure: (db) async {
         // Enable foreign key support in SQLite
         await db.execute('PRAGMA foreign_keys = ON');
@@ -133,16 +131,7 @@ class DatabaseService {
 
   static Future<void> _seedDefaultCategories(Database db) async {
     final now = DateTime.now().toIso8601String();
-    final defaults = [
-      'Food',
-      'Transport',
-      'Shopping',
-      'Bills',
-      'Entertainment',
-      'Healthcare',
-      'Investment',
-      'Others',
-    ];
+    final defaults = ['Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Healthcare', 'Investment', 'Others'];
 
     final batch = db.batch();
     for (final name in defaults) {
@@ -256,9 +245,7 @@ class DatabaseService {
       }
 
       // Step 3: Read legacy records
-      final List<Map<String, dynamic>> rows = await db.query(
-        DbTables.legacySpendings,
-      );
+      final List<Map<String, dynamic>> rows = await db.query(DbTables.legacySpendings);
       if (rows.isEmpty) {
         await db.execute('DROP TABLE IF EXISTS ${DbTables.legacySpendings}');
         return;
@@ -267,13 +254,9 @@ class DatabaseService {
       final now = DateTime.now().toIso8601String();
 
       // Step 4: Build category map
-      final existingCategoryRows = await db.query(
-        DbTables.categories,
-        columns: ['id', DbCols.name],
-      );
+      final existingCategoryRows = await db.query(DbTables.categories, columns: ['id', DbCols.name]);
       final categoryMap = <String, int>{
-        for (final cat in existingCategoryRows)
-          (cat[DbCols.name] as String).toLowerCase(): cat['id'] as int,
+        for (final cat in existingCategoryRows) (cat[DbCols.name] as String).toLowerCase(): cat['id'] as int,
       };
 
       // Step 5: Ensure all required categories exist
@@ -285,13 +268,9 @@ class DatabaseService {
         final catNameFinal = _normalizeCategoryName(rawCat);
         final lookupKey = catNameFinal.toLowerCase();
 
-        if (!categoryMap.containsKey(lookupKey) &&
-            !pendingNewCategories.contains(lookupKey)) {
+        if (!categoryMap.containsKey(lookupKey) && !pendingNewCategories.contains(lookupKey)) {
           pendingNewCategories.add(lookupKey);
-          categoryBatch.insert(DbTables.categories, {
-            DbCols.name: catNameFinal,
-            DbCols.createdAt: now,
-          });
+          categoryBatch.insert(DbTables.categories, {DbCols.name: catNameFinal, DbCols.createdAt: now});
         }
       }
 
@@ -310,9 +289,7 @@ class DatabaseService {
         final categoryId = categoryMap[catNameFinal.toLowerCase()];
 
         final rawAmount = r['amount'];
-        final amount = (rawAmount is num)
-            ? rawAmount.toDouble()
-            : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
+        final amount = (rawAmount is num) ? rawAmount.toDouble() : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
 
         transactionBatch.insert(DbTables.transactions, {
           if (r['id'] != null) DbCols.id: r['id'],
@@ -376,9 +353,7 @@ class DatabaseService {
     AppLogger.info('Starting database migration: v2 -> v3');
 
     // Check existing columns to avoid duplicate column errors
-    final tableInfo = await db.rawQuery(
-      'PRAGMA table_info(${DbTables.categories})',
-    );
+    final tableInfo = await db.rawQuery('PRAGMA table_info(${DbTables.categories})');
     final existingColumns = tableInfo.map((c) => c['name'] as String).toSet();
 
     final columnsToAdd = {
@@ -390,14 +365,10 @@ class DatabaseService {
 
     for (final entry in columnsToAdd.entries) {
       if (!existingColumns.contains(entry.key)) {
-        await db.execute(
-          'ALTER TABLE ${DbTables.categories} ADD COLUMN ${entry.key} ${entry.value}',
-        );
+        await db.execute('ALTER TABLE ${DbTables.categories} ADD COLUMN ${entry.key} ${entry.value}');
         AppLogger.info('Added column ${entry.key} to ${DbTables.categories}');
       } else {
-        AppLogger.debug(
-          'Column ${entry.key} already exists in ${DbTables.categories}; skipping.',
-        );
+        AppLogger.debug('Column ${entry.key} already exists in ${DbTables.categories}; skipping.');
       }
     }
 
@@ -411,30 +382,22 @@ class DatabaseService {
   static Future<void> _migrateV3toV4(Database db) async {
     AppLogger.info('Starting database migration: v3 -> v4');
 
-    final catTableInfo = await db.rawQuery(
-      'PRAGMA table_info(${DbTables.categories})',
-    );
+    final catTableInfo = await db.rawQuery('PRAGMA table_info(${DbTables.categories})');
     final catCols = catTableInfo.map((c) => c['name'] as String).toSet();
     if (!catCols.contains(DbCols.includeInSpendingAnalysis)) {
       await db.execute(
         'ALTER TABLE ${DbTables.categories} ADD COLUMN ${DbCols.includeInSpendingAnalysis} INTEGER DEFAULT 1',
       );
-      AppLogger.info(
-        'Added column ${DbCols.includeInSpendingAnalysis} to ${DbTables.categories}',
-      );
+      AppLogger.info('Added column ${DbCols.includeInSpendingAnalysis} to ${DbTables.categories}');
     }
 
-    final txTableInfo = await db.rawQuery(
-      'PRAGMA table_info(${DbTables.transactions})',
-    );
+    final txTableInfo = await db.rawQuery('PRAGMA table_info(${DbTables.transactions})');
     final txCols = txTableInfo.map((c) => c['name'] as String).toSet();
     if (!txCols.contains(DbCols.includeInSpendingAnalysis)) {
       await db.execute(
         'ALTER TABLE ${DbTables.transactions} ADD COLUMN ${DbCols.includeInSpendingAnalysis} INTEGER DEFAULT 1',
       );
-      AppLogger.info(
-        'Added column ${DbCols.includeInSpendingAnalysis} to ${DbTables.transactions}',
-      );
+      AppLogger.info('Added column ${DbCols.includeInSpendingAnalysis} to ${DbTables.transactions}');
     }
 
     // Set Investment category default to 0 (excluded from spending analysis)
@@ -487,10 +450,7 @@ class DatabaseService {
 
   /// Backfills missing category icons and colors based on category names.
   static Future<void> _backfillCategoryIconsAndColors(Database db) async {
-    final categories = await db.query(
-      DbTables.categories,
-      columns: ['id', DbCols.name, DbCols.icon, DbCols.color],
-    );
+    final categories = await db.query(DbTables.categories, columns: ['id', DbCols.name, DbCols.icon, DbCols.color]);
 
     final batch = db.batch();
     var hasUpdates = false;
@@ -508,14 +468,10 @@ class DatabaseService {
       String? newIcon = currentIcon;
       int? newColor = currentColor;
 
-      if (name.contains('food') ||
-          name.contains('dining') ||
-          name.contains('restaurant')) {
+      if (name.contains('food') || name.contains('dining') || name.contains('restaurant')) {
         newIcon ??= IconUtils.iconToString(IconUtils.restaurantIcon);
         newColor ??= ColorUtils.colorToInt(ColorUtils.deepOrangeColor);
-      } else if (name.contains('transport') ||
-          name.contains('commute') ||
-          name.contains('travel')) {
+      } else if (name.contains('transport') || name.contains('commute') || name.contains('travel')) {
         newIcon ??= IconUtils.iconToString(IconUtils.commuteIcon);
         newColor ??= ColorUtils.colorToInt(ColorUtils.blueColor);
       } else if (name.contains('shopping')) {

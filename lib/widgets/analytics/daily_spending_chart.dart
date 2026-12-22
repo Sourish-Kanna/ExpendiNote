@@ -12,12 +12,7 @@ class DailySpendingChart extends StatelessWidget {
   final bool isLoading;
   final String currencySymbol;
 
-  const DailySpendingChart({
-    super.key,
-    required this.points,
-    this.isLoading = false,
-    this.currencySymbol = '₹',
-  });
+  const DailySpendingChart({super.key, required this.points, this.isLoading = false, this.currencySymbol = '₹'});
 
   @override
   Widget build(BuildContext context) {
@@ -33,27 +28,17 @@ class DailySpendingChart extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Daily Spending Activity',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text('Daily Spending Activity', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: AppDimensions.spacingMd),
             if (isLoading)
-              const SizedBox(
-                height: 180,
-                child: Center(child: CircularProgressIndicator()),
-              )
+              const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()))
             else if (points.isEmpty || points.every((p) => p.totalAmount == 0))
               SizedBox(
                 height: 140,
                 child: Center(
                   child: Text(
                     'No daily spending data for this period.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                 ),
               )
@@ -65,15 +50,8 @@ class DailySpendingChart extends StatelessWidget {
     );
   }
 
-  Widget _buildChart(
-    BuildContext context,
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-  ) {
-    final maxVal = points.fold<double>(
-      0.0,
-      (prev, p) => p.totalAmount > prev ? p.totalAmount : prev,
-    );
+  Widget _buildChart(BuildContext context, ColorScheme colorScheme, TextTheme textTheme) {
+    final maxVal = points.fold<double>(0.0, (prev, p) => p.totalAmount > prev ? p.totalAmount : prev);
     final maxY = maxVal > 0 ? maxVal * 1.2 : 100.0;
 
     return SizedBox(
@@ -85,19 +63,13 @@ class DailySpendingChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: maxY / 4,
-            getDrawingHorizontalLine: (value) => FlLine(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (value) =>
+                FlLine(color: colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
-            topTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
-            rightTitles: const AxisTitles(
-              sideTitles: SideTitles(showTitles: false),
-            ),
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -108,9 +80,7 @@ class DailySpendingChart extends StatelessWidget {
                   }
                   return Text(
                     '$currencySymbol${value.toInt()}',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
                   );
                 },
               ),
@@ -132,12 +102,7 @@ class DailySpendingChart extends StatelessWidget {
                   final label = DateFormat('MMM d').format(pt.date);
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      label,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                    child: Text(label, style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant)),
                   );
                 },
               ),
@@ -152,13 +117,9 @@ class DailySpendingChart extends StatelessWidget {
               barRods: [
                 BarChartRodData(
                   toY: pt.totalAmount,
-                  color: isHighlight
-                      ? colorScheme.primary
-                      : colorScheme.outlineVariant.withValues(alpha: 0.3),
+                  color: isHighlight ? colorScheme.primary : colorScheme.outlineVariant.withValues(alpha: 0.3),
                   width: points.length > 20 ? 6 : 12,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(4),
-                  ),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
                 ),
               ],
             );

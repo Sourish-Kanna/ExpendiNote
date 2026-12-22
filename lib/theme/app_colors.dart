@@ -14,9 +14,6 @@ enum AppThemeColor {
   static AppThemeColor get defaultThemeColor => AppThemeColor.blue;
 
   static AppThemeColor fromName(String? name) {
-    return AppThemeColor.values.firstWhere(
-      (c) => c.name == name,
-      orElse: () => defaultThemeColor,
-    );
+    return AppThemeColor.values.firstWhere((c) => c.name == name, orElse: () => defaultThemeColor);
   }
 }

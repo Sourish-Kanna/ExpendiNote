@@ -14,11 +14,7 @@ class CategoryRepository {
 
   static Future<int> createCategory(Category category) async {
     final db = await _dbService.database;
-    final id = await db.insert(
-      DbTables.categories,
-      category.toMap(),
-      conflictAlgorithm: sql.ConflictAlgorithm.replace,
-    );
+    final id = await db.insert(DbTables.categories, category.toMap(), conflictAlgorithm: sql.ConflictAlgorithm.replace);
     AppLogger.info('Created category: ${category.name}, id=$id');
     return id;
   }
@@ -48,41 +44,28 @@ class CategoryRepository {
 
     final db = await _dbService.database;
     await db.transaction((txn) async {
-      await txn.update(
-        DbTables.categories,
-        category.toMap(),
-        where: '${DbCols.id} = ?',
-        whereArgs: [category.id],
-      );
+      await txn.update(DbTables.categories, category.toMap(), where: '${DbCols.id} = ?', whereArgs: [category.id]);
 
       if (applyToExistingTransactions) {
         await txn.update(
           DbTables.transactions,
-          {
-            DbCols.includeInSpendingAnalysis: category.includeInSpendingAnalysis
-                ? 1
-                : 0,
-          },
+          {DbCols.includeInSpendingAnalysis: category.includeInSpendingAnalysis ? 1 : 0},
           where: '${DbCols.categoryId} = ?',
           whereArgs: [category.id],
         );
       }
     });
-    AppLogger.info(
-      'Updated category ID: ${category.id} with applyToExistingTransactions=$applyToExistingTransactions',
-    );
+    AppLogger.info('Updated category ID: ${category.id} with applyToExistingTransactions=$applyToExistingTransactions');
   }
 
-  static Future<List<Category>> getAllCategories({
-    bool includeArchived = false,
-  }) async {
+  static Future<List<Category>> getAllCategories({bool includeArchived = false}) async {
     final db = await _dbService.database;
     final List<Map<String, dynamic>> maps = await db.query(
       DbTables.categories,
       where: includeArchived ? null : '${DbCols.isArchived} = 0',
       orderBy: '${DbCols.isPinned} DESC, ${DbCols.name} COLLATE NOCASE ASC',
     );
-    return maps.map((m) => Category.fromMap(m)).toList();
+    return maps.map(Category.fromMap).toList();
   }
 
   static Future<List<Map<String, dynamic>>> getCategoriesWithStats() async {
@@ -141,12 +124,8 @@ class CategoryRepository {
     final random = Random();
     final icons = IconUtils.getAvailableIcons();
     final colors = ColorUtils.getAvailableColors();
-    final randomIcon = IconUtils.iconToString(
-      icons[random.nextInt(icons.length)],
-    );
-    final randomColor = ColorUtils.colorToInt(
-      colors[random.nextInt(colors.length)],
-    );
+    final randomIcon = IconUtils.iconToString(icons[random.nextInt(icons.length)]);
+    final randomColor = ColorUtils.colorToInt(colors[random.nextInt(colors.length)]);
 
     final newId = await db.insert(DbTables.categories, {
       DbCols.name: name.trim(),
@@ -173,15 +152,9 @@ class CategoryRepository {
       );
 
       // 2. Delete source category
-      await txn.delete(
-        DbTables.categories,
-        where: '${DbCols.id} = ?',
-        whereArgs: [sourceId],
-      );
+      await txn.delete(DbTables.categories, where: '${DbCols.id} = ?', whereArgs: [sourceId]);
     });
-    AppLogger.info(
-      'Merged category sourceId=$sourceId into destinationId=$destinationId',
-    );
+    AppLogger.info('Merged category sourceId=$sourceId into destinationId=$destinationId');
   }
 
   static Future<int> deleteCategory(int id) async {
@@ -197,11 +170,7 @@ class CategoryRepository {
         'Categories cannot be deleted because they may be used by existing transactions. You can rename or merge a category instead.',
       );
     }
-    final rows = await db.delete(
-      DbTables.categories,
-      where: '${DbCols.id} = ?',
-      whereArgs: [id],
-    );
+    final rows = await db.delete(DbTables.categories, where: '${DbCols.id} = ?', whereArgs: [id]);
     AppLogger.info('Deleted category ID: $id');
     return rows;
   }

@@ -10,31 +10,19 @@ void main() {
     test('getWeekStart returns Sunday 00:00:00 for any given day of week', () {
       // Wednesday Oct 15, 2025 -> Sunday Oct 12, 2025
       final wednesday = DateTime(2025, 10, 15, 14, 30);
-      expect(
-        WeeklyDateUtils.getWeekStart(wednesday),
-        DateTime(2025, 10, 12, 0, 0, 0),
-      );
+      expect(WeeklyDateUtils.getWeekStart(wednesday), DateTime(2025, 10, 12, 0, 0, 0));
 
       // Sunday Oct 12, 2025 -> Sunday Oct 12, 2025
       final sundayInput = DateTime(2025, 10, 12, 8, 0);
-      expect(
-        WeeklyDateUtils.getWeekStart(sundayInput),
-        DateTime(2025, 10, 12, 0, 0, 0),
-      );
+      expect(WeeklyDateUtils.getWeekStart(sundayInput), DateTime(2025, 10, 12, 0, 0, 0));
 
       // Saturday Oct 18, 2025 (immediately before Sunday boundary) -> Sunday Oct 12, 2025
       final saturdayInput = DateTime(2025, 10, 18, 23, 59, 59);
-      expect(
-        WeeklyDateUtils.getWeekStart(saturdayInput),
-        DateTime(2025, 10, 12, 0, 0, 0),
-      );
+      expect(WeeklyDateUtils.getWeekStart(saturdayInput), DateTime(2025, 10, 12, 0, 0, 0));
 
       // Sunday Oct 19, 2025 (immediately after Saturday boundary) -> Sunday Oct 19, 2025
       final nextSundayInput = DateTime(2025, 10, 19, 0, 0, 0);
-      expect(
-        WeeklyDateUtils.getWeekStart(nextSundayInput),
-        DateTime(2025, 10, 19, 0, 0, 0),
-      );
+      expect(WeeklyDateUtils.getWeekStart(nextSundayInput), DateTime(2025, 10, 19, 0, 0, 0));
     });
 
     test('getLatestCompletedWeekRange excludes current incomplete week', () {
@@ -48,18 +36,15 @@ void main() {
       expect(range.end, DateTime(2025, 10, 12, 0, 0, 0));
     });
 
-    test(
-      'getLatestCompletedWeekRange on Sunday returns the week that just ended',
-      () {
-        // Reference date: Sunday Oct 12, 2025 at 10:00 AM
-        // Latest completed week: Sun Oct 5 to Sun Oct 12 (exclusive end)
-        final sundayRef = DateTime(2025, 10, 12, 10, 0);
-        final range = WeeklyDateUtils.getLatestCompletedWeekRange(sundayRef);
+    test('getLatestCompletedWeekRange on Sunday returns the week that just ended', () {
+      // Reference date: Sunday Oct 12, 2025 at 10:00 AM
+      // Latest completed week: Sun Oct 5 to Sun Oct 12 (exclusive end)
+      final sundayRef = DateTime(2025, 10, 12, 10, 0);
+      final range = WeeklyDateUtils.getLatestCompletedWeekRange(sundayRef);
 
-        expect(range.start, DateTime(2025, 10, 5, 0, 0, 0));
-        expect(range.end, DateTime(2025, 10, 12, 0, 0, 0));
-      },
-    );
+      expect(range.start, DateTime(2025, 10, 5, 0, 0, 0));
+      expect(range.end, DateTime(2025, 10, 12, 0, 0, 0));
+    });
 
     test('getPreviousCompletedWeekRange returns week immediately preceding latest completed week', () {
       final ref = DateTime(2025, 10, 15, 10, 0);
@@ -123,10 +108,7 @@ void main() {
         ),
       ];
 
-      final report = WeeklySpendingCalculator.generateReport(
-        referenceDate: refDate,
-        eligibleTransactions: txs,
-      );
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: txs);
 
       expect(report.latestWeekTotal, 70.0);
       expect(report.latestWeekTransactionCount, 2);
@@ -136,26 +118,20 @@ void main() {
       expect(report.dailySpending[0].transactionCount, 2);
     });
 
-    test(
-      'Scenario 2 & 3: Days with no transactions & an entirely empty week',
-      () {
-        final report = WeeklySpendingCalculator.generateReport(
-          referenceDate: refDate,
-          eligibleTransactions: [],
-        );
+    test('Scenario 2 & 3: Days with no transactions & an entirely empty week', () {
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: []);
 
-        expect(report.latestWeekTotal, 0.0);
-        expect(report.previousWeekTotal, 0.0);
-        expect(report.latestWeekTransactionCount, 0);
-        expect(report.dailySpending.length, 7);
-        for (final day in report.dailySpending) {
-          expect(day.total, 0.0);
-          expect(day.transactionCount, 0);
-        }
-        expect(report.direction, SpendingDirection.unchanged);
-        expect(report.percentageDifference, 0.0);
-      },
-    );
+      expect(report.latestWeekTotal, 0.0);
+      expect(report.previousWeekTotal, 0.0);
+      expect(report.latestWeekTransactionCount, 0);
+      expect(report.dailySpending.length, 7);
+      for (final day in report.dailySpending) {
+        expect(day.total, 0.0);
+        expect(day.transactionCount, 0);
+      }
+      expect(report.direction, SpendingDirection.unchanged);
+      expect(report.percentageDifference, 0.0);
+    });
 
     test('Scenario 4: Previous week zero spending, latest week > 0 (started from zero)', () {
       final txs = [
@@ -169,19 +145,14 @@ void main() {
         ),
       ];
 
-      final report = WeeklySpendingCalculator.generateReport(
-        referenceDate: refDate,
-        eligibleTransactions: txs,
-      );
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: txs);
 
       expect(report.previousWeekTotal, 0.0);
       expect(report.latestWeekTotal, 100.0);
       expect(report.direction, SpendingDirection.startedFromZero);
       expect(report.percentageDifference, isNull);
 
-      final content = NotificationService.formatWeeklyNotificationContent(
-        report,
-      );
+      final content = NotificationService.formatWeeklyNotificationContent(report);
       expect(content.body, 'You spent ₹100.00 last week.');
     });
 
@@ -191,31 +162,20 @@ void main() {
           id: 1,
           title: 'Shoes',
           amount: 80.0,
-          date: DateTime(
-            2025,
-            10,
-            1,
-            10,
-            0,
-          ), // Wed in previous week (Sep 29 - Oct 6)
+          date: DateTime(2025, 10, 1, 10, 0), // Wed in previous week (Sep 29 - Oct 6)
           categoryId: 2,
           categoryName: 'Shopping',
         ),
       ];
 
-      final report = WeeklySpendingCalculator.generateReport(
-        referenceDate: refDate,
-        eligibleTransactions: txs,
-      );
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: txs);
 
       expect(report.previousWeekTotal, 80.0);
       expect(report.latestWeekTotal, 0.0);
       expect(report.direction, SpendingDirection.decreased);
       expect(report.percentageDifference, -100.0);
 
-      final content = NotificationService.formatWeeklyNotificationContent(
-        report,
-      );
+      final content = NotificationService.formatWeeklyNotificationContent(report);
       expect(content.body, 'No eligible spending recorded for last week.');
     });
 
@@ -249,13 +209,8 @@ void main() {
       expect(reportIncrease.absoluteDifference, 50.0);
       expect(reportIncrease.percentageDifference, 50.0);
 
-      final contentInc = NotificationService.formatWeeklyNotificationContent(
-        reportIncrease,
-      );
-      expect(
-        contentInc.body,
-        'You spent ₹150.00 last week, up 50% from ₹100.00.',
-      );
+      final contentInc = NotificationService.formatWeeklyNotificationContent(reportIncrease);
+      expect(contentInc.body, 'You spent ₹150.00 last week, up 50% from ₹100.00.');
 
       // Case B: Decreased (200 -> 100, -50%)
       final txsDecrease = [
@@ -286,13 +241,8 @@ void main() {
       expect(reportDecrease.absoluteDifference, -100.0);
       expect(reportDecrease.percentageDifference, -50.0);
 
-      final contentDec = NotificationService.formatWeeklyNotificationContent(
-        reportDecrease,
-      );
-      expect(
-        contentDec.body,
-        'You spent ₹100.00 last week, down 50% from ₹200.00.',
-      );
+      final contentDec = NotificationService.formatWeeklyNotificationContent(reportDecrease);
+      expect(contentDec.body, 'You spent ₹100.00 last week, down 50% from ₹200.00.');
     });
 
     test('Scenario 8: Top 3 category breakdown & category comparisons', () {
@@ -331,10 +281,7 @@ void main() {
         ),
       ];
 
-      final report = WeeklySpendingCalculator.generateReport(
-        referenceDate: refDate,
-        eligibleTransactions: txs,
-      );
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: txs);
 
       expect(report.topCategories.length, 3);
       expect(report.topCategories[0].categoryName, 'Food');
@@ -367,18 +314,12 @@ void main() {
         ),
       ];
 
-      final report = WeeklySpendingCalculator.generateReport(
-        referenceDate: refDate,
-        eligibleTransactions: txs,
-      );
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: txs);
 
       expect(report.twelveWeekTrend.length, 12);
       expect(report.twelveWeekTrend.first.totalSpending, 50.0);
       expect(report.twelveWeekTrend.last.totalSpending, 120.0);
-      expect(
-        report.twelveWeekTrend[1].totalSpending,
-        0.0,
-      ); // Zero spending week included
+      expect(report.twelveWeekTrend[1].totalSpending, 0.0); // Zero spending week included
     });
 
     test('Scenario 13: Current incomplete week is excluded', () {
@@ -387,13 +328,7 @@ void main() {
           id: 1,
           title: 'Today spending (Current Week)',
           amount: 500.0,
-          date: DateTime(
-            2025,
-            10,
-            15,
-            11,
-            0,
-          ), // Wed Oct 15 (current incomplete week)
+          date: DateTime(2025, 10, 15, 11, 0), // Wed Oct 15 (current incomplete week)
           categoryId: 1,
           categoryName: 'Food',
         ),
@@ -401,22 +336,13 @@ void main() {
           id: 2,
           title: 'Latest completed week spending',
           amount: 40.0,
-          date: DateTime(
-            2025,
-            10,
-            10,
-            11,
-            0,
-          ), // Fri Oct 10 (latest completed week)
+          date: DateTime(2025, 10, 10, 11, 0), // Fri Oct 10 (latest completed week)
           categoryId: 1,
           categoryName: 'Food',
         ),
       ];
 
-      final report = WeeklySpendingCalculator.generateReport(
-        referenceDate: refDate,
-        eligibleTransactions: txs,
-      );
+      final report = WeeklySpendingCalculator.generateReport(referenceDate: refDate, eligibleTransactions: txs);
 
       expect(report.latestWeekTotal, 40.0);
       expect(report.latestWeekTransactionCount, 1);

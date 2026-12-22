@@ -30,20 +30,11 @@ class SummaryCard extends StatelessWidget {
     this.backgroundColor,
     this.textColor,
     this.borderRadius = AppShapes.radiusExtraLarge,
-    this.padding = const EdgeInsets.symmetric(
-      vertical: AppDimensions.spacingLg,
-      horizontal: AppDimensions.paddingPage,
-    ),
+    this.padding = const EdgeInsets.symmetric(vertical: AppDimensions.spacingLg, horizontal: AppDimensions.paddingPage),
     this.margin,
     this.prominent = false,
-  }) : assert(
-         items.length >= 1 && items.length <= 2,
-         'SummaryCard supports exactly one or two metrics.',
-       ),
-       assert(
-         !prominent || items.length == 1,
-         'Prominent layout supports exactly one metric.',
-       );
+  }) : assert(items.length >= 1 && items.length <= 2, 'SummaryCard supports exactly one or two metrics.'),
+       assert(!prominent || items.length == 1, 'Prominent layout supports exactly one metric.');
 
   @override
   Widget build(BuildContext context) {
@@ -51,42 +42,24 @@ class SummaryCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final cardBgColor =
-        backgroundColor ?? colorScheme.primaryContainer.withValues(alpha: 0.4);
+    final cardBgColor = backgroundColor ?? colorScheme.primaryContainer.withValues(alpha: 0.4);
 
     final defaultTextColor = textColor ?? colorScheme.primary;
 
     final Widget content = prominent
-        ? _buildProminentContent(
-            textTheme: textTheme,
-            defaultTextColor: defaultTextColor,
-          )
-        : IntrinsicHeight(
-            child: Row(
-              children: _buildChildren(
-                colorScheme,
-                textTheme,
-                defaultTextColor,
-              ),
-            ),
-          );
+        ? _buildProminentContent(textTheme: textTheme, defaultTextColor: defaultTextColor)
+        : IntrinsicHeight(child: Row(children: _buildChildren(colorScheme, textTheme, defaultTextColor)));
 
     Widget cardContent = Card(
       elevation: 0,
       margin: EdgeInsets.zero,
       color: cardBgColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(borderRadius)),
       child: Padding(padding: padding, child: content),
     );
 
     if (onTap != null) {
-      cardContent = InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: cardContent,
-      );
+      cardContent = InkWell(onTap: onTap, borderRadius: BorderRadius.circular(borderRadius), child: cardContent);
     }
 
     if (margin != null) {
@@ -96,10 +69,7 @@ class SummaryCard extends StatelessWidget {
     return cardContent;
   }
 
-  Widget _buildProminentContent({
-    required TextTheme textTheme,
-    required Color defaultTextColor,
-  }) {
+  Widget _buildProminentContent({required TextTheme textTheme, required Color defaultTextColor}) {
     final item = items.single;
     final itemTextColor = item.color ?? defaultTextColor;
 
@@ -109,10 +79,7 @@ class SummaryCard extends StatelessWidget {
         Text(
           item.label,
           textAlign: TextAlign.center,
-          style: textTheme.titleMedium?.copyWith(
-            color: itemTextColor,
-            fontWeight: FontWeight.bold,
-          ),
+          style: textTheme.titleMedium?.copyWith(color: itemTextColor, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: AppDimensions.spacingSm),
         Text(
@@ -120,20 +87,13 @@ class SummaryCard extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: textTheme.displayMedium?.copyWith(
-            color: itemTextColor,
-            fontWeight: FontWeight.bold,
-          ),
+          style: textTheme.displayMedium?.copyWith(color: itemTextColor, fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
 
-  List<Widget> _buildChildren(
-    ColorScheme colorScheme,
-    TextTheme textTheme,
-    Color defaultTextColor,
-  ) {
+  List<Widget> _buildChildren(ColorScheme colorScheme, TextTheme textTheme, Color defaultTextColor) {
     final List<Widget> children = [];
 
     for (int i = 0; i < items.length; i++) {
@@ -150,10 +110,7 @@ class SummaryCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.labelLarge?.copyWith(
-                  color: itemTextColor,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: textTheme.labelLarge?.copyWith(color: itemTextColor, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: AppDimensions.spacingXs),
               Text(
@@ -161,10 +118,7 @@ class SummaryCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: itemTextColor,
-                ),
+                style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold, color: itemTextColor),
               ),
             ],
           ),
@@ -172,12 +126,7 @@ class SummaryCard extends StatelessWidget {
       );
 
       if (i < items.length - 1) {
-        children.add(
-          VerticalDivider(
-            color: defaultTextColor.withValues(alpha: 0.2),
-            thickness: 2,
-          ),
-        );
+        children.add(VerticalDivider(color: defaultTextColor.withValues(alpha: 0.2), thickness: 2));
       }
     }
 

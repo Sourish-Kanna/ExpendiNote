@@ -5,10 +5,7 @@ import '../models/transaction.dart';
 enum ExportFormat {
   csv('csv', 'text/csv'),
   json('json', 'application/json'),
-  xlsx(
-    'xlsx',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  ),
+  xlsx('xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
   pdf('pdf', 'application/pdf');
 
   const ExportFormat(this.extension, this.mimeType);
@@ -34,9 +31,7 @@ sealed class ExportDateFilter {
     return ExportDateFilterSelectedMonth._(year, month);
   }
 
-  ({DateTime startDate, DateTime endDate}) getDateRange([
-    DateTime? referenceDate,
-  ]);
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]);
 
   String get filenameKey;
 }
@@ -45,9 +40,7 @@ class ExportDateFilterLast7Days extends ExportDateFilter {
   const ExportDateFilterLast7Days();
 
   @override
-  ({DateTime startDate, DateTime endDate}) getDateRange([
-    DateTime? referenceDate,
-  ]) {
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
     final ref = referenceDate ?? DateTime.now();
     final today = DateTime(ref.year, ref.month, ref.day);
     final startDate = today.subtract(const Duration(days: 6));
@@ -63,9 +56,7 @@ class ExportDateFilterLast30Days extends ExportDateFilter {
   const ExportDateFilterLast30Days();
 
   @override
-  ({DateTime startDate, DateTime endDate}) getDateRange([
-    DateTime? referenceDate,
-  ]) {
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
     final ref = referenceDate ?? DateTime.now();
     final today = DateTime(ref.year, ref.month, ref.day);
     final startDate = today.subtract(const Duration(days: 29));
@@ -81,9 +72,7 @@ class ExportDateFilterLast90Days extends ExportDateFilter {
   const ExportDateFilterLast90Days();
 
   @override
-  ({DateTime startDate, DateTime endDate}) getDateRange([
-    DateTime? referenceDate,
-  ]) {
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
     final ref = referenceDate ?? DateTime.now();
     final today = DateTime(ref.year, ref.month, ref.day);
     final startDate = today.subtract(const Duration(days: 89));
@@ -102,13 +91,9 @@ class ExportDateFilterSelectedMonth extends ExportDateFilter {
   const ExportDateFilterSelectedMonth._(this.year, this.month);
 
   @override
-  ({DateTime startDate, DateTime endDate}) getDateRange([
-    DateTime? referenceDate,
-  ]) {
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
     final startDate = DateTime(year, month, 1);
-    final endDate = month == 12
-        ? DateTime(year + 1, 1, 1)
-        : DateTime(year, month + 1, 1);
+    final endDate = month == 12 ? DateTime(year + 1, 1, 1) : DateTime(year, month + 1, 1);
     return (startDate: startDate, endDate: endDate);
   }
 
@@ -183,8 +168,7 @@ class ExportTransactionMapper {
   }) {
     final range = dateFilter.getDateRange(referenceDate);
     final filtered = transactions.where((t) {
-      return !t.date.isBefore(range.startDate) &&
-          t.date.isBefore(range.endDate);
+      return !t.date.isBefore(range.startDate) && t.date.isBefore(range.endDate);
     }).toList();
 
     return sortTransactions(filtered);

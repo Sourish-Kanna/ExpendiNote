@@ -18,8 +18,7 @@ class CategorySummaryScreen extends StatefulWidget {
 
 class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
   AnalyticsDateRange _selectedRange = AnalyticsDateRange.currentMonth();
-  AnalyticsTransactionFilter _selectedFilter =
-      AnalyticsTransactionFilter.includedOnly;
+  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
   List<CategoryBreakdownItem> _categories = [];
   bool _isLoading = true;
   String? _errorMessage;
@@ -36,10 +35,7 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
       _errorMessage = null;
     });
     try {
-      final transactions = await AnalyticsService.loadTransactions(
-        range: _selectedRange,
-        filter: _selectedFilter,
-      );
+      final transactions = await AnalyticsService.loadTransactions(range: _selectedRange, filter: _selectedFilter);
       final categories = AnalyticsService.calculateCategoryBreakdown(
         transactions: transactions,
         range: _selectedRange,
@@ -65,18 +61,12 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final grandTotal = _categories.fold<double>(
-      0.0,
-      (sum, c) => sum + c.totalAmount,
-    );
+    final grandTotal = _categories.fold<double>(0.0, (sum, c) => sum + c.totalAmount);
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Category Spending',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Category Spending', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -84,10 +74,7 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
           ? Center(
-              child: Text(
-                _errorMessage!,
-                style: TextStyle(color: colorScheme.error),
-              ),
+              child: Text(_errorMessage!, style: TextStyle(color: colorScheme.error)),
             )
           : RefreshIndicator(
               onRefresh: _loadData,
@@ -113,14 +100,9 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                   Card(
                     elevation: 0,
                     color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppShapes.extraLargeRadius,
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: AppShapes.extraLargeRadius),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 20,
-                        horizontal: AppDimensions.paddingPage,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: AppDimensions.paddingPage),
                       child: IntrinsicHeight(
                         child: Row(
                           children: [
@@ -145,10 +127,7 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                                 ],
                               ),
                             ),
-                            VerticalDivider(
-                              color: colorScheme.primary.withValues(alpha: 0.2),
-                              thickness: 2,
-                            ),
+                            VerticalDivider(color: colorScheme.primary.withValues(alpha: 0.2), thickness: 2),
                             Expanded(
                               child: Column(
                                 children: [
@@ -182,39 +161,27 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                             padding: const EdgeInsets.all(40),
                             child: Text(
                               'No category data for this period.',
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: colorScheme.outline,
-                              ),
+                              style: textTheme.bodyLarge?.copyWith(color: colorScheme.outline),
                             ),
                           ),
                         )
                       : Column(
                           children: _categories.map((cat) {
-                            final catColor = ColorUtils.fromInt(
-                              cat.categoryColor,
-                            );
-                            final catIcon = IconUtils.fromString(
-                              cat.categoryIcon,
-                            );
+                            final catColor = ColorUtils.fromInt(cat.categoryColor);
+                            final catIcon = IconUtils.fromString(cat.categoryIcon);
 
                             return Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppDimensions.spacingSm,
-                              ),
+                              padding: const EdgeInsets.only(bottom: AppDimensions.spacingSm),
                               child: Card(
                                 elevation: 0,
                                 color: catColor.withValues(alpha: 0.12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: AppShapes.mediumRadius,
-                                ),
+                                shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                                 child: InkWell(
                                   onTap: () async {
                                     await Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => HistoryScreen(
-                                          filterCategory: cat.categoryName,
-                                        ),
+                                        builder: (context) => HistoryScreen(filterCategory: cat.categoryName),
                                       ),
                                     );
                                     _loadData();
@@ -223,88 +190,59 @@ class _CategorySummaryScreenState extends State<CategorySummaryScreen> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
                                             Container(
-                                              padding: const EdgeInsets.all(
-                                                AppDimensions.spacingSm,
-                                              ),
+                                              padding: const EdgeInsets.all(AppDimensions.spacingSm),
                                               decoration: BoxDecoration(
-                                                color: catColor.withValues(
-                                                  alpha: 0.2,
-                                                ),
-                                                borderRadius:
-                                                    AppShapes.smallRadius,
+                                                color: catColor.withValues(alpha: 0.2),
+                                                borderRadius: AppShapes.smallRadius,
                                               ),
-                                              child: Icon(
-                                                catIcon,
-                                                color: catColor,
-                                                size: 20,
-                                              ),
+                                              child: Icon(catIcon, color: catColor, size: 20),
                                             ),
-                                            const SizedBox(
-                                              width: AppDimensions.spacingMd,
-                                            ),
+                                            const SizedBox(width: AppDimensions.spacingMd),
                                             Expanded(
                                               child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
                                                     cat.categoryName,
-                                                    style: textTheme.titleMedium
-                                                        ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          color: colorScheme
-                                                              .onSurface,
-                                                        ),
+                                                    style: textTheme.titleMedium?.copyWith(
+                                                      fontWeight: FontWeight.bold,
+                                                      color: colorScheme.onSurface,
+                                                    ),
                                                   ),
                                                   Text(
                                                     '${cat.percentageOfTotal.toStringAsFixed(1)}% of total • ${cat.transactionCount} txs',
-                                                    style: textTheme.bodySmall
-                                                        ?.copyWith(
-                                                          color: colorScheme
-                                                              .onSurfaceVariant,
-                                                        ),
+                                                    style: textTheme.bodySmall?.copyWith(
+                                                      color: colorScheme.onSurfaceVariant,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
                                             ),
                                             Text(
                                               '₹${cat.totalAmount.toStringAsFixed(2)}',
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                    color:
-                                                        colorScheme.onSurface,
-                                                  ),
+                                              style: textTheme.titleMedium?.copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                color: colorScheme.onSurface,
+                                              ),
                                             ),
                                           ],
                                         ),
                                         const SizedBox(height: 8),
                                         Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               'Avg: ₹${cat.averageTransactionAmount.toStringAsFixed(2)}',
-                                              style: textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
+                                              style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                                             ),
                                             Text(
                                               'Min: ₹${cat.minTransactionAmount.toStringAsFixed(0)} • Max: ₹${cat.maxTransactionAmount.toStringAsFixed(0)}',
-                                              style: textTheme.bodySmall
-                                                  ?.copyWith(
-                                                    color: colorScheme
-                                                        .onSurfaceVariant,
-                                                  ),
+                                              style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                                             ),
                                           ],
                                         ),

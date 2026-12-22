@@ -9,11 +9,7 @@ class WeekdayWeekendCard extends StatelessWidget {
   final WeekdayWeekendComparison comparison;
   final String currencySymbol;
 
-  const WeekdayWeekendCard({
-    super.key,
-    required this.comparison,
-    this.currencySymbol = '₹',
-  });
+  const WeekdayWeekendCard({super.key, required this.comparison, this.currencySymbol = '₹'});
 
   @override
   Widget build(BuildContext context) {
@@ -29,17 +25,11 @@ class WeekdayWeekendCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Weekday vs Weekend Spending',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text('Weekday vs Weekend Spending', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: AppDimensions.spacingMd),
             LayoutBuilder(
               builder: (context, constraints) {
-                final colWidth =
-                    (constraints.maxWidth - AppDimensions.spacingMd) / 2;
+                final colWidth = (constraints.maxWidth - AppDimensions.spacingMd) / 2;
                 return Row(
                   children: [
                     SizedBox(
@@ -91,10 +81,7 @@ class WeekdayWeekendCard extends StatelessWidget {
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: AppShapes.mediumRadius,
-      ),
+      decoration: BoxDecoration(color: colorScheme.surface, borderRadius: AppShapes.mediumRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -102,10 +89,7 @@ class WeekdayWeekendCard extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: colorScheme.primary,
-            ),
+            style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.primary),
           ),
           const SizedBox(height: 6),
           Text(
@@ -119,18 +103,14 @@ class WeekdayWeekendCard extends StatelessWidget {
             '${percentage.toStringAsFixed(1)}% • $count txs',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
           Text(
             'Avg: ${_formatAmount(avgPerDay)}/d',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),

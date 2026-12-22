@@ -30,8 +30,8 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
     setState(() => _isLoading = true);
     final allSpendings = await TransactionRepository.getAllTransactions();
 
-    Map<String, List<txmodel.Transaction>> grouped = {};
-    for (var s in allSpendings) {
+    final Map<String, List<txmodel.Transaction>> grouped = {};
+    for (final s in allSpendings) {
       final monthStr = DateFormat('yyyy-MM').format(s.date);
       if (!grouped.containsKey(monthStr)) {
         grouped[monthStr] = [];
@@ -50,9 +50,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
   }
 
   double _calculateMonthlyTotal(List<txmodel.Transaction> spendings) {
-    return spendings
-        .where((s) => s.includeInSpendingAnalysis)
-        .fold(0.0, (sum, item) => sum + item.amount);
+    return spendings.where((s) => s.includeInSpendingAnalysis).fold(0.0, (sum, item) => sum + item.amount);
   }
 
   @override
@@ -69,10 +67,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Monthly Summary',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Monthly Summary', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -83,17 +78,11 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.calendar_month,
-                    size: 64,
-                    color: colorScheme.outline,
-                  ),
+                  Icon(Icons.calendar_month, size: 64, color: colorScheme.outline),
                   const SizedBox(height: AppDimensions.spacingMd),
                   Text(
                     'No monthly spending history found.',
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.outline,
-                    ),
+                    style: textTheme.bodyLarge?.copyWith(color: colorScheme.outline),
                   ),
                 ],
               ),
@@ -104,19 +93,11 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: AppDimensions.spacingMd,
-                    ),
+                    padding: const EdgeInsets.only(bottom: AppDimensions.spacingMd),
                     child: SummaryCard(
                       items: [
-                        MetricItem(
-                          label: 'Total Analyzed',
-                          value: '₹${grandTotal.toStringAsFixed(0)}',
-                        ),
-                        MetricItem(
-                          label: 'Months Count',
-                          value: '${_sortedMonths.length}',
-                        ),
+                        MetricItem(label: 'Total Analyzed', value: '₹${grandTotal.toStringAsFixed(0)}'),
+                        MetricItem(label: 'Months Count', value: '${_sortedMonths.length}'),
                       ],
                     ),
                   );
@@ -129,17 +110,11 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                 final filterMonthStr = DateFormat('MMM yyyy').format(date);
 
                 return Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: AppDimensions.spacingSm,
-                  ),
+                  padding: const EdgeInsets.only(bottom: AppDimensions.spacingSm),
                   child: Card(
                     elevation: 0,
-                    color: colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.3,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppShapes.mediumRadius,
-                    ),
+                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                    shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                     child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: AppDimensions.paddingPage,
@@ -151,11 +126,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                           color: colorScheme.primary.withValues(alpha: 0.15),
                           borderRadius: AppShapes.smallRadius,
                         ),
-                        child: Icon(
-                          Icons.calendar_month,
-                          color: colorScheme.primary,
-                          size: 20,
-                        ),
+                        child: Icon(Icons.calendar_month, color: colorScheme.primary, size: 20),
                       ),
                       title: Text(
                         DateFormat('MMMM yyyy').format(date),
@@ -166,9 +137,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                       ),
                       subtitle: Text(
                         '${spendings.length} entries',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -187,10 +156,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                       onTap: () async {
                         await Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                HistoryScreen(filterMonth: filterMonthStr),
-                          ),
+                          MaterialPageRoute(builder: (context) => HistoryScreen(filterMonth: filterMonthStr)),
                         );
                         _loadMonthlySummary();
                       },

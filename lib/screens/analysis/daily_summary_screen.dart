@@ -21,8 +21,7 @@ class DailySummaryScreen extends StatefulWidget {
 
 class _DailySummaryScreenState extends State<DailySummaryScreen> {
   AnalyticsDateRange _selectedRange = AnalyticsDateRange.currentMonth();
-  AnalyticsTransactionFilter _selectedFilter =
-      AnalyticsTransactionFilter.includedOnly;
+  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
   List<txmodel.Transaction> _spendings = [];
   List<DailySpendingPoint> _dailySpending = [];
   bool _isLoading = true;
@@ -47,10 +46,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
       _errorMessage = null;
     });
     try {
-      final transactions = await AnalyticsService.loadTransactions(
-        range: _selectedRange,
-        filter: _selectedFilter,
-      );
+      final transactions = await AnalyticsService.loadTransactions(range: _selectedRange, filter: _selectedFilter);
       final dailyPoints = AnalyticsService.calculateDailySpending(
         transactions: transactions,
         range: _selectedRange,
@@ -77,21 +73,13 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final totalSpend = _spendings.fold<double>(
-      0.0,
-      (sum, item) => sum + item.amount,
-    );
-    final activeDaysCount = _dailySpending
-        .where((p) => p.transactionCount > 0)
-        .length;
+    final totalSpend = _spendings.fold<double>(0.0, (sum, item) => sum + item.amount);
+    final activeDaysCount = _dailySpending.where((p) => p.transactionCount > 0).length;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Daily Summary',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Daily Summary', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -99,10 +87,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
           ? Center(
-              child: Text(
-                _errorMessage!,
-                style: TextStyle(color: colorScheme.error),
-              ),
+              child: Text(_errorMessage!, style: TextStyle(color: colorScheme.error)),
             )
           : RefreshIndicator(
               onRefresh: _loadSummary,
@@ -128,14 +113,9 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                   Card(
                     elevation: 0,
                     color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppShapes.extraLargeRadius,
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: AppShapes.extraLargeRadius),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 20,
-                        horizontal: AppDimensions.paddingPage,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: AppDimensions.paddingPage),
                       child: IntrinsicHeight(
                         child: Row(
                           children: [
@@ -160,10 +140,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                                 ],
                               ),
                             ),
-                            VerticalDivider(
-                              color: colorScheme.primary.withValues(alpha: 0.2),
-                              thickness: 2,
-                            ),
+                            VerticalDivider(color: colorScheme.primary.withValues(alpha: 0.2), thickness: 2),
                             Expanded(
                               child: Column(
                                 children: [
@@ -201,34 +178,22 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                     final catIcon = IconUtils.fromString(tx.categoryIcon);
 
                     return Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimensions.spacingSm,
-                      ),
+                      padding: const EdgeInsets.only(bottom: AppDimensions.spacingSm),
                       child: Card(
                         elevation: 0,
                         color: catColor.withValues(alpha: 0.12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppShapes.mediumRadius,
-                        ),
+                        shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                         child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
-                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                           onTap: () async {
                             await Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    HistoryScreen(filterDate: dateStr),
-                              ),
+                              MaterialPageRoute(builder: (context) => HistoryScreen(filterDate: dateStr)),
                             );
                             _loadSummary();
                           },
                           leading: Container(
-                            padding: const EdgeInsets.all(
-                              AppDimensions.spacingSm,
-                            ),
+                            padding: const EdgeInsets.all(AppDimensions.spacingSm),
                             decoration: BoxDecoration(
                               color: catColor.withValues(alpha: 0.2),
                               borderRadius: AppShapes.smallRadius,
@@ -244,9 +209,7 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                           ),
                           subtitle: Text(
                             '${tx.categoryName ?? 'Other'} • ${DateFormat('MMM dd, yyyy').format(tx.date)}',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                           ),
                           trailing: Text(
                             '₹${tx.amount.toStringAsFixed(2)}',

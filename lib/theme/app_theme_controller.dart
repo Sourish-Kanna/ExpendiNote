@@ -21,25 +21,17 @@ class AppThemeController extends ChangeNotifier {
   Future<void> _loadSettings() async {
     final modeStr = await SettingsRepository.get('theme_mode');
     if (modeStr != null) {
-      _themeMode = ThemeMode.values.firstWhere(
-        (m) => m.name == modeStr,
-        orElse: () => ThemeMode.system,
-      );
+      _themeMode = ThemeMode.values.firstWhere((m) => m.name == modeStr, orElse: () => ThemeMode.system);
     }
 
-    final customThemePref = await SettingsRepository.get(
-      'custom_theme_enabled',
-    );
+    final customThemePref = await SettingsRepository.get('custom_theme_enabled');
     if (customThemePref == null) {
       // If no preference is saved, check if device supports dynamic colors
       final corePalette = await DynamicColorPlugin.getCorePalette();
       // If no dynamic color support, default to enabling custom theme
       _customThemeEnabled = (corePalette == null);
       // Persist the default choice
-      await SettingsRepository.setBool(
-        'custom_theme_enabled',
-        _customThemeEnabled,
-      );
+      await SettingsRepository.setBool('custom_theme_enabled', _customThemeEnabled);
     } else {
       _customThemeEnabled = customThemePref.toLowerCase() == 'true';
     }

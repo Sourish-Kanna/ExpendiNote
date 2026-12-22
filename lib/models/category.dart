@@ -56,9 +56,7 @@ class Category {
       color: map[DbCols.color] as int?,
       isPinned: map[DbCols.isPinned] == 1 || map[DbCols.isPinned] == true,
       isArchived: map[DbCols.isArchived] == 1 || map[DbCols.isArchived] == true,
-      includeInSpendingAnalysis: rawInclude == null
-          ? true
-          : (rawInclude == 1 || rawInclude == true),
+      includeInSpendingAnalysis: rawInclude == null ? true : (rawInclude == 1 || rawInclude == true),
       createdAt: parseDate(map[DbCols.createdAt]),
     );
   }
@@ -80,8 +78,7 @@ class Category {
       color: color ?? this.color,
       isPinned: isPinned ?? this.isPinned,
       isArchived: isArchived ?? this.isArchived,
-      includeInSpendingAnalysis:
-          includeInSpendingAnalysis ?? this.includeInSpendingAnalysis,
+      includeInSpendingAnalysis: includeInSpendingAnalysis ?? this.includeInSpendingAnalysis,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -102,15 +99,6 @@ class Category {
 
   @override
   int get hashCode {
-    return Object.hash(
-      id,
-      name,
-      icon,
-      color,
-      isPinned,
-      isArchived,
-      includeInSpendingAnalysis,
-      createdAt,
-    );
+    return Object.hash(id, name, icon, color, isPinned, isArchived, includeInSpendingAnalysis, createdAt);
   }
 }

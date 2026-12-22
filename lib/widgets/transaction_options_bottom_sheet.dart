@@ -15,8 +15,7 @@ Future<TransactionOption?> showTransactionOptionsBottomSheet({
   final result = await showModalBottomSheet<TransactionOption>(
     context: context,
     showDragHandle: true,
-    builder: (context) =>
-        TransactionOptionsBottomSheet(transaction: transaction),
+    builder: (context) => TransactionOptionsBottomSheet(transaction: transaction),
   );
   HapticFeedback.lightImpact();
   return result;
@@ -47,10 +46,7 @@ class TransactionOptionsBottomSheet extends StatelessWidget {
               ),
               child: Text(
                 transaction.title,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
-                ),
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -60,10 +56,7 @@ class TransactionOptionsBottomSheet extends StatelessWidget {
               leading: const Icon(Icons.edit),
               title: Text(
                 'Edit',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w500),
               ),
               onTap: () {
                 Navigator.pop(context, TransactionOption.edit);
@@ -73,10 +66,7 @@ class TransactionOptionsBottomSheet extends StatelessWidget {
               leading: Icon(Icons.delete, color: colorScheme.error),
               title: Text(
                 'Delete',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.error,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: textTheme.bodyLarge?.copyWith(color: colorScheme.error, fontWeight: FontWeight.w500),
               ),
               onTap: () {
                 Navigator.pop(context, TransactionOption.delete);

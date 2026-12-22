@@ -14,9 +14,7 @@ void main() {
   }
 
   group('SummaryCard Widget Tests', () {
-    testWidgets('renders supplied single metric label and value correctly', (
-      tester,
-    ) async {
+    testWidgets('renders supplied single metric label and value correctly', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           SummaryCard(
@@ -30,31 +28,26 @@ void main() {
       expect(find.byType(VerticalDivider), findsNothing);
     });
 
-    testWidgets(
-      'renders multiple metrics (two) in side-by-side layout with divider',
-      (tester) async {
-        await tester.pumpWidget(
-          buildTestableWidget(
-            SummaryCard(
-              items: const [
-                MetricItem(label: 'Today', value: '₹250'),
-                MetricItem(label: 'This Month', value: '₹5,000'),
-              ],
-            ),
+    testWidgets('renders multiple metrics (two) in side-by-side layout with divider', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          SummaryCard(
+            items: const [
+              MetricItem(label: 'Today', value: '₹250'),
+              MetricItem(label: 'This Month', value: '₹5,000'),
+            ],
           ),
-        );
+        ),
+      );
 
-        expect(find.text('Today'), findsOneWidget);
-        expect(find.text('₹250'), findsOneWidget);
-        expect(find.text('This Month'), findsOneWidget);
-        expect(find.text('₹5,000'), findsOneWidget);
-        expect(find.byType(VerticalDivider), findsOneWidget);
-      },
-    );
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('₹250'), findsOneWidget);
+      expect(find.text('This Month'), findsOneWidget);
+      expect(find.text('₹5,000'), findsOneWidget);
+      expect(find.byType(VerticalDivider), findsOneWidget);
+    });
 
-    testWidgets('renders prominent layout correctly with single metric', (
-      tester,
-    ) async {
+    testWidgets('renders prominent layout correctly with single metric', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           SummaryCard(
@@ -73,104 +66,84 @@ void main() {
       expect(valueText.overflow, equals(TextOverflow.ellipsis));
     });
 
-    testWidgets(
-      'enforces constructor assertions for item length and prominent layout',
-      (tester) async {
-        // Zero metrics fails constructor assertion
-        expect(
-          () => SummaryCard(items: const []),
-          throwsA(isA<AssertionError>()),
-        );
+    testWidgets('enforces constructor assertions for item length and prominent layout', (tester) async {
+      // Zero metrics fails constructor assertion
+      expect(() => SummaryCard(items: const []), throwsA(isA<AssertionError>()));
 
-        // Three metrics fails constructor assertion
-        expect(
-          () => SummaryCard(
+      // Three metrics fails constructor assertion
+      expect(
+        () => SummaryCard(
+          items: const [
+            MetricItem(label: '1', value: '1'),
+            MetricItem(label: '2', value: '2'),
+            MetricItem(label: '3', value: '3'),
+          ],
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+
+      // Prominent layout with multiple metrics fails constructor assertion
+      expect(
+        () => SummaryCard(
+          prominent: true,
+          items: const [
+            MetricItem(label: '1', value: '1'),
+            MetricItem(label: '2', value: '2'),
+          ],
+        ),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
+    testWidgets('handles long label and value without layout overflow in non-prominent layout', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          SummaryCard(
             items: const [
-              MetricItem(label: '1', value: '1'),
-              MetricItem(label: '2', value: '2'),
-              MetricItem(label: '3', value: '3'),
+              MetricItem(
+                label: 'Extremely Long Metric Label That May Overflow',
+                value: '₹999,999,999,999,999.99 Extra Long Value',
+              ),
+              MetricItem(label: 'Normal', value: '₹200'),
             ],
           ),
-          throwsA(isA<AssertionError>()),
-        );
+        ),
+      );
 
-        // Prominent layout with multiple metrics fails constructor assertion
-        expect(
-          () => SummaryCard(
+      expect(tester.takeException(), isNull);
+
+      final labelWidget = tester.widget<Text>(find.text('Extremely Long Metric Label That May Overflow'));
+      expect(labelWidget.maxLines, equals(1));
+      expect(labelWidget.overflow, equals(TextOverflow.ellipsis));
+
+      final valueWidget = tester.widget<Text>(find.text('₹999,999,999,999,999.99 Extra Long Value'));
+      expect(valueWidget.maxLines, equals(1));
+      expect(valueWidget.overflow, equals(TextOverflow.ellipsis));
+    });
+
+    testWidgets('handles long value with ellipsis without overflow in prominent layout', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          SummaryCard(
             prominent: true,
             items: const [
-              MetricItem(label: '1', value: '1'),
-              MetricItem(label: '2', value: '2'),
+              MetricItem(
+                label: 'Very Long Prominent Metric Label Title',
+                value: '₹999,999,999,999,999.99 Extra Long Value',
+              ),
             ],
           ),
-          throwsA(isA<AssertionError>()),
-        );
-      },
-    );
+        ),
+      );
 
-    testWidgets(
-      'handles long label and value without layout overflow in non-prominent layout',
-      (tester) async {
-        await tester.pumpWidget(
-          buildTestableWidget(
-            SummaryCard(
-              items: const [
-                MetricItem(
-                  label: 'Extremely Long Metric Label That May Overflow',
-                  value: '₹999,999,999,999,999.99 Extra Long Value',
-                ),
-                MetricItem(label: 'Normal', value: '₹200'),
-              ],
-            ),
-          ),
-        );
+      expect(tester.takeException(), isNull);
 
-        expect(tester.takeException(), isNull);
+      final valueWidget = tester.widget<Text>(find.text('₹999,999,999,999,999.99 Extra Long Value'));
+      expect(valueWidget.maxLines, equals(1));
+      expect(valueWidget.overflow, equals(TextOverflow.ellipsis));
+    });
 
-        final labelWidget = tester.widget<Text>(
-          find.text('Extremely Long Metric Label That May Overflow'),
-        );
-        expect(labelWidget.maxLines, equals(1));
-        expect(labelWidget.overflow, equals(TextOverflow.ellipsis));
-
-        final valueWidget = tester.widget<Text>(
-          find.text('₹999,999,999,999,999.99 Extra Long Value'),
-        );
-        expect(valueWidget.maxLines, equals(1));
-        expect(valueWidget.overflow, equals(TextOverflow.ellipsis));
-      },
-    );
-
-    testWidgets(
-      'handles long value with ellipsis without overflow in prominent layout',
-      (tester) async {
-        await tester.pumpWidget(
-          buildTestableWidget(
-            SummaryCard(
-              prominent: true,
-              items: const [
-                MetricItem(
-                  label: 'Very Long Prominent Metric Label Title',
-                  value: '₹999,999,999,999,999.99 Extra Long Value',
-                ),
-              ],
-            ),
-          ),
-        );
-
-        expect(tester.takeException(), isNull);
-
-        final valueWidget = tester.widget<Text>(
-          find.text('₹999,999,999,999,999.99 Extra Long Value'),
-        );
-        expect(valueWidget.maxLines, equals(1));
-        expect(valueWidget.overflow, equals(TextOverflow.ellipsis));
-      },
-    );
-
-    testWidgets('triggers onTap callback when tapped when onTap is provided', (
-      tester,
-    ) async {
+    testWidgets('triggers onTap callback when tapped when onTap is provided', (tester) async {
       bool tapped = false;
 
       await tester.pumpWidget(
@@ -192,9 +165,7 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('renders without InkWell when onTap callback is null', (
-      tester,
-    ) async {
+    testWidgets('renders without InkWell when onTap callback is null', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           SummaryCard(
@@ -212,31 +183,22 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-      'applies custom background and item text colors when provided',
-      (tester) async {
-        await tester.pumpWidget(
-          buildTestableWidget(
-            SummaryCard(
-              backgroundColor: Colors.red,
-              textColor: Colors.blue,
-              items: const [
-                MetricItem(
-                  label: 'Custom Item',
-                  value: '100',
-                  color: Colors.green,
-                ),
-              ],
-            ),
+    testWidgets('applies custom background and item text colors when provided', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          SummaryCard(
+            backgroundColor: Colors.red,
+            textColor: Colors.blue,
+            items: const [MetricItem(label: 'Custom Item', value: '100', color: Colors.green)],
           ),
-        );
+        ),
+      );
 
-        final cardWidget = tester.widget<Card>(find.byType(Card));
-        expect(cardWidget.color, equals(Colors.red));
+      final cardWidget = tester.widget<Card>(find.byType(Card));
+      expect(cardWidget.color, equals(Colors.red));
 
-        final textWidget = tester.widget<Text>(find.text('Custom Item'));
-        expect(textWidget.style?.color, equals(Colors.green));
-      },
-    );
+      final textWidget = tester.widget<Text>(find.text('Custom Item'));
+      expect(textWidget.style?.color, equals(Colors.green));
+    });
   });
 }

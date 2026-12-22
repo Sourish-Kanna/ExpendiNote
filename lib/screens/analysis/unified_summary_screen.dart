@@ -31,8 +31,7 @@ class UnifiedSummaryScreen extends StatefulWidget {
 class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   List<txmodel.Transaction> _allSpendings = [];
   AnalyticsDateRange _selectedRange = AnalyticsDateRange.currentMonth();
-  AnalyticsTransactionFilter _selectedFilter =
-      AnalyticsTransactionFilter.includedOnly;
+  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
   SpendingOverviewMetrics? _overview;
   List<CategoryBreakdownItem> _categoryBreakdown = const [];
   List<MonthlyTrendPoint> _monthlyTrends = const [];
@@ -60,10 +59,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
       _errorMessage = null;
     });
     try {
-      final data = await AnalyticsService.loadTransactions(
-        range: _selectedRange,
-        filter: _selectedFilter,
-      );
+      final data = await AnalyticsService.loadTransactions(range: _selectedRange, filter: _selectedFilter);
       if (!mounted) return;
       final overview = AnalyticsService.calculateOverviewMetrics(
         transactions: data,
@@ -121,10 +117,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Analysis',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Analysis', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -137,17 +130,9 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      _errorMessage!,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: colorScheme.error,
-                      ),
-                    ),
+                    Text(_errorMessage!, style: textTheme.bodyLarge?.copyWith(color: colorScheme.error)),
                     const SizedBox(height: AppDimensions.spacingMd),
-                    FilledButton(
-                      onPressed: _loadData,
-                      child: const Text('Retry'),
-                    ),
+                    FilledButton(onPressed: _loadData, child: const Text('Retry')),
                   ],
                 ),
               ),
@@ -155,10 +140,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
           : RefreshIndicator(
               onRefresh: _loadData,
               child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 children: [
                   AnalyticsDateRangeSelector(
                     selectedRange: _selectedRange,
@@ -181,14 +163,9 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   Card(
                     elevation: 0,
                     color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppShapes.extraLargeRadius,
-                    ),
+                    shape: RoundedRectangleBorder(borderRadius: AppShapes.extraLargeRadius),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 24,
-                        horizontal: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                       child: Column(
                         children: [
                           Row(
@@ -221,12 +198,8 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                               Container(
                                 height: 40,
                                 width: 1,
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.2,
-                                ),
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
+                                color: colorScheme.primary.withValues(alpha: 0.2),
+                                margin: const EdgeInsets.symmetric(horizontal: 12),
                               ),
                               Expanded(
                                 child: Column(
@@ -255,8 +228,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                               ),
                             ],
                           ),
-                          if (overview != null &&
-                              overview.transactionCount > 0) ...[
+                          if (overview != null && overview.transactionCount > 0) ...[
                             const SizedBox(height: AppDimensions.spacingMd),
                             Wrap(
                               spacing: AppDimensions.spacingMd,
@@ -265,24 +237,20 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                               children: [
                                 _MetricChip(
                                   label: 'Avg / Tx',
-                                  value:
-                                      '₹${overview.averageTransactionAmount.toStringAsFixed(2)}',
+                                  value: '₹${overview.averageTransactionAmount.toStringAsFixed(2)}',
                                 ),
                                 _MetricChip(
                                   label: 'Min',
-                                  value:
-                                      '₹${overview.minTransactionAmount.toStringAsFixed(2)}',
+                                  value: '₹${overview.minTransactionAmount.toStringAsFixed(2)}',
                                 ),
                                 _MetricChip(
                                   label: 'Max',
-                                  value:
-                                      '₹${overview.maxTransactionAmount.toStringAsFixed(2)}',
+                                  value: '₹${overview.maxTransactionAmount.toStringAsFixed(2)}',
                                 ),
                                 if (overview.totalDays > 0)
                                   _MetricChip(
                                     label: 'Avg / Day',
-                                    value:
-                                        '₹${overview.averagePerDay.toStringAsFixed(2)}',
+                                    value: '₹${overview.averagePerDay.toStringAsFixed(2)}',
                                   ),
                               ],
                             ),
@@ -296,34 +264,23 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   if (_insights.isNotEmpty) ...[
                     Card(
                       elevation: 0,
-                      color: colorScheme.surfaceContainerHighest.withValues(
-                        alpha: 0.3,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppShapes.largeRadius,
-                      ),
+                      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                      shape: RoundedRectangleBorder(borderRadius: AppShapes.largeRadius),
                       child: Padding(
-                        padding: const EdgeInsets.all(
-                          AppDimensions.paddingPage,
-                        ),
+                        padding: const EdgeInsets.all(AppDimensions.paddingPage),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                Icon(
-                                  Icons.lightbulb_outline_rounded,
-                                  color: colorScheme.primary,
-                                ),
+                                Icon(Icons.lightbulb_outline_rounded, color: colorScheme.primary),
                                 const SizedBox(width: AppDimensions.spacingSm),
                                 Expanded(
                                   child: Text(
                                     'Spending Insights',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -331,24 +288,16 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                             const SizedBox(height: AppDimensions.spacingMd),
                             ..._insights.map(
                               (insight) => Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppDimensions.spacingSm,
-                                ),
+                                padding: const EdgeInsets.only(bottom: AppDimensions.spacingSm),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      Icons.arrow_right_rounded,
-                                      color: colorScheme.primary,
-                                      size: 20,
-                                    ),
+                                    Icon(Icons.arrow_right_rounded, color: colorScheme.primary, size: 20),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
                                         insight.message,
-                                        style: textTheme.bodyMedium?.copyWith(
-                                          color: colorScheme.onSurface,
-                                        ),
+                                        style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
                                       ),
                                     ),
                                   ],
@@ -369,13 +318,10 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => HistoryScreen(
-                            filterMonth: DateFormat('MMM yyyy')
-                                .format(DateTime(pt.year, pt.month, 1)),
+                            filterMonth: DateFormat('MMM yyyy').format(DateTime(pt.year, pt.month, 1)),
                             dateRange: AnalyticsDateRange.custom(
                               startInclusive: pt.rangeStart,
-                              endInclusive: pt.rangeEndExclusive.subtract(
-                                const Duration(days: 1),
-                              ),
+                              endInclusive: pt.rangeEndExclusive.subtract(const Duration(days: 1)),
                             ),
                             transactionFilter: _selectedFilter,
                           ),
@@ -432,22 +378,14 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     color: colorScheme.surfaceContainerLow,
                     shape: AppShapes.mediumShape,
                     child: ListTile(
-                      leading: Icon(
-                        Icons.filter_list_rounded,
-                        color: colorScheme.primary,
-                      ),
+                      leading: Icon(Icons.filter_list_rounded, color: colorScheme.primary),
                       title: const Text('Small Expense Analyzer'),
-                      subtitle: const Text(
-                        'Analyze qualifying small transactions & thresholds',
-                      ),
+                      subtitle: const Text('Analyze qualifying small transactions & thresholds'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
                         await Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const SmallExpenseAnalyzerScreen(),
-                          ),
+                          MaterialPageRoute(builder: (context) => const SmallExpenseAnalyzerScreen()),
                         );
                         _loadData();
                       },
@@ -460,21 +398,14 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     color: colorScheme.surfaceContainerLow,
                     shape: AppShapes.mediumShape,
                     child: ListTile(
-                      leading: Icon(
-                        Icons.bar_chart_rounded,
-                        color: colorScheme.primary,
-                      ),
+                      leading: Icon(Icons.bar_chart_rounded, color: colorScheme.primary),
                       title: const Text('Weekly Report'),
-                      subtitle: const Text(
-                        'Completed weeks, category trends & 12-week history',
-                      ),
+                      subtitle: const Text('Completed weeks, category trends & 12-week history'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
                         await Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) => const WeeklyReportScreen(),
-                          ),
+                          MaterialPageRoute(builder: (context) => const WeeklyReportScreen()),
                         );
                         _loadData();
                       },
@@ -485,9 +416,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   _buildSectionHeader(context, 'Categories', () async {
                     await Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const CategorySummaryScreen(),
-                      ),
+                      MaterialPageRoute(builder: (context) => const CategorySummaryScreen()),
                     );
                     _loadData();
                   }),
@@ -497,9 +426,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   _buildSectionHeader(context, 'Monthly Trends', () async {
                     await Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const MonthlySummaryScreen(),
-                      ),
+                      MaterialPageRoute(builder: (context) => const MonthlySummaryScreen()),
                     );
                     _loadData();
                   }),
@@ -507,12 +434,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   const SizedBox(height: 24),
 
                   _buildSectionHeader(context, 'Daily Activity', () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const DailySummaryScreen(),
-                      ),
-                    );
+                    await Navigator.push(context, MaterialPageRoute(builder: (context) => const DailySummaryScreen()));
                     _loadData();
                   }),
                   _buildDailyOverview(colorScheme, textTheme),
@@ -523,11 +445,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
     );
   }
 
-  Widget _buildSectionHeader(
-    BuildContext context,
-    String title,
-    VoidCallback onSeeAll,
-  ) {
+  Widget _buildSectionHeader(BuildContext context, String title, VoidCallback onSeeAll) {
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
@@ -540,9 +458,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           TextButton(
@@ -550,12 +466,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'See all',
-                  style: textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text('See all', style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(width: 4),
                 const Icon(Icons.arrow_forward, size: 16),
               ],
@@ -567,8 +478,8 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   }
 
   Widget _buildCategoryOverview(ColorScheme colorScheme, TextTheme textTheme) {
-    Map<int, _CategorySummary> categoryStats = {};
-    for (var s in _allSpendings) {
+    final Map<int, _CategorySummary> categoryStats = {};
+    for (final s in _allSpendings) {
       final id = s.categoryId ?? -1;
       if (!categoryStats.containsKey(id)) {
         categoryStats[id] = _CategorySummary(
@@ -580,29 +491,19 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
       }
       categoryStats[id]!.total += s.amount;
     }
-    final sorted = categoryStats.entries.toList()
-      ..sort((a, b) => b.value.total.compareTo(a.value.total));
+    final sorted = categoryStats.entries.toList()..sort((a, b) => b.value.total.compareTo(a.value.total));
     final top3 = sorted.take(3).toList();
 
     if (top3.isEmpty) {
-      return _buildEmptySection(
-        textTheme,
-        colorScheme,
-        'No categories recorded.',
-      );
+      return _buildEmptySection(textTheme, colorScheme, 'No categories recorded.');
     }
 
-    final totalCategorySpending = categoryStats.values.fold(
-      0.0,
-      (sum, c) => sum + c.total,
-    );
+    final totalCategorySpending = categoryStats.values.fold(0.0, (sum, c) => sum + c.total);
 
     return Column(
       children: top3.map((entry) {
         final stat = entry.value;
-        final percentage = totalCategorySpending > 0
-            ? (stat.total / totalCategorySpending) * 100
-            : 0.0;
+        final percentage = totalCategorySpending > 0 ? (stat.total / totalCategorySpending) * 100 : 0.0;
         final catColor = ColorUtils.fromInt(stat.color);
         final catIcon = IconUtils.fromString(stat.icon);
 
@@ -616,10 +517,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
               onTap: () async {
                 final result = await Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        HistoryScreen(filterCategory: stat.name),
-                  ),
+                  MaterialPageRoute(builder: (context) => HistoryScreen(filterCategory: stat.name)),
                 );
                 if (result == true) {
                   _loadData();
@@ -634,14 +532,14 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     Row(
                       children: [
                         Container(
-                          padding: EdgeInsets.all(AppDimensions.spacingSm),
+                          padding: const EdgeInsets.all(AppDimensions.spacingSm),
                           decoration: BoxDecoration(
                             color: catColor.withValues(alpha: 0.2),
                             borderRadius: AppShapes.smallRadius,
                           ),
                           child: Icon(catIcon, color: catColor, size: 20),
                         ),
-                        SizedBox(width: AppDimensions.spacingMd),
+                        const SizedBox(width: AppDimensions.spacingMd),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -659,9 +557,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                                 '${percentage.toStringAsFixed(1)}% of total',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
+                                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
                               ),
                             ],
                           ),
@@ -700,14 +596,13 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   }
 
   Widget _buildMonthlyOverview(ColorScheme colorScheme, TextTheme textTheme) {
-    Map<String, List<txmodel.Transaction>> monthlyGroups = {};
-    for (var s in _allSpendings) {
+    final Map<String, List<txmodel.Transaction>> monthlyGroups = {};
+    for (final s in _allSpendings) {
       if (!s.includeInSpendingAnalysis) continue;
       final month = DateFormat('MMM yyyy').format(s.date);
       monthlyGroups.putIfAbsent(month, () => []).add(s);
     }
-    final sortedMonths = monthlyGroups.keys.toList()
-      ..sort((a, b) => _compareMonths(b, a));
+    final sortedMonths = monthlyGroups.keys.toList()..sort((a, b) => _compareMonths(b, a));
     final topMonths = sortedMonths.take(3).toList();
 
     if (topMonths.isEmpty) {
@@ -725,16 +620,11 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
             color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
             shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 4,
-              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               onTap: () async {
                 final result = await Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => HistoryScreen(filterMonth: monthKey),
-                  ),
+                  MaterialPageRoute(builder: (context) => HistoryScreen(filterMonth: monthKey)),
                 );
                 if (result == true) {
                   _loadData();
@@ -742,33 +632,24 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 }
               },
               leading: Container(
-                padding: EdgeInsets.all(AppDimensions.spacingSm),
+                padding: const EdgeInsets.all(AppDimensions.spacingSm),
                 decoration: BoxDecoration(
                   color: colorScheme.primary.withValues(alpha: 0.15),
                   borderRadius: AppShapes.smallRadius,
                 ),
-                child: Icon(
-                  Icons.calendar_month,
-                  color: colorScheme.primary,
-                  size: 20,
-                ),
+                child: Icon(Icons.calendar_month, color: colorScheme.primary, size: 20),
               ),
               title: Text(
                 monthKey,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onSurface),
               ),
               subtitle: Text(
                 '${spendings.length} ${spendings.length == 1 ? 'entry' : 'entries'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
               trailing: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 150),
@@ -780,10 +661,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                         '₹${total.toStringAsFixed(0)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.primary,
-                        ),
+                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.primary),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -799,14 +677,13 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
   }
 
   Widget _buildDailyOverview(ColorScheme colorScheme, TextTheme textTheme) {
-    Map<String, List<txmodel.Transaction>> dailyGroups = {};
-    for (var s in _allSpendings) {
+    final Map<String, List<txmodel.Transaction>> dailyGroups = {};
+    for (final s in _allSpendings) {
       if (!s.includeInSpendingAnalysis) continue;
       final day = DateFormat('yyyy-MM-dd').format(s.date);
       dailyGroups.putIfAbsent(day, () => []).add(s);
     }
-    final sortedDates = dailyGroups.keys.toList()
-      ..sort((a, b) => b.compareTo(a));
+    final sortedDates = dailyGroups.keys.toList()..sort((a, b) => b.compareTo(a));
     final top3Dates = sortedDates.take(3).toList();
 
     if (top3Dates.isEmpty) {
@@ -816,13 +693,9 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
     return Column(
       children: top3Dates.map((dateStr) {
         final spendings = dailyGroups[dateStr]!;
-        final dailyTotal = spendings.fold(
-          0.0,
-          (sum, item) => sum + item.amount,
-        );
+        final dailyTotal = spendings.fold(0.0, (sum, item) => sum + item.amount);
         final date = DateTime.parse(dateStr);
-        final isToday =
-            DateFormat('yyyy-MM-dd').format(DateTime.now()) == dateStr;
+        final isToday = DateFormat('yyyy-MM-dd').format(DateTime.now()) == dateStr;
 
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -833,21 +706,14 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 : colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
             shape: RoundedRectangleBorder(
               borderRadius: AppShapes.mediumRadius,
-              side: isToday
-                  ? BorderSide(color: colorScheme.primary, width: 1.5)
-                  : BorderSide.none,
+              side: isToday ? BorderSide(color: colorScheme.primary, width: 1.5) : BorderSide.none,
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 4,
-              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               onTap: () async {
                 final result = await Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => HistoryScreen(filterDate: dateStr),
-                  ),
+                  MaterialPageRoute(builder: (context) => HistoryScreen(filterDate: dateStr)),
                 );
                 if (result == true) {
                   _loadData();
@@ -855,35 +721,24 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                 }
               },
               leading: Container(
-                padding: EdgeInsets.all(AppDimensions.spacingSm),
+                padding: const EdgeInsets.all(AppDimensions.spacingSm),
                 decoration: BoxDecoration(
                   color: colorScheme.primary.withValues(alpha: 0.15),
                   borderRadius: AppShapes.smallRadius,
                 ),
-                child: Icon(
-                  Icons.calendar_today,
-                  color: colorScheme.primary,
-                  size: 20,
-                ),
+                child: Icon(Icons.calendar_today, color: colorScheme.primary, size: 20),
               ),
               title: Text(
-                isToday
-                    ? 'Today • ${DateFormat('MMM dd').format(date)}'
-                    : DateFormat('EEEE, MMM dd').format(date),
+                isToday ? 'Today • ${DateFormat('MMM dd').format(date)}' : DateFormat('EEEE, MMM dd').format(date),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onSurface),
               ),
               subtitle: Text(
                 '${spendings.length} ${spendings.length == 1 ? 'item' : 'items'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
               trailing: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 150),
@@ -897,9 +752,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: isToday
-                              ? colorScheme.primary
-                              : colorScheme.onSurface,
+                          color: isToday ? colorScheme.primary : colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -915,17 +768,10 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
     );
   }
 
-  Widget _buildEmptySection(
-    TextTheme textTheme,
-    ColorScheme colorScheme,
-    String message,
-  ) {
+  Widget _buildEmptySection(TextTheme textTheme, ColorScheme colorScheme, String message) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        message,
-        style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-      ),
+      child: Text(message, style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline)),
     );
   }
 
@@ -941,12 +787,7 @@ class _CategorySummary {
   final int? color;
   double total;
 
-  _CategorySummary({
-    required this.name,
-    this.icon,
-    this.color,
-    required this.total,
-  });
+  _CategorySummary({required this.name, this.icon, this.color, required this.total});
 }
 
 class _MetricChip extends StatelessWidget {
@@ -962,14 +803,8 @@ class _MetricChip extends StatelessWidget {
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 110),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.spacingSm,
-        vertical: AppDimensions.spacingXs,
-      ),
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.7),
-        borderRadius: AppShapes.smallRadius,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spacingSm, vertical: AppDimensions.spacingXs),
+      decoration: BoxDecoration(color: colorScheme.surface.withValues(alpha: 0.7), borderRadius: AppShapes.smallRadius),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -977,9 +812,7 @@ class _MetricChip extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -987,10 +820,7 @@ class _MetricChip extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurface,
-              ),
+              style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
             ),
           ),
         ],

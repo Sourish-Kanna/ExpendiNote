@@ -28,9 +28,7 @@ class BackupService {
   /// Builds the Export Version 1 backup map structure
   /// from current database contents.
   Future<Map<String, dynamic>> buildBackupData() async {
-    final categories = await CategoryRepository.getAllCategories(
-      includeArchived: true,
-    );
+    final categories = await CategoryRepository.getAllCategories(includeArchived: true);
     final transactions = await TransactionRepository.getAllTransactions();
 
     final db = await DatabaseService.instance.database;
@@ -46,8 +44,7 @@ class BackupService {
         'color': map[DbCols.color],
         'is_pinned': map[DbCols.isPinned] == 1,
         'is_archived': map[DbCols.isArchived] == 1,
-        'include_in_spending_analysis':
-            map[DbCols.includeInSpendingAnalysis] == 1,
+        'include_in_spending_analysis': map[DbCols.includeInSpendingAnalysis] == 1,
         'created_at': map[DbCols.createdAt],
       };
     }).toList();
@@ -75,11 +72,7 @@ class BackupService {
       'export_version': ExportConstants.currentExportVersion,
       'app_version': await AppConstants.getAppVersion(),
       'exported_at': DateTime.now().toUtc().toIso8601String(),
-      'data': {
-        'categories': categoriesJson,
-        'transactions': transactionsJson,
-        'settings': settingsJson,
-      },
+      'data': {'categories': categoriesJson, 'transactions': transactionsJson, 'settings': settingsJson},
     };
   }
 
@@ -96,10 +89,7 @@ class BackupService {
     final dateStamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
     final fileName = 'expendinote_backup_$dateStamp.json';
 
-    final savedLocation = await FileExportHelper.saveToDownloads(
-      fileName,
-      jsonString,
-    );
+    final savedLocation = await FileExportHelper.saveToDownloads(fileName, jsonString);
 
     AppLogger.info('JSON backup created at $savedLocation');
 

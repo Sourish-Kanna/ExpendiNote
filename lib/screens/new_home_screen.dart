@@ -56,25 +56,15 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
     if (_launchHandledThisSession) return;
     _launchHandledThisSession = true;
 
-    final currentCount =
-        await SettingsRepository.getInt(SettingsRepository.launchCountKey) ?? 0;
+    final currentCount = await SettingsRepository.getInt(SettingsRepository.launchCountKey) ?? 0;
     final newCount = currentCount + 1;
-    await SettingsRepository.set(
-      SettingsRepository.launchCountKey,
-      newCount.toString(),
-    );
+    await SettingsRepository.set(SettingsRepository.launchCountKey, newCount.toString());
 
     if (newCount == 1 && mounted) {
       setState(() => _showWelcomeBanner = true);
-      AppSnackBar.show(
-        context,
-        message: 'Long-press a transaction for more options.',
-      );
+      AppSnackBar.show(context, message: 'Long-press a transaction for more options.');
     } else if (newCount <= 5 && mounted) {
-      AppSnackBar.show(
-        context,
-        message: 'Long-press a transaction for more options.',
-      );
+      AppSnackBar.show(context, message: 'Long-press a transaction for more options.');
     }
   }
 
@@ -95,19 +85,11 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
     final monthStr = DateFormat('yyyy-MM').format(now);
 
     final todayTotal = data
-        .where(
-          (s) =>
-              s.includeInSpendingAnalysis &&
-              DateFormat('yyyy-MM-dd').format(s.date) == todayStr,
-        )
+        .where((s) => s.includeInSpendingAnalysis && DateFormat('yyyy-MM-dd').format(s.date) == todayStr)
         .fold(0.0, (sum, item) => sum + item.amount);
 
     final monthlyTotal = data
-        .where(
-          (s) =>
-              s.includeInSpendingAnalysis &&
-              DateFormat('yyyy-MM').format(s.date) == monthStr,
-        )
+        .where((s) => s.includeInSpendingAnalysis && DateFormat('yyyy-MM').format(s.date) == monthStr)
         .fold(0.0, (sum, item) => sum + item.amount);
 
     if (!mounted) return;
@@ -122,18 +104,12 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
   void _navigateToAnalysis() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) =>
-            UnifiedSummaryScreen(refreshNotifier: _refreshNotifier),
-      ),
+      MaterialPageRoute(builder: (context) => UnifiedSummaryScreen(refreshNotifier: _refreshNotifier)),
     );
   }
 
   void _navigateToDailySummary() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const HistoryScreen()),
-    ).then((_) {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => const HistoryScreen())).then((_) {
       _refreshNotifier.value++;
     });
   }
@@ -147,10 +123,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Expendi Note',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Expendi Note', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         centerTitle: false,
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
@@ -158,12 +131,9 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
           IconButton(
             icon: const Icon(Icons.category),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const CategoryManagementScreen(),
-                ),
-              ).then((_) {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const CategoryManagementScreen())).then((
+                _,
+              ) {
                 _refreshNotifier.value++;
               });
             },
@@ -171,10 +141,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              ).then((_) {
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const SettingsScreen())).then((_) {
                 _refreshNotifier.value++;
               });
             },
@@ -186,11 +153,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
               child: Column(
                 mainAxisAlignment: .center,
                 crossAxisAlignment: .center,
-                children: [
-                  CircularProgressIndicator(),
-                  Text("Your Spending"),
-                  Text("are Loading..."),
-                ],
+                children: [CircularProgressIndicator(), Text('Your Spending'), Text('are Loading...')],
               ),
             )
           : RefreshIndicator(
@@ -200,34 +163,20 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                   if (_showWelcomeBanner)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: Card(
                           elevation: 0,
-                          color: colorScheme.primaryContainer.withValues(
-                            alpha: 0.5,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: AppShapes.mediumRadius,
-                          ),
+                          color: colorScheme.primaryContainer.withValues(alpha: 0.5),
+                          shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
                           child: Padding(
-                            padding: const EdgeInsets.all(
-                              AppDimensions.paddingPage,
-                            ),
+                            padding: const EdgeInsets.all(AppDimensions.paddingPage),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Icon(
-                                      Icons.waving_hand_rounded,
-                                      color: colorScheme.primary,
-                                    ),
-                                    const SizedBox(
-                                      width: AppDimensions.spacingSm,
-                                    ),
+                                    Icon(Icons.waving_hand_rounded, color: colorScheme.primary),
+                                    const SizedBox(width: AppDimensions.spacingSm),
                                     Expanded(
                                       child: Text(
                                         'Welcome to ExpendiNote!',
@@ -241,9 +190,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.close, size: 20),
-                                      onPressed: () => setState(
-                                        () => _showWelcomeBanner = false,
-                                      ),
+                                      onPressed: () => setState(() => _showWelcomeBanner = false),
                                       tooltip: 'Dismiss',
                                     ),
                                   ],
@@ -255,9 +202,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                                   '• Tap the Analytics card for charts & insights.\n'
                                   '• Use the search bar above to find expenses.\n'
                                   '• Tap the top-right icons for Categories & Settings (CSV/PDF Export & Backup).',
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                                  style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
                                 ),
                               ],
                             ),
@@ -269,27 +214,17 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                   // Search Bar
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: SearchBar(
                         hintText: 'Search Expense',
                         readOnly: true,
                         trailing: const [Icon(Icons.search)],
                         elevation: WidgetStateProperty.all(0),
                         backgroundColor: WidgetStateProperty.all(
-                          colorScheme.surfaceContainerHighest.withValues(
-                            alpha: 0.5,
-                          ),
+                          colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                         ),
                         onTap: () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const SearchScreen(),
-                            ),
-                          );
+                          await Navigator.push(context, MaterialPageRoute(builder: (context) => const SearchScreen()));
                           _refreshNotifier.value++;
                         },
                       ),
@@ -299,20 +234,12 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                   // Analysis Header
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       child: InkWell(
                         onTap: _navigateToAnalysis,
                         child: Row(
                           children: [
-                            Text(
-                              'Analysis',
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            Text('Analysis', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                             const SizedBox(width: 8),
                             const Icon(Icons.arrow_forward, size: 20),
                           ],
@@ -328,14 +255,8 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                       child: SummaryCard(
                         onTap: _navigateToAnalysis,
                         items: [
-                          MetricItem(
-                            label: 'Today',
-                            value: '₹${_todayTotal.toStringAsFixed(2)}',
-                          ),
-                          MetricItem(
-                            label: 'This Month',
-                            value: '₹${_monthlyTotal.toStringAsFixed(2)}',
-                          ),
+                          MetricItem(label: 'Today', value: '₹${_todayTotal.toStringAsFixed(2)}'),
+                          MetricItem(label: 'This Month', value: '₹${_monthlyTotal.toStringAsFixed(2)}'),
                         ],
                       ),
                     ),
@@ -344,20 +265,12 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                   // Recent Activity Header
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                       child: InkWell(
                         onTap: _navigateToDailySummary,
                         child: Row(
                           children: [
-                            Text(
-                              'Recent Activity',
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            Text('Recent Activity', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                             const SizedBox(width: 8),
                             const Icon(Icons.arrow_forward, size: 20),
                           ],
@@ -368,17 +281,11 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
 
                   // Activity List
                   _recentSpendings.isEmpty
-                      ? SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _buildEmptyState(colorScheme),
-                        )
+                      ? SliverFillRemaining(hasScrollBody: false, child: _buildEmptyState(colorScheme))
                       : SliverPadding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate((
-                              context,
-                              index,
-                            ) {
+                            delegate: SliverChildBuilderDelegate((context, index) {
                               final spending = _recentSpendings[index];
                               return TransactionCard(
                                 transaction: spending,
@@ -386,33 +293,24 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
                                   await Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          SpendingDetailScreen(
-                                            transaction: spending,
-                                          ),
+                                      builder: (context) => SpendingDetailScreen(transaction: spending),
                                     ),
                                   );
                                   _refreshNotifier.value++;
                                 },
                                 onLongPress: () async {
                                   final navigator = Navigator.of(context);
-                                  final action =
-                                      await showTransactionOptionsBottomSheet(
-                                        context: context,
-                                        transaction: spending,
-                                      );
+                                  final action = await showTransactionOptionsBottomSheet(
+                                    context: context,
+                                    transaction: spending,
+                                  );
                                   if (!mounted || action == null) return;
                                   if (action == TransactionOption.edit) {
                                     await navigator.push(
-                                      MaterialPageRoute(
-                                        builder: (_) => AddSpendingScreen(
-                                          transaction: spending,
-                                        ),
-                                      ),
+                                      MaterialPageRoute(builder: (_) => AddSpendingScreen(transaction: spending)),
                                     );
                                     _refreshNotifier.value++;
-                                  } else if (action ==
-                                      TransactionOption.delete) {
+                                  } else if (action == TransactionOption.delete) {
                                     _confirmDelete(spending);
                                   }
                                 },
@@ -449,9 +347,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
             onPressed: () async {
               final result = await Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const AddSpendingScreen(),
-                ),
+                MaterialPageRoute(builder: (context) => const AddSpendingScreen()),
               );
               if (result == true) {
                 _refreshNotifier.value++;
@@ -484,20 +380,14 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
         title: const Text('Delete Spending?'),
         content: const Text('Are you sure you want to delete this entry?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
               Navigator.pop(context);
               await TransactionRepository.deleteTransaction(spending.id!);
               _refreshNotifier.value++;
             },
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),

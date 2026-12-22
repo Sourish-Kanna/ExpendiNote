@@ -36,23 +36,14 @@ class AppTheme {
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          shape: AppShapes.mediumShape,
-        ),
+        style: ElevatedButton.styleFrom(elevation: 0, shape: AppShapes.mediumShape),
       ),
 
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(shape: AppShapes.mediumShape),
-      ),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: AppShapes.mediumShape)),
 
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(shape: AppShapes.mediumShape),
-      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: AppShapes.mediumShape)),
 
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(shape: AppShapes.mediumShape),
-      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: AppShapes.mediumShape)),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -72,10 +63,8 @@ class AppTheme {
 
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppShapes.radiusExtraLarge),
-          ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppShapes.radiusExtraLarge)),
         ),
       ),
 
@@ -83,22 +72,13 @@ class AppTheme {
         indicatorColor: scheme.secondaryContainer,
         backgroundColor: scheme.surface,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w600
-                : FontWeight.w500,
-          ),
+          (states) => TextStyle(fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500),
         ),
       ),
 
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: AppShapes.mediumShape,
-      ),
+      snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: AppShapes.mediumShape),
 
-      dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant.withValues(alpha: 0.5),
-      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant.withValues(alpha: 0.5)),
 
       listTileTheme: ListTileThemeData(shape: AppShapes.mediumShape),
 

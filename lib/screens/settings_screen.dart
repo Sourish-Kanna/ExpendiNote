@@ -27,12 +27,7 @@ typedef ExportTransactionLoader = Future<List<txmodel.Transaction>> Function();
 typedef ExportShareHandler = Future<ShareResult> Function(ShareParams params);
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({
-    super.key,
-    this.exportService,
-    this.loadTransactions,
-    this.shareHandler,
-  });
+  const SettingsScreen({super.key, this.exportService, this.loadTransactions, this.shareHandler});
 
   final ExportService? exportService;
   final ExportTransactionLoader? loadTransactions;
@@ -44,8 +39,7 @@ class SettingsScreen extends StatefulWidget {
 
 enum _ExportDatePreset { last7Days, last30Days, last90Days, specificMonth }
 
-class _SettingsScreenState extends State<SettingsScreen>
-    with WidgetsBindingObserver {
+class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool _weeklyNotificationsEnabled = true;
   bool _isLoadingNotificationSetting = true;
   bool _isUpdatingNotificationSetting = false;
@@ -79,10 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       _ExportDatePreset.last7Days => const ExportDateFilter.last7Days(),
       _ExportDatePreset.last30Days => const ExportDateFilter.last30Days(),
       _ExportDatePreset.last90Days => const ExportDateFilter.last90Days(),
-      _ExportDatePreset.specificMonth => ExportDateFilter.selectedMonth(
-        _selectedMonth.year,
-        _selectedMonth.month,
-      ),
+      _ExportDatePreset.specificMonth => ExportDateFilter.selectedMonth(_selectedMonth.year, _selectedMonth.month),
     };
   }
 
@@ -124,10 +115,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         _isLoadingNotificationSetting = false;
       });
 
-      AppSnackBar.show(
-        context,
-        message: 'Could not load notification preference: $e',
-      );
+      AppSnackBar.show(context, message: 'Could not load notification preference: $e');
     }
   }
 
@@ -163,9 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       if (!enabled) {
         await SettingsRepository.setWeeklyNotificationsEnabled(enabled: false);
 
-        await NotificationService.instance.synchronizeWeeklyNotifications(
-          enabled: false,
-        );
+        await NotificationService.instance.synchronizeWeeklyNotifications(enabled: false);
 
         if (!mounted) return;
 
@@ -187,8 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen>
 
       // Ensure the Android channel exists before checking its status.
       // Existing disabled channels must be enabled by the user in Android.
-      final systemEnabled = await NotificationService.instance
-          .canSendNotifications();
+      final systemEnabled = await NotificationService.instance.canSendNotifications();
 
       if (!systemEnabled) {
         await _showNotificationSettingsDialog();
@@ -198,10 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       await _enableWeeklyNotifications();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.show(
-          context,
-          message: 'Could not update notification setting: $e',
-        );
+        AppSnackBar.show(context, message: 'Could not update notification setting: $e');
       }
     } finally {
       if (mounted) {
@@ -258,33 +240,22 @@ class _SettingsScreenState extends State<SettingsScreen>
 
       if (!permissionGranted.isGranted && !permissionGranted.isProvisional) {
         if (!mounted) return;
-        AppSnackBar.show(
-          context,
-          message: 'Notification permission is still disabled.',
-        );
+        AppSnackBar.show(context, message: 'Notification permission is still disabled.');
         return;
       }
 
-      final systemEnabled = await NotificationService.instance
-          .canSendNotifications();
+      final systemEnabled = await NotificationService.instance.canSendNotifications();
 
       if (!systemEnabled) {
         if (!mounted) return;
-        AppSnackBar.show(
-          context,
-          message:
-              'Enable the Weekly Spending Reports channel in Android settings.',
-        );
+        AppSnackBar.show(context, message: 'Enable the Weekly Spending Reports channel in Android settings.');
         return;
       }
 
       await _enableWeeklyNotifications();
     } catch (e) {
       if (mounted) {
-        AppSnackBar.show(
-          context,
-          message: 'Could not verify notification settings: $e',
-        );
+        AppSnackBar.show(context, message: 'Could not verify notification settings: $e');
       }
     } finally {
       if (mounted) {
@@ -296,9 +267,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Future<void> _enableWeeklyNotifications() async {
-    await NotificationService.instance.synchronizeWeeklyNotifications(
-      enabled: true,
-    );
+    await NotificationService.instance.synchronizeWeeklyNotifications(enabled: true);
 
     await SettingsRepository.setWeeklyNotificationsEnabled(enabled: true);
 
@@ -321,10 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: Text(
-          'Settings',
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        title: Text('Settings', style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         backgroundColor: colorScheme.surface,
         scrolledUnderElevation: 0,
       ),
@@ -344,28 +310,19 @@ class _SettingsScreenState extends State<SettingsScreen>
                   title: const Text('Theme Mode'),
                   subtitle: Text(_getThemeModeName(themeController.themeMode)),
                   onTap: () => _showThemeModeDialog(context, themeController),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 SwitchListTile(
                   secondary: const Icon(Icons.palette),
                   title: const Text('Use Custom Theme'),
                   subtitle: const Text('Override system or dynamic colors'),
                   value: themeController.customThemeEnabled,
-                  onChanged: (value) =>
-                      themeController.setCustomThemeEnabled(value),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                  onChanged: themeController.setCustomThemeEnabled,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
               ],
@@ -379,16 +336,11 @@ class _SettingsScreenState extends State<SettingsScreen>
             child: Card(
               elevation: 0,
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
               child: AbsorbPointer(
                 absorbing: !themeController.customThemeEnabled,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 20,
-                    horizontal: 16,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                   child: Column(
                     children: [
                       Wrap(
@@ -396,13 +348,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                         spacing: 12,
                         runSpacing: 12,
                         children: AppThemeColor.values.map((themeColor) {
-                          final isSelected =
-                              themeController.selectedThemeColor == themeColor;
+                          final isSelected = themeController.selectedThemeColor == themeColor;
                           return Tooltip(
                             message: themeColor.name,
                             child: InkWell(
-                              onTap: () => themeController
-                                  .setSelectedThemeColor(themeColor),
+                              onTap: () => themeController.setSelectedThemeColor(themeColor),
                               borderRadius: BorderRadius.circular(24),
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
@@ -410,9 +360,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: isSelected
-                                        ? colorScheme.primary
-                                        : Colors.transparent,
+                                    color: isSelected ? colorScheme.primary : Colors.transparent,
                                     width: 3,
                                   ),
                                 ),
@@ -422,12 +370,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   child: isSelected
                                       ? Icon(
                                           Icons.check,
-                                          color:
-                                              themeColor.seed
-                                                      .computeLuminance() >
-                                                  0.5
-                                              ? Colors.black
-                                              : Colors.white,
+                                          color: themeColor.seed.computeLuminance() > 0.5 ? Colors.black : Colors.white,
                                         )
                                       : null,
                                 ),
@@ -441,9 +384,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
                             'Enable "Use Custom Theme" to change color',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.outline,
-                            ),
+                            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                           ),
                         ),
                     ],
@@ -470,32 +411,19 @@ class _SettingsScreenState extends State<SettingsScreen>
                         : 'Get a spending summary every Sunday at 10:00 AM',
                   ),
                   value: _weeklyNotificationsEnabled,
-                  onChanged:
-                      _isLoadingNotificationSetting ||
-                          _isUpdatingNotificationSetting
+                  onChanged: _isLoadingNotificationSetting || _isUpdatingNotificationSetting
                       ? null
                       : _updateNotificationSetting,
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.category),
                   title: const Text('Categories'),
                   subtitle: const Text('Manage your spending categories'),
                   trailing: const Icon(Icons.chevron_right),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppShapes.largeRadius,
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: AppShapes.largeRadius),
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const CategoryManagementScreen(),
-                      ),
-                    );
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const CategoryManagementScreen()));
                   },
                 ),
               ],
@@ -516,27 +444,17 @@ class _SettingsScreenState extends State<SettingsScreen>
                   subtitle: const Text('Create and share a JSON backup file'),
                   onTap: () => _backupData(context),
                   shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(AppShapes.radiusLarge),
-                    ),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppShapes.radiusLarge)),
                   ),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.restore),
                   title: const Text('Restore Data'),
                   subtitle: const Text('Restore data from a JSON backup file'),
                   onTap: () => _restoreData(context),
                 ),
-                Divider(
-                  height: 1,
-                  indent: 56,
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-                ),
+                Divider(height: 1, indent: 56, color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 Padding(
                   padding: const EdgeInsets.all(AppDimensions.paddingCard),
                   child: _buildTransactionExportControls(context),
@@ -564,16 +482,9 @@ class _SettingsScreenState extends State<SettingsScreen>
               onLongPress: () {
                 HapticFeedback.mediumImpact();
                 final packageName = AppConstants.packageName;
-                AppSnackBar.show(
-                  context,
-                  message: 'Package name: $packageName',
-                );
+                AppSnackBar.show(context, message: 'Package name: $packageName');
               },
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(AppShapes.radiusLarge),
-                ),
-              ),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppShapes.radiusLarge))),
             ),
           ),
           const SizedBox(height: 40),
@@ -587,11 +498,8 @@ class _SettingsScreenState extends State<SettingsScreen>
       padding: const EdgeInsets.only(left: 8, bottom: 12, top: 8),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.2,
-        ),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, letterSpacing: 1.2),
       ),
     );
   }
@@ -603,18 +511,11 @@ class _SettingsScreenState extends State<SettingsScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Export Transactions',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text('Export Transactions', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: AppDimensions.spacingXs),
         Text(
           'Choose a file format and date range.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: AppDimensions.spacingMd),
         DropdownButtonFormField<ExportFormat>(
@@ -622,12 +523,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           initialValue: _selectedExportFormat,
           decoration: const InputDecoration(labelText: 'Format'),
           items: ExportFormat.values
-              .map(
-                (format) => DropdownMenuItem(
-                  value: format,
-                  child: Text(format.name.toUpperCase()),
-                ),
-              )
+              .map((format) => DropdownMenuItem(value: format, child: Text(format.name.toUpperCase())))
               .toList(),
           onChanged: _isExportInProgress
               ? null
@@ -643,12 +539,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           initialValue: _selectedDatePreset,
           decoration: const InputDecoration(labelText: 'Date range'),
           items: _exportDatePresets
-              .map(
-                (preset) => DropdownMenuItem(
-                  value: preset,
-                  child: Text(_datePresetLabel(preset)),
-                ),
-              )
+              .map((preset) => DropdownMenuItem(value: preset, child: Text(_datePresetLabel(preset))))
               .toList(),
           onChanged: _isExportInProgress
               ? null
@@ -669,10 +560,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         ],
         if (_isExportInProgress) ...[
           const SizedBox(height: AppDimensions.spacingMd),
-          LinearProgressIndicator(
-            key: const ValueKey('settings_export_progress'),
-            color: colorScheme.primary,
-          ),
+          LinearProgressIndicator(key: const ValueKey('settings_export_progress'), color: colorScheme.primary),
           const SizedBox(height: AppDimensions.spacingSm),
           Text(
             _exportProgressLabel ?? 'Preparing export...',
@@ -686,9 +574,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             Expanded(
               child: FilledButton.icon(
                 key: const ValueKey('settings_export_save'),
-                onPressed: _isExportInProgress
-                    ? null
-                    : () => _runExport(share: false),
+                onPressed: _isExportInProgress ? null : () => _runExport(share: false),
                 icon: const Icon(Icons.download),
                 label: const Text('Save'),
               ),
@@ -697,9 +583,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             Expanded(
               child: OutlinedButton.icon(
                 key: const ValueKey('settings_export_share'),
-                onPressed: _isExportInProgress
-                    ? null
-                    : () => _runExport(share: true),
+                onPressed: _isExportInProgress ? null : () => _runExport(share: true),
                 icon: const Icon(Icons.share),
                 label: const Text('Share'),
               ),
@@ -734,23 +618,17 @@ class _SettingsScreenState extends State<SettingsScreen>
     final referenceDate = DateTime.now();
     setState(() {
       _isExportInProgress = true;
-      _exportProgressLabel = share
-          ? 'Preparing file to share...'
-          : 'Saving file...';
+      _exportProgressLabel = share ? 'Preparing file to share...' : 'Saving file...';
     });
 
     try {
-      final transactions =
-          await (widget.loadTransactions?.call() ??
-              TransactionRepository.getAllTransactions());
+      final transactions = await (widget.loadTransactions?.call() ?? TransactionRepository.getAllTransactions());
       final matchingTransactions = ExportTransactionMapper.filterAndSort(
         transactions,
         dateFilter,
         referenceDate: referenceDate,
       );
-      final emptyNote = matchingTransactions.isEmpty
-          ? 'No transactions found for the selected period.\n'
-          : '';
+      final emptyNote = matchingTransactions.isEmpty ? 'No transactions found for the selected period.\n' : '';
 
       if (share) {
         final bytes = await _exportService.generateBytes(
@@ -776,28 +654,16 @@ class _SettingsScreenState extends State<SettingsScreen>
           ShareResultStatus.unavailable => 'Share sheet is unavailable.',
           ShareResultStatus.success => 'Ready to share $fileName.',
         };
-        AppSnackBar.show(
-          context,
-          message: '$emptyNote$shareMessage',
-          duration: const Duration(seconds: 6),
-        );
+        AppSnackBar.show(context, message: '$emptyNote$shareMessage', duration: const Duration(seconds: 6));
       } else {
-        final result = await _exportService.export(
-          format,
-          transactions,
-          dateFilter,
-          referenceDate: referenceDate,
-        );
+        final result = await _exportService.export(format, transactions, dateFilter, referenceDate: referenceDate);
 
         if (!mounted) return;
 
-        final savedLocation = result.savedLocation.isNotEmpty
-            ? result.savedLocation
-            : result.displayPath;
+        final savedLocation = result.savedLocation.isNotEmpty ? result.savedLocation : result.displayPath;
         AppSnackBar.show(
           context,
-          message:
-              '${emptyNote}Saved ${result.fileName}\nLocation: $savedLocation',
+          message: '${emptyNote}Saved ${result.fileName}\nLocation: $savedLocation',
           duration: const Duration(seconds: 6),
         );
       }
@@ -805,9 +671,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       if (mounted) {
         AppSnackBar.show(
           context,
-          message: share
-              ? 'Could not share export: $e'
-              : 'Could not save export: $e',
+          message: share ? 'Could not share export: $e' : 'Could not save export: $e',
           duration: const Duration(seconds: 6),
         );
       }
@@ -866,14 +730,8 @@ class _SettingsScreenState extends State<SettingsScreen>
           'All current spending data, categories, and settings will be replaced with data from the selected backup.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Replace Existing Data'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Replace Existing Data')),
         ],
       ),
     );
@@ -885,8 +743,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (!context.mounted || restoreResult.isCancelled) return;
 
     if (restoreResult.isSuccess) {
-      final formattedCount = NumberFormat('#,##0')
-          .format(restoreResult.transactionsRestored);
+      final formattedCount = NumberFormat('#,##0').format(restoreResult.transactionsRestored);
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -894,12 +751,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           content: Text(
             '$formattedCount ${restoreResult.transactionsRestored == 1 ? "transaction" : "transactions"} restored.',
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
         ),
       );
       AppSnackBar.show(context, message: 'Backup Imported');
@@ -911,12 +763,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           content: const Text(
             'This backup was created with a newer version of ExpendiNote. Please update the app to import this backup.',
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
         ),
       );
     } else {
@@ -924,15 +771,8 @@ class _SettingsScreenState extends State<SettingsScreen>
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Restore Failed'),
-          content: Text(
-            restoreResult.errorMessage ?? 'An unknown error occurred.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
-            ),
-          ],
+          content: Text(restoreResult.errorMessage ?? 'An unknown error occurred.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
         ),
       );
     }
@@ -965,10 +805,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: ThemeMode.values.map((mode) {
-              return RadioListTile<ThemeMode>(
-                title: Text(_getThemeModeName(mode)),
-                value: mode,
-              );
+              return RadioListTile<ThemeMode>(title: Text(_getThemeModeName(mode)), value: mode);
             }).toList(),
           ),
         ),

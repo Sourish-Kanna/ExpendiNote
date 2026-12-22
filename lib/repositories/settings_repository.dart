@@ -7,11 +7,9 @@ import '../utils/logger.dart';
 class SettingsRepository {
   static const String launchCountKey = 'app_launch_count';
 
-  static const String weeklyNotificationsEnabledKey =
-      'weekly_notifications_enabled';
+  static const String weeklyNotificationsEnabledKey = 'weekly_notifications_enabled';
 
-  static const String hasRequestedNotificationPermissionKey =
-      'has_requested_notification_permission';
+  static const String hasRequestedNotificationPermissionKey = 'has_requested_notification_permission';
 
   static const String lastAppOpenedAtKey = 'last_app_opened_at';
 
@@ -20,10 +18,7 @@ class SettingsRepository {
   static Future<void> set(String key, String? value) async {
     final db = await _dbService.database;
 
-    await db.insert(DbTables.settings, {
-      'key': key,
-      'value': value,
-    }, conflictAlgorithm: sql.ConflictAlgorithm.replace);
+    await db.insert(DbTables.settings, {'key': key, 'value': value}, conflictAlgorithm: sql.ConflictAlgorithm.replace);
 
     AppLogger.debug('Setting $key = $value');
   }
@@ -31,12 +26,7 @@ class SettingsRepository {
   static Future<String?> get(String key) async {
     final db = await _dbService.database;
 
-    final rows = await db.query(
-      DbTables.settings,
-      where: 'key = ?',
-      whereArgs: [key],
-      limit: 1,
-    );
+    final rows = await db.query(DbTables.settings, where: 'key = ?', whereArgs: [key], limit: 1);
 
     if (rows.isEmpty) return null;
 
@@ -46,11 +36,7 @@ class SettingsRepository {
   static Future<int> delete(String key) async {
     final db = await _dbService.database;
 
-    final rows = await db.delete(
-      DbTables.settings,
-      where: 'key = ?',
-      whereArgs: [key],
-    );
+    final rows = await db.delete(DbTables.settings, where: 'key = ?', whereArgs: [key]);
 
     AppLogger.debug('Deleting setting $key');
 
@@ -81,9 +67,7 @@ class SettingsRepository {
     return getBool(weeklyNotificationsEnabledKey, defaultValue: true);
   }
 
-  static Future<void> setWeeklyNotificationsEnabled({
-    required bool enabled,
-  }) async {
+  static Future<void> setWeeklyNotificationsEnabled({required bool enabled}) async {
     await setBool(weeklyNotificationsEnabledKey, enabled);
   }
 
@@ -91,9 +75,7 @@ class SettingsRepository {
     return getBool(hasRequestedNotificationPermissionKey, defaultValue: false);
   }
 
-  static Future<void> setHasRequestedNotificationPermission({
-    required bool requested,
-  }) async {
+  static Future<void> setHasRequestedNotificationPermission({required bool requested}) async {
     await setBool(hasRequestedNotificationPermissionKey, requested);
   }
 

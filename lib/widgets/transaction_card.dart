@@ -41,14 +41,13 @@ class TransactionCard extends StatelessWidget {
     final catIcon = IconUtils.fromString(transaction.categoryIcon);
 
     final String displaySubtitle =
-        subtitle ??
-        '${transaction.categoryName ?? 'Other'} • ${DateFormat('d/M').format(transaction.date)}';
+        subtitle ?? '${transaction.categoryName ?? 'Other'} • ${DateFormat('d/M').format(transaction.date)}';
 
     final String displayAmount =
         amountText ??
         '₹${transaction.amount % 1 == 0 ? transaction.amount.toStringAsFixed(0) : transaction.amount.toStringAsFixed(2)}';
 
-    Widget cardChild = Card(
+    final Widget cardChild = Card(
       elevation: 0,
       margin: EdgeInsets.zero,
       color: catColor.withValues(alpha: 0.12),
@@ -61,18 +60,13 @@ class TransactionCard extends StatelessWidget {
           transaction.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colorScheme.onSurface,
-          ),
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: colorScheme.onSurface),
         ),
         subtitle: Text(
           displaySubtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         trailing: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 140),
@@ -84,19 +78,12 @@ class TransactionCard extends StatelessWidget {
                   displayAmount,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
+                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingXs),
               IconButton(
-                icon: Icon(
-                  Icons.more_vert,
-                  size: 18,
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                icon: Icon(Icons.more_vert, size: 18, color: colorScheme.onSurfaceVariant),
                 tooltip: 'More Options',
                 onPressed: onLongPress,
               ),

@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
-import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
-import 'package:expend_note/services/database_service.dart';
-import 'package:expend_note/repositories/category_repository.dart';
+import 'package:expend_note/constants/database_constants.dart';
 import 'package:expend_note/models/category.dart';
 import 'package:expend_note/models/transaction.dart';
+import 'package:expend_note/repositories/category_repository.dart';
 import 'package:expend_note/screens/add_spending_screen.dart';
-import 'package:expend_note/constants/database_constants.dart';
+import 'package:expend_note/services/database_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' hide Transaction;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,9 +17,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
-    final tempDir = Directory.systemTemp.createTempSync(
-      'add_spending_widget_test_',
-    );
+    final tempDir = Directory.systemTemp.createTempSync('add_spending_widget_test_');
     databaseFactory.setDatabasesPath(tempDir.path);
   });
 
@@ -31,20 +29,10 @@ void main() {
 
     // Seed test categories
     await CategoryRepository.createCategory(
-      Category(
-        id: 1,
-        name: 'Food',
-        icon: 'restaurant',
-        includeInSpendingAnalysis: true,
-      ),
+      Category(id: 1, name: 'Food', icon: 'restaurant', includeInSpendingAnalysis: true),
     );
     await CategoryRepository.createCategory(
-      Category(
-        id: 2,
-        name: 'Investment',
-        icon: 'trending_up',
-        includeInSpendingAnalysis: false,
-      ),
+      Category(id: 2, name: 'Investment', icon: 'trending_up', includeInSpendingAnalysis: false),
     );
   });
 
@@ -56,10 +44,7 @@ void main() {
     return MaterialApp(home: AddSpendingScreen(transaction: transaction));
   }
 
-  void configureViewport(
-    WidgetTester tester, {
-    Size size = const Size(1080, 2400),
-  }) {
+  void configureViewport(WidgetTester tester, {Size size = const Size(1080, 2400)}) {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -67,57 +52,39 @@ void main() {
   }
 
   group('AddSpendingScreen Widget Tests', () {
-    testWidgets(
-      'shows validation error when saving without category selection',
-      (tester) async {
-        configureViewport(tester, size: const Size(1080, 480));
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        FocusManager.instance.primaryFocus?.unfocus();
-        await tester.pump();
+    testWidgets('shows validation error when saving without category selection', (tester) async {
+      configureViewport(tester, size: const Size(1080, 480));
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
 
-        // Enter amount and title so validation reaches category check
-        await tester.enterText(
-          find.widgetWithText(TextFormField, '0.00'),
-          '100',
-        );
-        await tester.enterText(
-          find.widgetWithText(TextFormField, 'What did you spend on?'),
-          'Test Title',
-        );
+      // Enter amount and title so validation reaches category check
+      await tester.enterText(find.widgetWithText(TextFormField, '0.00'), '100');
+      await tester.enterText(find.widgetWithText(TextFormField, 'What did you spend on?'), 'Test Title');
 
-        // Tap save button
-        final saveBtn = find.widgetWithText(FilledButton, 'Save Spending');
-        expect(saveBtn, findsOneWidget);
-        await tester.ensureVisible(saveBtn);
-        await tester.tap(saveBtn);
-        await tester.pumpAndSettle();
+      // Tap save button
+      final saveBtn = find.widgetWithText(FilledButton, 'Save Spending');
+      expect(saveBtn, findsOneWidget);
+      await tester.ensureVisible(saveBtn);
+      await tester.tap(saveBtn);
+      await tester.pumpAndSettle();
 
-        // Category error message should appear in SnackBar / error text
-        expect(
-          find.text('Please explicitly select a category before saving.'),
-          findsOneWidget,
-        );
-        final categoryLabel = tester.getRect(find.text('Category'));
-        final scrollViewport = tester.getRect(
-          find.byType(SingleChildScrollView),
-        );
-        expect(categoryLabel.top, greaterThanOrEqualTo(scrollViewport.top));
-        expect(categoryLabel.bottom, lessThanOrEqualTo(scrollViewport.bottom));
+      // Category error message should appear in SnackBar / error text
+      expect(find.text('Please explicitly select a category before saving.'), findsOneWidget);
+      final categoryLabel = tester.getRect(find.text('Category'));
+      final scrollViewport = tester.getRect(find.byType(SingleChildScrollView));
+      expect(categoryLabel.top, greaterThanOrEqualTo(scrollViewport.top));
+      expect(categoryLabel.bottom, lessThanOrEqualTo(scrollViewport.bottom));
 
-        final categoryFocus = tester.widget<Focus>(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is Focus &&
-                widget.focusNode?.debugLabel == 'category-validation',
-          ),
-        );
-        expect(categoryFocus.focusNode!.hasFocus, isTrue);
-        expect(tester.testTextInput.isVisible, isFalse);
-      },
-    );
+      final categoryFocus = tester.widget<Focus>(
+        find.byWidgetPredicate((widget) => widget is Focus && widget.focusNode?.debugLabel == 'category-validation'),
+      );
+      expect(categoryFocus.focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
 
     testWidgets('shows validation error when amount is empty', (tester) async {
       configureViewport(tester);
@@ -135,10 +102,7 @@ void main() {
       await tester.pump();
 
       // Enter title but leave amount empty
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'What did you spend on?'),
-        'Test Title',
-      );
+      await tester.enterText(find.widgetWithText(TextFormField, 'What did you spend on?'), 'Test Title');
 
       // Tap save button
       final saveBtn = find.widgetWithText(FilledButton, 'Save Spending');
@@ -149,9 +113,7 @@ void main() {
       expect(find.text('Please enter an amount'), findsNWidgets(2));
     });
 
-    testWidgets('shows title snackbar and focuses the missing title', (
-      tester,
-    ) async {
+    testWidgets('shows title snackbar and focuses the missing title', (tester) async {
       configureViewport(tester, size: const Size(1080, 480));
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.runAsync(() async {
@@ -179,9 +141,7 @@ void main() {
       expect(titleInput.focusNode.hasFocus, isTrue);
     });
 
-    testWidgets('pre-fills fields when editing an existing transaction', (
-      tester,
-    ) async {
+    testWidgets('pre-fills fields when editing an existing transaction', (tester) async {
       configureViewport(tester);
       final existingTx = Transaction(
         id: 10,
@@ -206,9 +166,7 @@ void main() {
       expect(find.text('Italian restaurant'), findsOneWidget);
     });
 
-    testWidgets('prompts dialog when changing category during edit', (
-      tester,
-    ) async {
+    testWidgets('prompts dialog when changing category during edit', (tester) async {
       configureViewport(tester);
       final existingTx = Transaction(
         id: 10,

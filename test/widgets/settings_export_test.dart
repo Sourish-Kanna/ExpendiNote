@@ -72,9 +72,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
-    databaseDirectory = Directory.systemTemp.createTempSync(
-      'settings_export_test_',
-    );
+    databaseDirectory = Directory.systemTemp.createTempSync('settings_export_test_');
     databaseFactory.setDatabasesPath(databaseDirectory.path);
   });
 
@@ -130,20 +128,12 @@ void main() {
   }
 
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-    await tester.scrollUntilVisible(
-      finder,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
   }
 
-  Future<void> selectDropdownValue(
-    WidgetTester tester,
-    String key,
-    String value,
-  ) async {
+  Future<void> selectDropdownValue(WidgetTester tester, String key, String value) async {
     final dropdown = find.byKey(ValueKey(key));
     await scrollTo(tester, dropdown);
     await tester.tap(dropdown);
@@ -153,10 +143,7 @@ void main() {
   }
 
   Future<void> showExportControls(WidgetTester tester) async {
-    await scrollTo(
-      tester,
-      find.byKey(const ValueKey('settings_export_format')),
-    );
+    await scrollTo(tester, find.byKey(const ValueKey('settings_export_format')));
   }
 
   testWidgets('defaults to CSV and Last 30 days', (tester) async {
@@ -173,11 +160,7 @@ void main() {
     await pumpSettings(tester, createSettings(exportService: service));
 
     for (final format in ExportFormat.values) {
-      await selectDropdownValue(
-        tester,
-        'settings_export_format',
-        format.name.toUpperCase(),
-      );
+      await selectDropdownValue(tester, 'settings_export_format', format.name.toUpperCase());
       expect(find.text(format.name.toUpperCase()), findsOneWidget);
     }
   });
@@ -203,44 +186,22 @@ void main() {
     await pumpSettings(tester, createSettings(exportService: service));
     await showExportControls(tester);
 
-    expect(
-      find.byKey(const ValueKey('settings_export_month_picker')),
-      findsNothing,
-    );
+    expect(find.byKey(const ValueKey('settings_export_month_picker')), findsNothing);
 
-    await selectDropdownValue(
-      tester,
-      'settings_export_date_filter',
-      'Specific month',
-    );
-    expect(
-      find.byKey(const ValueKey('settings_export_month_picker')),
-      findsOneWidget,
-    );
+    await selectDropdownValue(tester, 'settings_export_date_filter', 'Specific month');
+    expect(find.byKey(const ValueKey('settings_export_month_picker')), findsOneWidget);
 
-    await selectDropdownValue(
-      tester,
-      'settings_export_date_filter',
-      'Last 7 days',
-    );
-    expect(
-      find.byKey(const ValueKey('settings_export_month_picker')),
-      findsNothing,
-    );
+    await selectDropdownValue(tester, 'settings_export_date_filter', 'Last 7 days');
+    expect(find.byKey(const ValueKey('settings_export_month_picker')), findsNothing);
   });
 
-  testWidgets('export controls remain usable at narrow phone width', (
-    tester,
-  ) async {
+  testWidgets('export controls remain usable at narrow phone width', (tester) async {
     tester.view.physicalSize = const Size(320, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await pumpSettings(
-      tester,
-      createSettings(exportService: _FakeExportService()),
-    );
+    await pumpSettings(tester, createSettings(exportService: _FakeExportService()));
     await showExportControls(tester);
 
     expect(find.byKey(const ValueKey('settings_export_save')), findsOneWidget);
@@ -248,9 +209,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Save uses the saving workflow and shows file location', (
-    tester,
-  ) async {
+  testWidgets('Save uses the saving workflow and shows file location', (tester) async {
     final service = _FakeExportService();
     await pumpSettings(tester, createSettings(exportService: service));
     final saveButton = find.byKey(const ValueKey('settings_export_save'));
@@ -261,52 +220,38 @@ void main() {
     expect(service.exportCalls, 1);
     expect(service.generateCalls, 0);
     expect(find.textContaining('Saved test.csv'), findsOneWidget);
-    expect(
-      find.textContaining('/downloads/ExpendiNote/test.csv'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('/downloads/ExpendiNote/test.csv'), findsOneWidget);
   });
 
-  testWidgets(
-    'Share generates a file without invoking save and uses metadata',
-    (tester) async {
-      final service = _FakeExportService();
-      ShareParams? sharedParams;
-      await pumpSettings(
-        tester,
-        createSettings(
-          exportService: service,
-          shareHandler: (params) async {
-            sharedParams = params;
-            return ShareResult.unavailable;
-          },
-        ),
-      );
+  testWidgets('Share generates a file without invoking save and uses metadata', (tester) async {
+    final service = _FakeExportService();
+    ShareParams? sharedParams;
+    await pumpSettings(
+      tester,
+      createSettings(
+        exportService: service,
+        shareHandler: (params) async {
+          sharedParams = params;
+          return ShareResult.unavailable;
+        },
+      ),
+    );
 
-      await selectDropdownValue(tester, 'settings_export_format', 'XLSX');
-      final shareButton = find.byKey(const ValueKey('settings_export_share'));
-      await scrollTo(tester, shareButton);
-      await tester.tap(shareButton);
-      await tester.pumpAndSettle();
+    await selectDropdownValue(tester, 'settings_export_format', 'XLSX');
+    final shareButton = find.byKey(const ValueKey('settings_export_share'));
+    await scrollTo(tester, shareButton);
+    await tester.tap(shareButton);
+    await tester.pumpAndSettle();
 
-      expect(service.exportCalls, 0);
-      expect(service.generateCalls, 1);
-      expect(sharedParams!.files, hasLength(1));
-      expect(
-        sharedParams!.files!.single.mimeType,
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      );
-      expect(sharedParams!.fileNameOverrides, [
-        'expendinote_transactions_last_30_days.xlsx',
-      ]);
-    },
-  );
+    expect(service.exportCalls, 0);
+    expect(service.generateCalls, 1);
+    expect(sharedParams!.files, hasLength(1));
+    expect(sharedParams!.files!.single.mimeType, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    expect(sharedParams!.fileNameOverrides, ['expendinote_transactions_last_30_days.xlsx']);
+  });
 
-  testWidgets('disables both actions while an export is in progress', (
-    tester,
-  ) async {
-    final service = _FakeExportService()
-      ..exportCompleter = Completer<ExportResult>();
+  testWidgets('disables both actions while an export is in progress', (tester) async {
+    final service = _FakeExportService()..exportCompleter = Completer<ExportResult>();
     await pumpSettings(tester, createSettings(exportService: service));
 
     final saveButton = find.byKey(const ValueKey('settings_export_save'));
@@ -315,10 +260,7 @@ void main() {
     await tester.tap(saveButton);
     await tester.pump();
 
-    expect(
-      find.byKey(const ValueKey('settings_export_progress')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('settings_export_progress')), findsOneWidget);
     expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
     expect(tester.widget<OutlinedButton>(shareButton).onPressed, isNull);
     expect(service.exportCalls, 1);
@@ -330,25 +272,15 @@ void main() {
 
   testWidgets('reports empty exports and operation failures', (tester) async {
     final emptyService = _FakeExportService();
-    await pumpSettings(
-      tester,
-      createSettings(
-        exportService: emptyService,
-        loadTransactions: () async => [],
-      ),
-    );
+    await pumpSettings(tester, createSettings(exportService: emptyService, loadTransactions: () async => []));
 
     final saveButton = find.byKey(const ValueKey('settings_export_save'));
     await scrollTo(tester, saveButton);
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('No transactions found for the selected period.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('No transactions found for the selected period.'), findsOneWidget);
 
-    final failingService = _FakeExportService()
-      ..exportError = StateError('storage denied');
+    final failingService = _FakeExportService()..exportError = StateError('storage denied');
     await pumpSettings(tester, createSettings(exportService: failingService));
     await scrollTo(tester, saveButton);
     await tester.tap(saveButton);
@@ -360,10 +292,7 @@ void main() {
     final service = _FakeExportService();
     await pumpSettings(
       tester,
-      createSettings(
-        exportService: service,
-        shareHandler: (_) async => throw StateError('share unavailable'),
-      ),
+      createSettings(exportService: service, shareHandler: (_) async => throw StateError('share unavailable')),
     );
     final shareButton = find.byKey(const ValueKey('settings_export_share'));
     await scrollTo(tester, shareButton);

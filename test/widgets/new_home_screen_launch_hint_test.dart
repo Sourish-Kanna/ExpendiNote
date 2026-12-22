@@ -15,9 +15,7 @@ void main() {
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
-    final tempDir = Directory.systemTemp.createTempSync(
-      'new_home_screen_hint_test_',
-    );
+    final tempDir = Directory.systemTemp.createTempSync('new_home_screen_hint_test_');
     databaseFactory.setDatabasesPath(tempDir.path);
   });
 
@@ -49,19 +47,14 @@ void main() {
   Future<int?> getLaunchCount(WidgetTester tester) async {
     int? count;
     await tester.runAsync(() async {
-      count = await SettingsRepository.getInt(
-        SettingsRepository.launchCountKey,
-      );
+      count = await SettingsRepository.getInt(SettingsRepository.launchCountKey);
     });
     return count;
   }
 
   Future<void> setLaunchCount(WidgetTester tester, int count) async {
     await tester.runAsync(() async {
-      await SettingsRepository.set(
-        SettingsRepository.launchCountKey,
-        count.toString(),
-      );
+      await SettingsRepository.set(SettingsRepository.launchCountKey, count.toString());
     });
   }
 
@@ -79,102 +72,78 @@ void main() {
   }
 
   group('NewHomeScreen First-Five-Launch Hint Tests', () {
-    testWidgets(
-      'shows launch hint SnackBar and persists launch count = 1 on first app launch',
-      (tester) async {
-        configureViewport(tester);
+    testWidgets('shows launch hint SnackBar and persists launch count = 1 on first app launch', (tester) async {
+      configureViewport(tester);
 
-        expect(await getLaunchCount(tester), isNull);
+      expect(await getLaunchCount(tester), isNull);
 
-        await pumpHomeScreen(tester);
+      await pumpHomeScreen(tester);
 
-        expect(
-          find.text('Long-press a transaction for more options.'),
-          findsOneWidget,
-        );
+      expect(find.text('Long-press a transaction for more options.'), findsOneWidget);
 
-        final storedCount = await getLaunchCount(tester);
-        expect(storedCount, equals(1));
-      },
-    );
+      final storedCount = await getLaunchCount(tester);
+      expect(storedCount, equals(1));
+    });
 
-    testWidgets(
-      'counts across launches and shows hint for launches 1 through 5',
-      (tester) async {
-        configureViewport(tester);
+    testWidgets('counts across launches and shows hint for launches 1 through 5', (tester) async {
+      configureViewport(tester);
 
-        for (int launch = 1; launch <= 5; launch++) {
-          NewHomeScreen.resetLaunchSessionForTesting();
-
-          await pumpHomeScreen(tester);
-
-          expect(
-            find.text('Long-press a transaction for more options.'),
-            findsOneWidget,
-          );
-
-          final count = await getLaunchCount(tester);
-          expect(count, equals(launch));
-        }
-      },
-    );
-
-    testWidgets(
-      'suppresses launch hint SnackBar on sixth and subsequent launches',
-      (tester) async {
-        configureViewport(tester);
-
-        await setLaunchCount(tester, 5);
-
+      for (int launch = 1; launch <= 5; launch++) {
         NewHomeScreen.resetLaunchSessionForTesting();
 
         await pumpHomeScreen(tester);
 
-        expect(
-          find.text('Long-press a transaction for more options.'),
-          findsNothing,
-        );
+        expect(find.text('Long-press a transaction for more options.'), findsOneWidget);
 
-        final count6 = await getLaunchCount(tester);
-        expect(count6, equals(6));
+        final count = await getLaunchCount(tester);
+        expect(count, equals(launch));
+      }
+    });
 
-        // Subsequent launch (7th)
-        NewHomeScreen.resetLaunchSessionForTesting();
+    testWidgets('suppresses launch hint SnackBar on sixth and subsequent launches', (tester) async {
+      configureViewport(tester);
 
-        await pumpHomeScreen(tester);
+      await setLaunchCount(tester, 5);
 
-        expect(
-          find.text('Long-press a transaction for more options.'),
-          findsNothing,
-        );
+      NewHomeScreen.resetLaunchSessionForTesting();
 
-        final count7 = await getLaunchCount(tester);
-        expect(count7, equals(7));
-      },
-    );
+      await pumpHomeScreen(tester);
 
-    testWidgets(
-      'prevents duplicate launch count increment within the same launch',
-      (tester) async {
-        configureViewport(tester);
+      expect(find.text('Long-press a transaction for more options.'), findsNothing);
 
-        final testKey = UniqueKey();
-        await pumpHomeScreen(tester, key: testKey);
+      final count6 = await getLaunchCount(tester);
+      expect(count6, equals(6));
 
-        final initialCount = await getLaunchCount(tester);
-        expect(initialCount, equals(1));
+      // Subsequent launch (7th)
+      NewHomeScreen.resetLaunchSessionForTesting();
 
-        // Trigger rebuild / re-pump using same widget instance & key without resetting launch session flag
-        await tester.pumpWidget(createWidgetUnderTest(key: testKey));
-        await tester.pump();
-        await tester.runAsync(() async {
-          await Future.delayed(const Duration(milliseconds: 100));
-        });
-        await tester.pump();
+      await pumpHomeScreen(tester);
 
-        final countAfterRebuild = await getLaunchCount(tester);
-        expect(countAfterRebuild, equals(1));
-      },
-    );
+      expect(find.text('Long-press a transaction for more options.'), findsNothing);
+
+      final count7 = await getLaunchCount(tester);
+      expect(count7, equals(7));
+    });
+
+    testWidgets('prevents duplicate launch count increment within the same launch', (tester) async {
+      configureViewport(tester);
+
+      final testKey = UniqueKey();
+      await pumpHomeScreen(tester, key: testKey);
+
+      final initialCount = await getLaunchCount(tester);
+      expect(initialCount, equals(1));
+
+      // Trigger rebuild / re-pump using same widget instance & key without resetting launch session flag
+      await tester.pumpWidget(createWidgetUnderTest(key: testKey));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+
+      final countAfterRebuild = await getLaunchCount(tester);
+      expect(countAfterRebuild, equals(1));
+    });
   });
 }

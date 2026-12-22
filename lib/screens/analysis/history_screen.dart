@@ -47,22 +47,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (widget.dateRange != null) {
       allSpendings = await AnalyticsService.loadTransactions(
         range: widget.dateRange!,
-        filter:
-            widget.transactionFilter ?? AnalyticsTransactionFilter.includedOnly,
+        filter: widget.transactionFilter ?? AnalyticsTransactionFilter.includedOnly,
       );
     } else {
       allSpendings = await TransactionRepository.getAllTransactions();
     }
 
-    Map<String, List<txmodel.Transaction>> grouped = {};
-    for (var s in allSpendings) {
+    final Map<String, List<txmodel.Transaction>> grouped = {};
+    for (final s in allSpendings) {
       final dateStr = DateFormat('yyyy-MM-dd').format(s.date);
       final monthStr = DateFormat('MMM yyyy').format(s.date);
 
       // Filtering logic
       if (widget.filterDate != null && dateStr != widget.filterDate) continue;
-      if (widget.filterCategory != null &&
-          s.categoryName != widget.filterCategory) {
+      if (widget.filterCategory != null && s.categoryName != widget.filterCategory) {
         continue;
       }
       if (widget.filterMonth != null && monthStr != widget.filterMonth) {
@@ -99,19 +97,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
         title: const Text('Delete Spending?'),
         content: const Text('Are you sure you want to delete this entry?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
               _deleteSpending(spending.id!);
               Navigator.pop(context);
             },
-            child: Text(
-              'Delete',
-              style: textTheme.labelLarge?.copyWith(color: colorScheme.error),
-            ),
+            child: Text('Delete', style: textTheme.labelLarge?.copyWith(color: colorScheme.error)),
           ),
         ],
       ),
@@ -128,20 +120,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final sortedDates = _groupedSpendings.keys.toList()
-      ..sort((a, b) => b.compareTo(a));
+    final sortedDates = _groupedSpendings.keys.toList()..sort((a, b) => b.compareTo(a));
 
     final totalFilteredAmount = sortedDates
         .expand((d) => _groupedSpendings[d]!)
         .fold(0.0, (sum, item) => sum + item.amount);
-    final totalEntriesCount = sortedDates
-        .expand((d) => _groupedSpendings[d]!)
-        .length;
+    final totalEntriesCount = sortedDates.expand((d) => _groupedSpendings[d]!).length;
 
     String title = 'History';
     if (widget.filterDate != null) {
-      title = DateFormat('EEEE, MMM dd')
-          .format(DateTime.parse(widget.filterDate!));
+      title = DateFormat('EEEE, MMM dd').format(DateTime.parse(widget.filterDate!));
     } else if (widget.filterCategory != null) {
       title = widget.filterCategory!;
     } else if (widget.filterMonth != null) {
@@ -158,10 +146,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         backgroundColor: colorScheme.surface,
         appBar: AppBar(
           title: Text(title),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context, _hasChanged),
-          ),
+          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context, _hasChanged)),
         ),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
@@ -169,38 +154,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ? Center(
                 child: Text(
                   'No transactions found for this selection.',
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 children: [
                   SummaryCard(
                     items: [
-                      MetricItem(
-                        label: 'Total Amount',
-                        value: '₹${totalFilteredAmount.toStringAsFixed(2)}',
-                      ),
-                      MetricItem(
-                        label: 'Total Entries',
-                        value: '$totalEntriesCount',
-                      ),
+                      MetricItem(label: 'Total Amount', value: '₹${totalFilteredAmount.toStringAsFixed(2)}'),
+                      MetricItem(label: 'Total Entries', value: '$totalEntriesCount'),
                     ],
                   ),
                   const SizedBox(height: AppDimensions.spacingMd),
                   for (final dateStr in sortedDates) ...[
-                    _buildDateGroup(
-                      context,
-                      dateStr,
-                      _groupedSpendings[dateStr]!,
-                      colorScheme,
-                      textTheme,
-                    ),
+                    _buildDateGroup(context, dateStr, _groupedSpendings[dateStr]!, colorScheme, textTheme),
                     const SizedBox(height: AppDimensions.spacingMd),
                   ],
                 ],
@@ -228,16 +196,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
           children: [
             Text(
               dateDisplay,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.primary),
             ),
             Text(
               '₹${dailyTotal.toStringAsFixed(2)}',
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -248,10 +211,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             onTap: () async {
               final updated = await Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      SpendingDetailScreen(transaction: spending),
-                ),
+                MaterialPageRoute(builder: (context) => SpendingDetailScreen(transaction: spending)),
               );
               if (updated == true) {
                 _hasChanged = true;

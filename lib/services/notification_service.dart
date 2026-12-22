@@ -20,16 +20,14 @@ class NotificationService {
   static const String weeklyChannelId = 'weekly_spending';
   static const String weeklyReportPayload = 'weekly_report';
 
-  static const AndroidNotificationChannel _weeklyChannel =
-      AndroidNotificationChannel(
-        weeklyChannelId,
-        'Weekly Spending Reports',
-        description: 'Weekly spending summary notifications',
-        importance: Importance.high,
-      );
+  static const AndroidNotificationChannel _weeklyChannel = AndroidNotificationChannel(
+    weeklyChannelId,
+    'Weekly Spending Reports',
+    description: 'Weekly spending summary notifications',
+    importance: Importance.high,
+  );
 
-  final FlutterLocalNotificationsPlugin _notifications =
-      FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
   bool _isRequestingFirstLaunchPermission = false;
@@ -65,9 +63,7 @@ class NotificationService {
 
     AppLogger.info('Initializing notification service.');
 
-    const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
-    );
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
 
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
@@ -75,18 +71,11 @@ class NotificationService {
       requestSoundPermission: false,
     );
 
-    const settings = InitializationSettings(
-      android: androidSettings,
-      iOS: darwinSettings,
-    );
+    const settings = InitializationSettings(android: androidSettings, iOS: darwinSettings);
 
-    await _notifications.initialize(
-      settings: settings,
-      onDidReceiveNotificationResponse: _handleNotificationResponse,
-    );
+    await _notifications.initialize(settings: settings, onDidReceiveNotificationResponse: _handleNotificationResponse);
 
-    final launchDetails = await _notifications
-        .getNotificationAppLaunchDetails();
+    final launchDetails = await _notifications.getNotificationAppLaunchDetails();
     if (launchDetails?.didNotificationLaunchApp == true) {
       _pendingPayload = launchDetails?.notificationResponse?.payload;
     }
@@ -109,10 +98,7 @@ class NotificationService {
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _androidPlugin {
-    return _notifications
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+    return _notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
   }
 
   /// Requests notification permission on iOS.
@@ -120,10 +106,7 @@ class NotificationService {
   Future<void> requestIOSPermission() async {
     if (!Platform.isIOS) return;
 
-    final iosPlugin = _notifications
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >();
+    final iosPlugin = _notifications.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
 
     await iosPlugin?.requestPermissions(alert: true, badge: true, sound: true);
   }
@@ -176,17 +159,11 @@ class NotificationService {
   }
 
   /// Formats notification title and body text for normal weekly spending reports.
-  static ({String title, String body}) formatWeeklyNotificationContent(
-    WeeklyReport report,
-  ) {
+  static ({String title, String body}) formatWeeklyNotificationContent(WeeklyReport report) {
     const title = 'Your Weekly Spending Report';
 
-    if (report.latestWeekTransactionCount == 0 ||
-        report.latestWeekTotal == 0.0) {
-      return (
-        title: title,
-        body: 'No eligible spending recorded for last week.',
-      );
+    if (report.latestWeekTransactionCount == 0 || report.latestWeekTotal == 0.0) {
+      return (title: title, body: 'No eligible spending recorded for last week.');
     }
 
     final latestStr = '₹${report.latestWeekTotal.toStringAsFixed(2)}';
@@ -198,9 +175,7 @@ class NotificationService {
         comparisonText = 'You spent $latestStr last week.';
         break;
       case SpendingDirection.increased:
-        final pctStr = report.percentageDifference != null
-            ? '${report.percentageDifference!.toStringAsFixed(0)}%'
-            : '';
+        final pctStr = report.percentageDifference != null ? '${report.percentageDifference!.toStringAsFixed(0)}%' : '';
         comparisonText = pctStr.isNotEmpty
             ? 'You spent $latestStr last week, up $pctStr from $previousStr.'
             : 'You spent $latestStr last week, up from $previousStr.';
@@ -239,35 +214,24 @@ class NotificationService {
     AppLogger.info('Scheduling weekly notification for $scheduledDate.');
 
     final lastActivity = await SettingsRepository.getLastAppOpenedAt();
-    final isInactive = WeeklyDateUtils.isUserInactive(
-      lastActivity: lastActivity,
-    );
+    final isInactive = WeeklyDateUtils.isUserInactive(lastActivity: lastActivity);
 
     ({String title, String body}) content;
 
     if (isInactive) {
       content = getInactivityReminderContent();
-      AppLogger.info(
-        'User is inactive (>3 months). Using inactivity reminder mode.',
-      );
+      AppLogger.info('User is inactive (>3 months). Using inactivity reminder mode.');
     } else {
       WeeklyReport? report;
       try {
         report = await WeeklySpendingCalculator.calculateWeeklyReport();
       } catch (e, stackTrace) {
-        AppLogger.error(
-          'Failed to calculate weekly report for notification',
-          e,
-          stackTrace,
-        );
+        AppLogger.error('Failed to calculate weekly report for notification', e, stackTrace);
       }
 
       content = report != null
           ? formatWeeklyNotificationContent(report)
-          : (
-              title: 'Your Weekly Spending Report',
-              body: 'Your spending summary for the previous week is ready.',
-            );
+          : (title: 'Your Weekly Spending Report', body: 'Your spending summary for the previous week is ready.');
     }
 
     await _notifications.zonedSchedule(
@@ -299,16 +263,9 @@ class NotificationService {
   tz.TZDateTime _nextSundayAt10AM() {
     final now = tz.TZDateTime.now(tz.local);
 
-    var scheduledDate = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      10,
-    );
+    var scheduledDate = tz.TZDateTime(tz.local, now.year, now.month, now.day, 10);
 
-    while (scheduledDate.weekday != DateTime.sunday ||
-        !scheduledDate.isAfter(now)) {
+    while (scheduledDate.weekday != DateTime.sunday || !scheduledDate.isAfter(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
 
@@ -363,14 +320,11 @@ class NotificationService {
       final enabled = await SettingsRepository.areWeeklyNotificationsEnabled();
       if (!enabled) return;
 
-      final alreadyRequested =
-          await SettingsRepository.hasRequestedNotificationPermission();
+      final alreadyRequested = await SettingsRepository.hasRequestedNotificationPermission();
       if (alreadyRequested) return;
 
       final status = await Permission.notification.status;
-      await SettingsRepository.setHasRequestedNotificationPermission(
-        requested: true,
-      );
+      await SettingsRepository.setHasRequestedNotificationPermission(requested: true);
 
       if (!status.isGranted && !status.isProvisional) {
         await Permission.notification.request();
@@ -378,11 +332,7 @@ class NotificationService {
 
       await synchronizeWeeklyNotifications(enabled: true);
     } catch (e, stackTrace) {
-      AppLogger.error(
-        'Failed during first-launch Android notification permission flow.',
-        e,
-        stackTrace,
-      );
+      AppLogger.error('Failed during first-launch Android notification permission flow.', e, stackTrace);
     } finally {
       _isRequestingFirstLaunchPermission = false;
     }
@@ -391,29 +341,20 @@ class NotificationService {
   /// Test notification helper.
   Future<void> showWeeklyNotification({String? title, String? body}) async {
     String finalTitle = title ?? 'Your Weekly Spending Report';
-    String finalBody =
-        body ?? 'Your spending summary for the previous week is ready.';
+    String finalBody = body ?? 'Your spending summary for the previous week is ready.';
 
     if (title == null || body == null) {
       try {
         final lastActivity = await SettingsRepository.getLastAppOpenedAt();
-        final isInactive = WeeklyDateUtils.isUserInactive(
-          lastActivity: lastActivity,
-        );
+        final isInactive = WeeklyDateUtils.isUserInactive(lastActivity: lastActivity);
         final content = isInactive
             ? getInactivityReminderContent()
-            : formatWeeklyNotificationContent(
-                await WeeklySpendingCalculator.calculateWeeklyReport(),
-              );
+            : formatWeeklyNotificationContent(await WeeklySpendingCalculator.calculateWeeklyReport());
 
         if (title == null) finalTitle = content.title;
         if (body == null) finalBody = content.body;
       } catch (e, stackTrace) {
-        AppLogger.error(
-          'Failed to calculate report for test notification',
-          e,
-          stackTrace,
-        );
+        AppLogger.error('Failed to calculate report for test notification', e, stackTrace);
       }
     }
 

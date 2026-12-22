@@ -82,9 +82,7 @@ class _SearchScreenState extends State<SearchScreen> {
         titleSpacing: 0,
         centerTitle: true,
         // Explicit leading overrides automaticallyImplyLeading automatically
-        leading: BackButton(
-          onPressed: () => Navigator.of(context).pop(_hasChanged),
-        ),
+        leading: BackButton(onPressed: () => Navigator.of(context).pop(_hasChanged)),
         title: Padding(
           // Adds a 12px gap after the back button and 16px padding on the right edge
           padding: const EdgeInsets.only(right: AppDimensions.paddingPage),
@@ -94,9 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
             trailing: const [Icon(Icons.search)],
             autoFocus: true,
             elevation: const WidgetStatePropertyAll(0),
-            backgroundColor: WidgetStatePropertyAll(
-              colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            ),
+            backgroundColor: WidgetStatePropertyAll(colorScheme.surfaceContainerHighest.withValues(alpha: 0.5)),
           ),
         ),
         backgroundColor: colorScheme.surface,
@@ -119,10 +115,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   onTap: () async {
                     final result = await Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            SpendingDetailScreen(transaction: s),
-                      ),
+                      MaterialPageRoute(builder: (context) => SpendingDetailScreen(transaction: s)),
                     );
                     if (result == true) {
                       _hasChanged = true;
@@ -131,16 +124,11 @@ class _SearchScreenState extends State<SearchScreen> {
                   },
                   onLongPress: () async {
                     final navigator = Navigator.of(context);
-                    final action = await showTransactionOptionsBottomSheet(
-                      context: context,
-                      transaction: s,
-                    );
+                    final action = await showTransactionOptionsBottomSheet(context: context, transaction: s);
                     if (!mounted || action == null) return;
                     if (action == TransactionOption.edit) {
                       final result = await navigator.push(
-                        MaterialPageRoute(
-                          builder: (_) => AddSpendingScreen(transaction: s),
-                        ),
+                        MaterialPageRoute(builder: (_) => AddSpendingScreen(transaction: s)),
                       );
                       if (result == true) {
                         _hasChanged = true;
@@ -163,10 +151,7 @@ class _SearchScreenState extends State<SearchScreen> {
         title: const Text('Delete Spending?'),
         content: const Text('Are you sure you want to delete this entry?'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
           TextButton(
             onPressed: () async {
               Navigator.pop(dialogContext);
@@ -174,10 +159,7 @@ class _SearchScreenState extends State<SearchScreen> {
               _hasChanged = true;
               _loadData();
             },
-            child: Text(
-              'Delete',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),

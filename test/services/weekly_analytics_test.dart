@@ -27,30 +27,22 @@ Transaction _tx({
 
 void main() {
   group('Weekly Analytics Integration', () {
-    test(
-      'uses Sunday-to-Saturday week boundaries matching WeeklyDateUtils',
-      () {
-        // Wednesday 2025-03-12 -> Sun 2025-03-09 to Sun 2025-03-16 (exclusive)
-        final range = AnalyticsDateRange.forWeekContaining(
-          DateTime(2025, 3, 12),
-        );
-        expect(range.start, DateTime(2025, 3, 9));
-        expect(range.end, DateTime(2025, 3, 16));
-        expect(range.dayCount, 7);
+    test('uses Sunday-to-Saturday week boundaries matching WeeklyDateUtils', () {
+      // Wednesday 2025-03-12 -> Sun 2025-03-09 to Sun 2025-03-16 (exclusive)
+      final range = AnalyticsDateRange.forWeekContaining(DateTime(2025, 3, 12));
+      expect(range.start, DateTime(2025, 3, 9));
+      expect(range.end, DateTime(2025, 3, 16));
+      expect(range.dayCount, 7);
 
-        expect(range.contains(DateTime(2025, 3, 8, 23, 59, 59)), isFalse);
-        expect(range.contains(DateTime(2025, 3, 9, 0, 0, 0)), isTrue);
-        expect(range.contains(DateTime(2025, 3, 15, 23, 59, 59)), isTrue);
-        expect(range.contains(DateTime(2025, 3, 16, 0, 0, 0)), isFalse);
-      },
-    );
+      expect(range.contains(DateTime(2025, 3, 8, 23, 59, 59)), isFalse);
+      expect(range.contains(DateTime(2025, 3, 9, 0, 0, 0)), isTrue);
+      expect(range.contains(DateTime(2025, 3, 15, 23, 59, 59)), isTrue);
+      expect(range.contains(DateTime(2025, 3, 16, 0, 0, 0)), isFalse);
+    });
 
     test('handles empty week cleanly', () {
       final range = AnalyticsDateRange.forWeekContaining(DateTime(2025, 3, 12));
-      final summary = AnalyticsService.calculateWeeklySummary(
-        transactions: const [],
-        weekRange: range,
-      );
+      final summary = AnalyticsService.calculateWeeklySummary(transactions: const [], weekRange: range);
 
       expect(summary.overview.totalAmount, 0.0);
       expect(summary.overview.transactionCount, 0);
@@ -68,9 +60,7 @@ void main() {
 
     test('computes weekly totals, boundaries, categories, weekday/weekend, and previous-week delta', () {
       // Target week: Sun 2025-03-09 .. Sat 2025-03-15
-      final weekRange = AnalyticsDateRange.forWeekContaining(
-        DateTime(2025, 3, 12),
-      );
+      final weekRange = AnalyticsDateRange.forWeekContaining(DateTime(2025, 3, 12));
       final txs = [
         // Previous week (Sun 2025-03-02 .. Sat 2025-03-08)
         _tx(id: 1, title: 'Prev Week', amount: 200, date: DateTime(2025, 3, 4)),
@@ -102,12 +92,7 @@ void main() {
           categoryName: 'Food',
         ),
         // Next week boundary (excluded)
-        _tx(
-          id: 5,
-          title: 'Next Sun',
-          amount: 999,
-          date: DateTime(2025, 3, 16, 0, 0),
-        ),
+        _tx(id: 5, title: 'Next Sun', amount: 999, date: DateTime(2025, 3, 16, 0, 0)),
       ];
 
       final summary = AnalyticsService.calculateWeeklySummary(
@@ -127,10 +112,7 @@ void main() {
       expect(summary.categoryBreakdown.length, 2);
       expect(summary.categoryBreakdown[0].categoryName, 'Food');
       expect(summary.categoryBreakdown[0].totalAmount, 150.0);
-      expect(
-        summary.categoryBreakdown[0].percentageOfTotal,
-        closeTo(50.0, 0.001),
-      );
+      expect(summary.categoryBreakdown[0].percentageOfTotal, closeTo(50.0, 0.001));
       expect(summary.categoryBreakdown[1].categoryName, 'Transport');
       expect(summary.categoryBreakdown[1].totalAmount, 150.0);
 
@@ -146,9 +128,7 @@ void main() {
     });
 
     test('applies all three filter modes and treats Investment as ordinary category', () {
-      final weekRange = AnalyticsDateRange.forWeekContaining(
-        DateTime(2025, 3, 12),
-      );
+      final weekRange = AnalyticsDateRange.forWeekContaining(DateTime(2025, 3, 12));
       final txs = [
         _tx(
           id: 1,
@@ -201,17 +181,12 @@ void main() {
       expect(included.overview.totalAmount, 100.0);
       expect(excluded.overview.totalAmount, 700.0);
       expect(all.overview.totalAmount, 800.0);
-      expect(
-        excluded.categoryBreakdown.any((c) => c.categoryName == 'Investment'),
-        isTrue,
-      );
+      expect(excluded.categoryBreakdown.any((c) => c.categoryName == 'Investment'), isTrue);
     });
 
     test('handles weeks spanning month and year boundaries', () {
       // Wed 2024-12-31 -> Sun 2024-12-29 .. Sat 2025-01-04
-      final range = AnalyticsDateRange.forWeekContaining(
-        DateTime(2024, 12, 31),
-      );
+      final range = AnalyticsDateRange.forWeekContaining(DateTime(2024, 12, 31));
       expect(range.start, DateTime(2024, 12, 29));
       expect(range.end, DateTime(2025, 1, 5));
       expect(range.dayCount, 7);
