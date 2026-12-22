@@ -7,6 +7,9 @@ import 'package:expend_note/repositories/category_repository.dart';
 import 'package:expend_note/repositories/transaction_repository.dart';
 import 'package:expend_note/screens/analysis/unified_summary_screen.dart';
 import 'package:expend_note/services/database_service.dart';
+import 'package:expend_note/widgets/analytics/analytics_filter_controls.dart';
+import 'package:expend_note/widgets/analytics/daily_spending_chart.dart';
+import 'package:expend_note/widgets/analytics/monthly_trend_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -120,7 +123,9 @@ void main() {
       expect(find.text('1'), findsOneWidget);
 
       // Switch to Excluded: 500.00 (1 entry)
-      await tester.tap(find.text('Excluded'));
+      await tester.tap(find.byType(AnalyticsTransactionFilterSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excluded').last);
       await tester.runAsync(() async {
         await Future.delayed(const Duration(milliseconds: 100));
       });
@@ -129,7 +134,9 @@ void main() {
       expect(find.text('1'), findsOneWidget);
 
       // Switch to All: 1000000499.00 (2 entries)
-      await tester.tap(find.text('All'));
+      await tester.tap(find.byType(AnalyticsTransactionFilterSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('All').last);
       await tester.runAsync(() async {
         await Future.delayed(const Duration(milliseconds: 100));
       });
@@ -138,13 +145,39 @@ void main() {
       expect(find.text('2'), findsOneWidget);
 
       // Switch to Last Month: 0.00 (0 entries)
-      await tester.tap(find.text('Last Month'));
+      await tester.tap(find.byType(AnalyticsDateRangeSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Last Month').last);
       await tester.runAsync(() async {
         await Future.delayed(const Duration(milliseconds: 100));
       });
       await tester.pump();
       expect(find.text('₹0.00'), findsWidgets);
       expect(find.text('0'), findsOneWidget);
+    });
+
+    testWidgets('switches between DailySpendingChart and MonthlyTrendChart based on selected range', (tester) async {
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+
+      // Default (This Month): DailySpendingChart should be visible, MonthlyTrendChart should not
+      expect(find.byType(DailySpendingChart), findsOneWidget);
+      expect(find.byType(MonthlyTrendChart), findsNothing);
+
+      // Switch to 3 Months: MonthlyTrendChart should be visible, DailySpendingChart should not
+      await tester.tap(find.byType(AnalyticsDateRangeSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('3 Months').last);
+      await tester.runAsync(() async {
+        await Future.delayed(const Duration(milliseconds: 100));
+      });
+      await tester.pump();
+
+      expect(find.byType(MonthlyTrendChart), findsOneWidget);
+      expect(find.byType(DailySpendingChart), findsNothing);
     });
   });
 }
