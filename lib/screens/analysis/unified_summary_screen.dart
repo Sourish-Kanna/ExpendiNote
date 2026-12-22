@@ -371,6 +371,13 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                           builder: (context) => HistoryScreen(
                             filterMonth: DateFormat('MMM yyyy')
                                 .format(DateTime(pt.year, pt.month, 1)),
+                            dateRange: AnalyticsDateRange.custom(
+                              startInclusive: pt.rangeStart,
+                              endInclusive: pt.rangeEndExclusive.subtract(
+                                const Duration(days: 1),
+                              ),
+                            ),
+                            transactionFilter: _selectedFilter,
                           ),
                         ),
                       );
@@ -385,8 +392,11 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       await Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              HistoryScreen(filterCategory: cat.categoryName),
+                          builder: (context) => HistoryScreen(
+                            filterCategory: cat.categoryName,
+                            dateRange: _selectedRange,
+                            transactionFilter: _selectedFilter,
+                          ),
                         ),
                       );
                       _loadData();
@@ -400,8 +410,11 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       await Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              HistoryScreen(filterCategory: cat.categoryName),
+                          builder: (context) => HistoryScreen(
+                            filterCategory: cat.categoryName,
+                            dateRange: _selectedRange,
+                            transactionFilter: _selectedFilter,
+                          ),
                         ),
                       );
                       _loadData();

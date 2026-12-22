@@ -1,25 +1,29 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/analytics_models.dart';
 import '../../models/transaction.dart' as txmodel;
 import '../../repositories/transaction_repository.dart';
+import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../widgets/summary_card.dart';
 import '../../widgets/transaction_card.dart';
-import '../../widgets/transaction_options_bottom_sheet.dart';
-import '../add_spending_screen.dart';
 import '../spending_detail_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   final String? filterDate; // yyyy-MM-dd
   final String? filterCategory;
   final String? filterMonth; // MMM yyyy
+  final AnalyticsDateRange? dateRange;
+  final AnalyticsTransactionFilter? transactionFilter;
 
   const HistoryScreen({
     super.key,
     this.filterDate,
     this.filterCategory,
     this.filterMonth,
+    this.dateRange,
+    this.transactionFilter,
   });
 
   @override
@@ -39,10 +43,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _loadHistory() async {
     setState(() => _isLoading = true);
-    final allSpendings = await TransactionRepository.getAllTransactions();
-
-    // final now = DateTime.now();
-    // final todayStr = DateFormat('yyyy-MM-dd').format(now);
+    List<txmodel.Transaction> allSpendings;
+    if (widget.dateRange != null) {
+      allSpendings = await AnalyticsService.loadTransactions(
+        range: widget.dateRange!,
+        filter:
+            widget.transactionFilter ?? AnalyticsTransactionFilter.includedOnly,
+      );
+    } else {
+      allSpendings = await TransactionRepository.getAllTransactions();
+    }
 
     Map<String, List<txmodel.Transaction>> grouped = {};
     for (var s in allSpendings) {
@@ -58,14 +68,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (widget.filterMonth != null && monthStr != widget.filterMonth) {
         continue;
       }
-
-      // // If no filter, skip today (standard history view)
-      // if (widget.filterDate == null &&
-      //     widget.filterCategory == null &&
-      //     widget.filterMonth == null &&
-      //     dateStr == todayStr) {
-      //   continue;
-      // }
 
       if (!grouped.containsKey(dateStr)) {
         grouped[dateStr] = [];
@@ -117,9 +119,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   double _calculateDailyTotal(List<txmodel.Transaction> spendings) {
-    return spendings
-        .where((s) => widget.filterCategory != null || s.includeInSpendingAnalysis)
-        .fold(0.0, (sum, item) => sum + item.amount);
+    return spendings.fold(0.0, (sum, item) => sum + item.amount);
   }
 
   @override
@@ -133,7 +133,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final totalFilteredAmount = sortedDates
         .expand((d) => _groupedSpendings[d]!)
-        .where((s) => widget.filterCategory != null || s.includeInSpendingAnalysis)
         .fold(0.0, (sum, item) => sum + item.amount);
     final totalEntriesCount = sortedDates
         .expand((d) => _groupedSpendings[d]!)
@@ -149,135 +148,120 @@ class _HistoryScreenState extends State<HistoryScreen> {
       title = widget.filterMonth!;
     }
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: Text(
-          title,
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-        ),
+    return WillPopScope(
+      onWillPop: () async {
+        Navigator.pop(context, _hasChanged);
+        return false;
+      },
+      child: Scaffold(
         backgroundColor: colorScheme.surface,
-        scrolledUnderElevation: 0,
-        leading: BackButton(
-          onPressed: () => Navigator.pop(context, _hasChanged),
+        appBar: AppBar(
+          title: Text(title),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context, _hasChanged),
+          ),
         ),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : sortedDates.isEmpty
-          ? const Center(child: Text('No entries found.'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(AppDimensions.paddingPage),
-              itemCount: sortedDates.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: AppDimensions.spacingMd,
-                    ),
-                    child: SummaryCard(
-                      items: [
-                        MetricItem(
-                          label: 'Total Spending',
-                          value: '₹${totalFilteredAmount.toStringAsFixed(2)}',
-                        ),
-                        MetricItem(
-                          label: 'Total Entries',
-                          value: '$totalEntriesCount',
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                final dateStr = sortedDates[index - 1];
-                final spendings = _groupedSpendings[dateStr]!;
-                final dailyTotal = _calculateDailyTotal(spendings);
-                final date = DateTime.parse(dateStr);
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppDimensions.spacingSm,
-                        horizontal: AppDimensions.spacingXs,
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : sortedDates.isEmpty
+            ? Center(
+                child: Text(
+                  'No transactions found for this selection.',
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                children: [
+                  SummaryCard(
+                    items: [
+                      MetricItem(
+                        label: 'Total Amount',
+                        value: '₹${totalFilteredAmount.toStringAsFixed(2)}',
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              DateFormat('EEEE, MMM dd').format(date),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Total: ₹${dailyTotal.toStringAsFixed(2)}',
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                      MetricItem(
+                        label: 'Total Entries',
+                        value: '$totalEntriesCount',
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: AppDimensions.spacingMd),
+                  for (final dateStr in sortedDates) ...[
+                    _buildDateGroup(
+                      context,
+                      dateStr,
+                      _groupedSpendings[dateStr]!,
+                      colorScheme,
+                      textTheme,
                     ),
-                    ...spendings.map((s) {
-                      return TransactionCard(
-                        transaction: s,
-                        amountText: '₹${s.amount.toStringAsFixed(2)}',
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppDimensions.paddingPage,
-                          vertical: AppDimensions.spacingXs,
-                        ),
-                        onTap: () async {
-                          final result = await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  SpendingDetailScreen(transaction: s),
-                            ),
-                          );
-                          if (result == true) {
-                            _hasChanged = true;
-                            _loadHistory();
-                          }
-                        },
-                        onLongPress: () async {
-                          final navigator = Navigator.of(context);
-                          final action =
-                              await showTransactionOptionsBottomSheet(
-                                context: context,
-                                transaction: s,
-                              );
-                          if (!mounted || action == null) return;
-                          if (action == TransactionOption.edit) {
-                            final result = await navigator.push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    AddSpendingScreen(transaction: s),
-                              ),
-                            );
-                            if (result == true) {
-                              _hasChanged = true;
-                              _loadHistory();
-                            }
-                          } else if (action == TransactionOption.delete) {
-                            _confirmDelete(s);
-                          }
-                        },
-                      );
-                    }),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppDimensions.spacingMd),
                   ],
-                );
-              },
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildDateGroup(
+    BuildContext context,
+    String dateStr,
+    List<txmodel.Transaction> spendings,
+    ColorScheme colorScheme,
+    TextTheme textTheme,
+  ) {
+    final parsedDate = DateTime.parse(dateStr);
+    final dateDisplay = DateFormat('EEE, MMM d, yyyy').format(parsedDate);
+    final dailyTotal = _calculateDailyTotal(spendings);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              dateDisplay,
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: colorScheme.primary,
+              ),
             ),
+            Text(
+              '₹${dailyTotal.toStringAsFixed(2)}',
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.spacingSm),
+        for (final spending in spendings) ...[
+          TransactionCard(
+            transaction: spending,
+            onTap: () async {
+              final updated = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      SpendingDetailScreen(transaction: spending),
+                ),
+              );
+              if (updated == true) {
+                _hasChanged = true;
+                _loadHistory();
+              }
+            },
+            onLongPress: () => _confirmDelete(spending),
+          ),
+          const SizedBox(height: AppDimensions.spacingXs),
+        ],
+      ],
     );
   }
 }
