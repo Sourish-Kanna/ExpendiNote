@@ -148,10 +148,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
       title = widget.filterMonth!;
     }
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
         Navigator.pop(context, _hasChanged);
-        return false;
       },
       child: Scaffold(
         backgroundColor: colorScheme.surface,
