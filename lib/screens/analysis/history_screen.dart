@@ -118,7 +118,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   double _calculateDailyTotal(List<txmodel.Transaction> spendings) {
     return spendings
-        .where((s) => s.includeInSpendingAnalysis)
+        .where((s) => widget.filterCategory != null || s.includeInSpendingAnalysis)
         .fold(0.0, (sum, item) => sum + item.amount);
   }
 
@@ -133,7 +133,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final totalFilteredAmount = sortedDates
         .expand((d) => _groupedSpendings[d]!)
-        .where((s) => s.includeInSpendingAnalysis)
+        .where((s) => widget.filterCategory != null || s.includeInSpendingAnalysis)
         .fold(0.0, (sum, item) => sum + item.amount);
     final totalEntriesCount = sortedDates
         .expand((d) => _groupedSpendings[d]!)
