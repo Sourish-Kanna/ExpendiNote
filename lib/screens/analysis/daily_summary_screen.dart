@@ -94,15 +94,12 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(AppDimensions.paddingPage),
                 children: [
-                  AnalyticsDateRangeSelector(
+                  AnalyticsFilterBar(
                     selectedRange: _selectedRange,
                     onRangeChanged: (range) {
                       setState(() => _selectedRange = range);
                       _loadSummary();
                     },
-                  ),
-                  const SizedBox(height: AppDimensions.spacingSm),
-                  AnalyticsTransactionFilterSelector(
                     selectedFilter: _selectedFilter,
                     onFilterChanged: (filter) {
                       setState(() => _selectedFilter = filter);

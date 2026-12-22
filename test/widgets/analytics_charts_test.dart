@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('Analytics filter controls', () {
-    testWidgets('AnalyticsTransactionFilterSelector emits all three modes', (tester) async {
+    testWidgets('AnalyticsTransactionFilterSelector emits all three modes via popup menu', (tester) async {
       var selected = AnalyticsTransactionFilter.includedOnly;
 
       await tester.pumpWidget(
@@ -26,20 +26,29 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Excluded'));
-      await tester.pump();
+      // Open popup menu and select Excluded
+      await tester.tap(find.byType(AnalyticsTransactionFilterSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excluded').last);
+      await tester.pumpAndSettle();
       expect(selected, AnalyticsTransactionFilter.excludedOnly);
 
-      await tester.tap(find.text('All'));
-      await tester.pump();
+      // Open popup menu and select All
+      await tester.tap(find.byType(AnalyticsTransactionFilterSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('All').last);
+      await tester.pumpAndSettle();
       expect(selected, AnalyticsTransactionFilter.all);
 
-      await tester.tap(find.text('Included'));
-      await tester.pump();
+      // Open popup menu and select Included
+      await tester.tap(find.byType(AnalyticsTransactionFilterSelector));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Included').last);
+      await tester.pumpAndSettle();
       expect(selected, AnalyticsTransactionFilter.includedOnly);
     });
 
-    testWidgets('AnalyticsDateRangeSelector emits preset changes', (tester) async {
+    testWidgets('AnalyticsDateRangeSelector emits preset changes via popup menu', (tester) async {
       var selected = AnalyticsDateRange.currentMonth(DateTime(2025, 4, 10));
 
       await tester.pumpWidget(
@@ -50,9 +59,34 @@ void main() {
         ),
       );
 
+      await tester.tap(find.byType(AnalyticsDateRangeSelector));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Last Month'));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(selected.preset, AnalyticsDateRangePreset.lastMonth);
+    });
+
+    testWidgets('AnalyticsFilterBar renders both filter buttons in a row', (tester) async {
+      var selectedRange = AnalyticsDateRange.currentMonth(DateTime(2025, 4, 10));
+      var selectedFilter = AnalyticsTransactionFilter.includedOnly;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AnalyticsFilterBar(
+              selectedRange: selectedRange,
+              onRangeChanged: (r) => selectedRange = r,
+              selectedFilter: selectedFilter,
+              onFilterChanged: (f) => selectedFilter = f,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(AnalyticsDateRangeSelector), findsOneWidget);
+      expect(find.byType(AnalyticsTransactionFilterSelector), findsOneWidget);
+      expect(find.text('This Month'), findsOneWidget);
+      expect(find.text('Included'), findsOneWidget);
     });
   });
 

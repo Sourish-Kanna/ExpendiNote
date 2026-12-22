@@ -72,15 +72,12 @@ class _SmallExpenseAnalyzerScreenState extends State<SmallExpenseAnalyzerScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AnalyticsDateRangeSelector(
+                AnalyticsFilterBar(
                   selectedRange: _selectedRange,
                   onRangeChanged: (range) {
                     setState(() => _selectedRange = range);
                     _loadData();
                   },
-                ),
-                const SizedBox(height: AppDimensions.spacingSm),
-                AnalyticsTransactionFilterSelector(
                   selectedFilter: _selectedFilter,
                   onFilterChanged: (filter) {
                     setState(() => _selectedFilter = filter);
