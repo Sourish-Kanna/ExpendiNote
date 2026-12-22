@@ -6,6 +6,8 @@ import '../models/transaction.dart' as txmodel show Transaction;
 import '../repositories/settings_repository.dart';
 import '../repositories/transaction_repository.dart' show TransactionRepository;
 import '../services/notification_service.dart';
+import '../theme/app_dimensions.dart';
+import '../theme/app_shapes.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
@@ -37,6 +39,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
   double _todayTotal = 0;
   double _monthlyTotal = 0;
   bool _isLoading = true;
+  bool _showWelcomeBanner = false;
   final ValueNotifier<int> _refreshNotifier = ValueNotifier<int>(0);
 
   @override
@@ -61,7 +64,13 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
       newCount.toString(),
     );
 
-    if (newCount <= 5 && mounted) {
+    if (newCount == 1 && mounted) {
+      setState(() => _showWelcomeBanner = true);
+      AppSnackBar.show(
+        context,
+        message: 'Long-press a transaction for more options.',
+      );
+    } else if (newCount <= 5 && mounted) {
       AppSnackBar.show(
         context,
         message: 'Long-press a transaction for more options.',
@@ -188,6 +197,75 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
               onRefresh: _refreshSpendings,
               child: CustomScrollView(
                 slivers: [
+                  if (_showWelcomeBanner)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Card(
+                          elevation: 0,
+                          color: colorScheme.primaryContainer.withValues(
+                            alpha: 0.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: AppShapes.mediumRadius,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(
+                              AppDimensions.paddingPage,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.waving_hand_rounded,
+                                      color: colorScheme.primary,
+                                    ),
+                                    const SizedBox(
+                                      width: AppDimensions.spacingSm,
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        'Welcome to ExpendiNote!',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: colorScheme.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.close, size: 20),
+                                      onPressed: () => setState(
+                                        () => _showWelcomeBanner = false,
+                                      ),
+                                      tooltip: 'Dismiss',
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Your private, local-first expense tracker. Here is a quick tour:\n\n'
+                                  '• Tap + below to record spending.\n'
+                                  '• Tap the Analytics card for charts & insights.\n'
+                                  '• Use the search bar above to find expenses.\n'
+                                  '• Tap the top-right icons for Categories & Settings (CSV/PDF Export & Backup).',
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
                   // Search Bar
                   SliverToBoxAdapter(
                     child: Padding(
