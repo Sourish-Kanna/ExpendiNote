@@ -125,7 +125,7 @@ class AnalyticsDateRangeSelector extends StatelessWidget {
             ),
           ),
         const PopupMenuDivider(),
-        PopupMenuItem<AnalyticsDateRangePreset?>(
+        PopupMenuItem<AnalyticsDateRangePreset>(
           value: AnalyticsDateRangePreset.custom,
           child: Row(
             children: [
