@@ -402,7 +402,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     color: colorScheme.surfaceContainerLow,
                     shape: AppShapes.mediumShape,
                     child: ListTile(
-                      leading: Icon(Icons.filter_list_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.savings_outlined, color: colorScheme.primary),
                       title: const Text('Small Expense Analyzer'),
                       subtitle: const Text('Analyze qualifying small transactions & thresholds'),
                       trailing: const Icon(Icons.chevron_right),
@@ -423,7 +423,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     color: colorScheme.surfaceContainerLow,
                     shape: AppShapes.mediumShape,
                     child: ListTile(
-                      leading: Icon(Icons.bar_chart_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.date_range_rounded, color: colorScheme.primary),
                       title: const Text('Weekly Report'),
                       subtitle: const Text('Completed weeks, category trends & 12-week history'),
                       trailing: const Icon(Icons.chevron_right),
@@ -462,7 +462,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     color: colorScheme.surfaceContainerLow,
                     shape: AppShapes.mediumShape,
                     child: ListTile(
-                      leading: Icon(Icons.bar_chart_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.calendar_month_rounded, color: colorScheme.primary),
                       title: const Text('Monthly Trends'),
                       subtitle: const Text('View historical monthly spending patterns'),
                       trailing: const Icon(Icons.chevron_right),
@@ -482,7 +482,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                     color: colorScheme.surfaceContainerLow,
                     shape: AppShapes.mediumShape,
                     child: ListTile(
-                      leading: Icon(Icons.bar_chart_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.today_rounded, color: colorScheme.primary),
                       title: const Text('Daily Activity'),
                       subtitle: const Text('View day-by-day transaction breakdown'),
                       trailing: const Icon(Icons.chevron_right),
