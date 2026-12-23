@@ -1,8 +1,10 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/analytics_models.dart';
 import '../../models/transaction.dart' as txmodel;
 import '../../repositories/transaction_repository.dart';
+import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../theme/app_shapes.dart';
 import '../../widgets/summary_card.dart';
@@ -19,6 +21,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
   Map<String, List<txmodel.Transaction>> _monthlySpendings = {};
   List<String> _sortedMonths = [];
   bool _isLoading = true;
+  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
 
   @override
   void initState() {
@@ -28,7 +31,10 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
 
   Future<void> _loadMonthlySummary() async {
     setState(() => _isLoading = true);
-    final allSpendings = await TransactionRepository.getAllTransactions();
+    final allSpendings = AnalyticsService.filterTransactions(
+      await TransactionRepository.getAllTransactions(),
+      filter: _selectedFilter,
+    );
 
     final Map<String, List<txmodel.Transaction>> grouped = {};
     for (final s in allSpendings) {
@@ -50,7 +56,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
   }
 
   double _calculateMonthlyTotal(List<txmodel.Transaction> spendings) {
-    return spendings.where((s) => s.includeInSpendingAnalysis).fold(0.0, (sum, item) => sum + item.amount);
+    return spendings.fold(0.0, (sum, item) => sum + item.amount);
   }
 
   @override
@@ -61,7 +67,6 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
 
     final grandTotal = _monthlySpendings.values
         .expand((list) => list)
-        .where((s) => s.includeInSpendingAnalysis)
         .fold(0.0, (sum, item) => sum + item.amount);
 
     return Scaffold(
@@ -88,22 +93,42 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
               ),
             )
           : ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppDimensions.paddingPage),
-              itemCount: _sortedMonths.length + 1,
+              itemCount: _sortedMonths.length + 2,
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: AppDimensions.spacingMd),
                     child: SummaryCard(
                       items: [
-                        MetricItem(label: 'Total Analyzed', value: '₹${grandTotal.toStringAsFixed(0)}'),
+                        MetricItem(label: 'Total Amount', value: '₹${grandTotal.toStringAsFixed(0)}'),
                         MetricItem(label: 'Months Count', value: '${_sortedMonths.length}'),
                       ],
                     ),
                   );
                 }
+                if (index == 1) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppDimensions.spacingMd),
+                    child: DropdownButtonFormField<AnalyticsTransactionFilter>(
+                      value: _selectedFilter,
+                      decoration: const InputDecoration(labelText: 'Transaction filter'),
+                      items: const [
+                        DropdownMenuItem(value: AnalyticsTransactionFilter.includedOnly, child: Text('Included')),
+                        DropdownMenuItem(value: AnalyticsTransactionFilter.excludedOnly, child: Text('Excluded')),
+                        DropdownMenuItem(value: AnalyticsTransactionFilter.all, child: Text('All')),
+                      ],
+                      onChanged: (filter) {
+                        if (filter == null || filter == _selectedFilter) return;
+                        setState(() => _selectedFilter = filter);
+                        _loadMonthlySummary();
+                      },
+                    ),
+                  );
+                }
 
-                final monthStr = _sortedMonths[index - 1];
+                final monthStr = _sortedMonths[index - 2];
                 final spendings = _monthlySpendings[monthStr]!;
                 final monthlyTotal = _calculateMonthlyTotal(spendings);
                 final date = DateTime.parse('$monthStr-01');
@@ -156,7 +181,12 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                       onTap: () async {
                         await Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => HistoryScreen(filterMonth: filterMonthStr)),
+                          MaterialPageRoute(
+                            builder: (context) => HistoryScreen(
+                              filterMonth: filterMonthStr,
+                              transactionFilter: _selectedFilter,
+                            ),
+                          ),
                         );
                         _loadMonthlySummary();
                       },
