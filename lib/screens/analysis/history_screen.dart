@@ -75,6 +75,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
       grouped[dateStr]!.add(s);
     }
 
+    // Show the newest transactions first within each day.
+    for (final dailySpendings in grouped.values) {
+      dailySpendings.sort((a, b) => b.date.compareTo(a.date));
+    }
+
     if (!mounted) return;
     setState(() {
       _groupedSpendings = grouped;
