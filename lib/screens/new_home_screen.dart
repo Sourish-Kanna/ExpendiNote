@@ -39,7 +39,6 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
   double _todayTotal = 0;
   double _monthlyTotal = 0;
   bool _isLoading = true;
-  bool _showWelcomeBanner = false;
   final ValueNotifier<int> _refreshNotifier = ValueNotifier<int>(0);
 
   @override
@@ -61,11 +60,39 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
     await SettingsRepository.set(SettingsRepository.launchCountKey, newCount.toString());
 
     if (newCount == 1 && mounted) {
-      setState(() => _showWelcomeBanner = true);
-      AppSnackBar.show(context, message: 'Long-press a transaction for more options.');
-    } else if (newCount <= 5 && mounted) {
+      await _showWelcomeDialog();
+    }
+    if (newCount <= 5 && mounted) {
       AppSnackBar.show(context, message: 'Long-press a transaction for more options.');
     }
+  }
+
+  Future<void> _showWelcomeDialog() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        final colorScheme = Theme.of(dialogContext).colorScheme;
+        return AlertDialog(
+          icon: Icon(Icons.waving_hand_rounded, color: colorScheme.primary),
+          title: const Text('Welcome to ExpendiNote!'),
+          content: const Text(
+            'Your private, local-first expense tracker. Here is a quick tour:\n\n'
+            '• Tap + below to record spending.\n'
+            '• Tap the Analytics card for charts & insights.\n'
+            '• Use the search bar above to find expenses.\n'
+            '• Tap the top-right icons for Categories & Settings (CSV/PDF Export & Backup).',
+            textAlign: TextAlign.center,
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Get Started'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -160,57 +187,6 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
               onRefresh: _refreshSpendings,
               child: CustomScrollView(
                 slivers: [
-                  if (_showWelcomeBanner)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: Card(
-                          elevation: 0,
-                          color: colorScheme.primaryContainer.withValues(alpha: 0.5),
-                          shape: RoundedRectangleBorder(borderRadius: AppShapes.mediumRadius),
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppDimensions.paddingPage),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.waving_hand_rounded, color: colorScheme.primary),
-                                    const SizedBox(width: AppDimensions.spacingSm),
-                                    Expanded(
-                                      child: Text(
-                                        'Welcome to ExpendiNote!',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: colorScheme.primary,
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.close, size: 20),
-                                      onPressed: () => setState(() => _showWelcomeBanner = false),
-                                      tooltip: 'Dismiss',
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Your private, local-first expense tracker. Here is a quick tour:\n\n'
-                                  '• Tap + below to record spending.\n'
-                                  '• Tap the Analytics card for charts & insights.\n'
-                                  '• Use the search bar above to find expenses.\n'
-                                  '• Tap the top-right icons for Categories & Settings (CSV/PDF Export & Backup).',
-                                  style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
                   // Search Bar
                   SliverToBoxAdapter(
                     child: Padding(
