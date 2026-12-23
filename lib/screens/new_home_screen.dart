@@ -70,7 +70,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
   Future<void> _showWelcomeDialog() async {
     await showDialog<void>(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (dialogContext) {
         final colorScheme = Theme.of(dialogContext).colorScheme;
         return AlertDialog(
