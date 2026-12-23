@@ -69,6 +69,10 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+    if (find.text('Get Started').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Get Started'));
+      await tester.pumpAndSettle();
+    }
   }
 
   group('NewHomeScreen First-Five-Launch Hint Tests', () {
