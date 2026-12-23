@@ -6,6 +6,7 @@ import '../../models/transaction.dart' as txmodel;
 import '../../repositories/transaction_repository.dart';
 import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
+import '../../widgets/analytics/analytics_filter_controls.dart';
 import '../../widgets/summary_card.dart';
 import '../../widgets/transaction_card.dart';
 import '../spending_detail_screen.dart';
@@ -34,10 +35,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Map<String, List<txmodel.Transaction>> _groupedSpendings = {};
   bool _isLoading = true;
   bool _hasChanged = false;
+  late AnalyticsTransactionFilter _selectedFilter;
 
   @override
   void initState() {
     super.initState();
+    _selectedFilter = widget.transactionFilter ?? AnalyticsTransactionFilter.includedOnly;
     _loadHistory();
   }
 
@@ -49,10 +52,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (widget.dateRange != null) {
       allSpendings = await AnalyticsService.loadTransactions(
         range: widget.dateRange!,
-        filter: widget.transactionFilter ?? AnalyticsTransactionFilter.includedOnly,
+        filter: _selectedFilter,
       );
     } else {
-      allSpendings = await TransactionRepository.getAllTransactions();
+      allSpendings = AnalyticsService.filterTransactions(
+        await TransactionRepository.getAllTransactions(),
+        filter: _selectedFilter,
+      );
     }
 
     final Map<String, List<txmodel.Transaction>> grouped = {};
@@ -164,6 +170,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                         children: [
+                          AnalyticsTransactionFilterSelector(
+                            selectedFilter: _selectedFilter,
+                            onFilterChanged: (filter) {
+                              setState(() => _selectedFilter = filter);
+                              _loadHistory();
+                            },
+                          ),
+                          const SizedBox(height: AppDimensions.spacingMd),
                           SizedBox(
                             height: 400,
                             child: Center(
@@ -180,6 +194,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         children: [
+                          AnalyticsTransactionFilterSelector(
+                            selectedFilter: _selectedFilter,
+                            onFilterChanged: (filter) {
+                              setState(() => _selectedFilter = filter);
+                              _loadHistory();
+                            },
+                          ),
+                          const SizedBox(height: AppDimensions.spacingMd),
                           SummaryCard(
                             items: [
                               MetricItem(label: 'Total Amount', value: '₹${totalFilteredAmount.toStringAsFixed(2)}'),
