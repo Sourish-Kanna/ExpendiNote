@@ -78,24 +78,10 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _sortedMonths.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.calendar_month, size: 64, color: colorScheme.outline),
-                  const SizedBox(height: AppDimensions.spacingMd),
-                  Text(
-                    'No monthly spending history found.',
-                    style: textTheme.bodyLarge?.copyWith(color: colorScheme.outline),
-                  ),
-                ],
-              ),
-            )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppDimensions.paddingPage),
-              itemCount: _sortedMonths.length + 2,
+              itemCount: _sortedMonths.isEmpty ? 3 : _sortedMonths.length + 2,
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return Padding(
@@ -124,6 +110,23 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                         setState(() => _selectedFilter = filter);
                         _loadMonthlySummary();
                       },
+                    ),
+                  );
+                }
+
+                if (_sortedMonths.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingXl),
+                    child: Column(
+                      children: [
+                        Icon(Icons.calendar_month, size: 64, color: colorScheme.outline),
+                        const SizedBox(height: AppDimensions.spacingMd),
+                        Text(
+                          'No monthly spending history found for this filter.',
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyLarge?.copyWith(color: colorScheme.outline),
+                        ),
+                      ],
                     ),
                   );
                 }
