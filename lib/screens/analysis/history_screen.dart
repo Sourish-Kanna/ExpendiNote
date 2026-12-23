@@ -41,8 +41,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     _loadHistory();
   }
 
-  Future<void> _loadHistory() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadHistory({bool showLoadingIndicator = true}) async {
+    if (showLoadingIndicator && mounted) {
+      setState(() => _isLoading = true);
+    }
     List<txmodel.Transaction> allSpendings;
     if (widget.dateRange != null) {
       allSpendings = await AnalyticsService.loadTransactions(
@@ -151,7 +153,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
-                onRefresh: _loadHistory,
+                onRefresh: () => _loadHistory(showLoadingIndicator: false),
                 child: sortedDates.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
