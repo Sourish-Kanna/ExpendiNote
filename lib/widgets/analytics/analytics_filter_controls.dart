@@ -94,10 +94,10 @@ class AnalyticsDateRangeSelector extends StatelessWidget {
       (AnalyticsDateRangePreset.thisYear, 'This Year', AnalyticsDateRange.thisYear),
     ];
 
-    return PopupMenuButton<AnalyticsDateRangePreset?>(
+    return PopupMenuButton<AnalyticsDateRangePreset>(
       tooltip: 'Select Time Range',
       onSelected: (preset) {
-        if (preset == null) {
+        if (preset == AnalyticsDateRangePreset.custom) {
           _pickCustomRange(context);
         } else {
           final match = presets.firstWhere((p) => p.$1 == preset);
@@ -106,7 +106,7 @@ class AnalyticsDateRangeSelector extends StatelessWidget {
       },
       itemBuilder: (context) => [
         for (final (preset, label, _) in presets)
-          PopupMenuItem<AnalyticsDateRangePreset?>(
+          PopupMenuItem<AnalyticsDateRangePreset>(
             value: preset,
             child: Row(
               children: [
@@ -126,7 +126,7 @@ class AnalyticsDateRangeSelector extends StatelessWidget {
           ),
         const PopupMenuDivider(),
         PopupMenuItem<AnalyticsDateRangePreset?>(
-          value: null,
+          value: AnalyticsDateRangePreset.custom,
           child: Row(
             children: [
               Icon(
