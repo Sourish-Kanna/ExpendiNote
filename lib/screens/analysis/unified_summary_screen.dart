@@ -14,6 +14,7 @@ import '../../widgets/analytics/daily_spending_chart.dart';
 import '../../widgets/analytics/monthly_trend_chart.dart';
 import '../../widgets/analytics/weekday_weekend_card.dart';
 import 'history_screen.dart';
+import 'monthly_summary_screen.dart';
 import 'small_expense_analyzer_screen.dart';
 import 'weekly_report_screen.dart';
 
@@ -456,11 +457,42 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   // }),
                   // _buildMonthlyOverview(colorScheme, textTheme),
                   // const SizedBox(height: 24),
-                  //
-                  // _buildSectionHeader(context, 'Daily Activity', () async {
-                  //   await Navigator.push(context, MaterialPageRoute(builder: (context) => const DailySummaryScreen()));
-                  //   _loadData();
-                  // }),
+                  Card(
+                    elevation: 0,
+                    color: colorScheme.surfaceContainerLow,
+                    shape: AppShapes.mediumShape,
+                    child: ListTile(
+                      leading: Icon(Icons.bar_chart_rounded, color: colorScheme.primary),
+                      title: const Text('Monthly Trends'),
+                      subtitle: const Text('View historical monthly spending patterns'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const MonthlySummaryScreen()),
+                        );
+                        _loadData();
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  Card(
+                    elevation: 0,
+                    color: colorScheme.surfaceContainerLow,
+                    shape: AppShapes.mediumShape,
+                    child: ListTile(
+                      leading: Icon(Icons.bar_chart_rounded, color: colorScheme.primary),
+                      title: const Text('Daily Activity'),
+                      subtitle: const Text('View day-by-day transaction breakdown'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await Navigator.push(context, MaterialPageRoute(builder: (context) => const HistoryScreen()));
+                        _loadData();
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
                   // _buildDailyOverview(colorScheme, textTheme),
                   // const SizedBox(height: 24),
                 ],

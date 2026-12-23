@@ -6,8 +6,8 @@ import '../models/transaction.dart' as txmodel show Transaction;
 import '../repositories/settings_repository.dart';
 import '../repositories/transaction_repository.dart' show TransactionRepository;
 import '../services/notification_service.dart';
-import '../theme/app_dimensions.dart';
-import '../theme/app_shapes.dart';
+// import '../theme/app_dimensions.dart';
+// import '../theme/app_shapes.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/transaction_card.dart';
@@ -84,12 +84,7 @@ class _NewHomeScreenState extends State<NewHomeScreen> {
             '• Tap the top-right icons for Categories & Settings (CSV/PDF Export & Backup).',
             textAlign: TextAlign.center,
           ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Get Started'),
-            ),
-          ],
+          actions: [FilledButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Get Started'))],
         );
       },
     );

@@ -150,28 +150,42 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
-            : sortedDates.isEmpty
-            ? Center(
-                child: Text(
-                  'No transactions found for this selection.',
-                  style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-              )
-            : ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                children: [
-                  SummaryCard(
-                    items: [
-                      MetricItem(label: 'Total Amount', value: '₹${totalFilteredAmount.toStringAsFixed(2)}'),
-                      MetricItem(label: 'Total Entries', value: '$totalEntriesCount'),
-                    ],
-                  ),
-                  const SizedBox(height: AppDimensions.spacingMd),
-                  for (final dateStr in sortedDates) ...[
-                    _buildDateGroup(context, dateStr, _groupedSpendings[dateStr]!, colorScheme, textTheme),
-                    const SizedBox(height: AppDimensions.spacingMd),
-                  ],
-                ],
+            : RefreshIndicator(
+                onRefresh: _loadHistory,
+                child: sortedDates.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                        children: [
+                          SizedBox(
+                            height: 400,
+                            child: Center(
+                              child: Text(
+                                'No transactions found for this selection.',
+                                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        children: [
+                          SummaryCard(
+                            items: [
+                              MetricItem(label: 'Total Amount', value: '₹${totalFilteredAmount.toStringAsFixed(2)}'),
+                              MetricItem(label: 'Total Entries', value: '$totalEntriesCount'),
+                            ],
+                          ),
+                          const SizedBox(height: AppDimensions.spacingMd),
+                          for (final dateStr in sortedDates) ...[
+                            _buildDateGroup(context, dateStr, _groupedSpendings[dateStr]!, colorScheme, textTheme),
+                            const SizedBox(height: AppDimensions.spacingMd),
+                          ],
+                        ],
+                      ),
               ),
       ),
     );
