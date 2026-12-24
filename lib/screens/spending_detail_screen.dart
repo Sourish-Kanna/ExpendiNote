@@ -140,7 +140,7 @@ class _SpendingDetailScreenState extends State<SpendingDetailScreen> {
                 child: Column(
                   children: [
                     Text(
-                      _currentSpending.categoryName ?? 'Other',
+                      _currentSpending.title,
                       style: textTheme.labelLarge?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.bold),
                       textAlign: TextAlign.center,
                     ),
