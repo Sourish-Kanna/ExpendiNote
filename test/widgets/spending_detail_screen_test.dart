@@ -72,7 +72,8 @@ void main() {
 
     final amountCard = tester.widget<Card>(find.byKey(const ValueKey('spending-detail-amount-card')));
     expect(amountCard.color, categoryColor.withValues(alpha: 0.12));
-    expect(find.text('Food'), findsNWidgets(2));
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
     expect(find.text('₹64.25'), findsOneWidget);
     expect(find.text('Date'), findsOneWidget);
     expect(find.text('Friday, Jan 02, 2026'), findsOneWidget);
@@ -99,7 +100,8 @@ void main() {
 
     final amountCard = tester.widget<Card>(find.byKey(const ValueKey('spending-detail-amount-card')));
     expect(amountCard.color, categoryColor.withValues(alpha: 0.12));
-    expect(find.text('Transport'), findsNWidgets(2));
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(find.text('Transport'), findsOneWidget);
   });
 
   testWidgets('falls back to the app theme when category color is missing', (tester) async {
