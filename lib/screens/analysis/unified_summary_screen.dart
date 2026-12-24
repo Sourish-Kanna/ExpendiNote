@@ -436,7 +436,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
                   // _buildSectionHeader(context, 'Categories', () async {
                   //   await Navigator.push(
@@ -475,7 +475,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
                   Card(
                     elevation: 0,
@@ -492,7 +492,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  // const SizedBox(height: 16),
                   // _buildDailyOverview(colorScheme, textTheme),
                   // const SizedBox(height: 24),
                 ],
