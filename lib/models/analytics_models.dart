@@ -23,7 +23,7 @@ enum AnalyticsTransactionFilter {
 }
 
 /// Supported date range presets for analytics calculations.
-enum AnalyticsDateRangePreset { thisMonth, lastMonth, last3Months, last6Months, thisYear, custom }
+enum AnalyticsDateRangePreset { thisMonth, lastMonth, last3Months, last6Months, thisYear, allTime, custom }
 
 /// Immutable calendar date range with an inclusive [start] and exclusive [end].
 ///
@@ -158,6 +158,16 @@ class AnalyticsDateRange {
     final start = DateTime(ref.year, 1, 1);
     final end = DateTime(ref.year, ref.month, ref.day + 1);
     return AnalyticsDateRange._(start: start, end: end, preset: AnalyticsDateRangePreset.thisYear, isMonthToDate: true);
+  }
+
+  /// All-time date range covering from year 2000 through year 9999 (full history).
+  factory AnalyticsDateRange.allTime() {
+    return AnalyticsDateRange._(
+      start: DateTime(2000, 1, 1),
+      end: DateTime(9999, 12, 31),
+      preset: AnalyticsDateRangePreset.allTime,
+      isMonthToDate: false,
+    );
   }
 
   /// Sunday-to-Saturday week containing [date], using [WeeklyDateUtils.getWeekStart].

@@ -56,6 +56,8 @@ class AnalyticsDateRangeSelector extends StatelessWidget {
         return '6 Months';
       case AnalyticsDateRangePreset.thisYear:
         return 'This Year';
+      case AnalyticsDateRangePreset.allTime:
+        return 'All Time';
       case AnalyticsDateRangePreset.custom:
         final inclusiveEnd = DateTime(selectedRange.end.year, selectedRange.end.month, selectedRange.end.day - 1);
         final fmt = DateFormat('MMM d');
@@ -92,6 +94,7 @@ class AnalyticsDateRangeSelector extends StatelessWidget {
       (AnalyticsDateRangePreset.last3Months, '3 Months', () => AnalyticsDateRange.lastNMonths(3)),
       (AnalyticsDateRangePreset.last6Months, '6 Months', () => AnalyticsDateRange.lastNMonths(6)),
       (AnalyticsDateRangePreset.thisYear, 'This Year', AnalyticsDateRange.thisYear),
+      (AnalyticsDateRangePreset.allTime, 'All Time', AnalyticsDateRange.allTime),
     ];
 
     return PopupMenuButton<AnalyticsDateRangePreset>(
