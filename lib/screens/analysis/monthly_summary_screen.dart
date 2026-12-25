@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/analytics_models.dart';
 import '../../models/transaction.dart' as txmodel;
-import '../../repositories/transaction_repository.dart';
 import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../theme/app_shapes.dart';
@@ -22,6 +21,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
   Map<String, List<txmodel.Transaction>> _monthlySpendings = {};
   List<String> _sortedMonths = [];
   bool _isLoading = true;
+  AnalyticsDateRange _selectedRange = AnalyticsDateRange.thisYear();
   AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
 
   @override
@@ -32,10 +32,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
 
   Future<void> _loadMonthlySummary() async {
     setState(() => _isLoading = true);
-    final allSpendings = AnalyticsService.filterTransactions(
-      await TransactionRepository.getAllTransactions(),
-      filter: _selectedFilter,
-    );
+    final allSpendings = await AnalyticsService.loadTransactions(range: _selectedRange, filter: _selectedFilter);
 
     final Map<String, List<txmodel.Transaction>> grouped = {};
     for (final s in allSpendings) {
@@ -85,7 +82,12 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                 if (index == 0) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: AppDimensions.spacingMd),
-                    child: AnalyticsTransactionFilterSelector(
+                    child: AnalyticsFilterBar(
+                      selectedRange: _selectedRange,
+                      onRangeChanged: (range) {
+                        setState(() => _selectedRange = range);
+                        _loadMonthlySummary();
+                      },
                       selectedFilter: _selectedFilter,
                       onFilterChanged: (filter) {
                         setState(() => _selectedFilter = filter);

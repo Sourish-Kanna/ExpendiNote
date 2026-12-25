@@ -10,7 +10,6 @@ import '../../theme/app_shapes.dart';
 import '../../utils/color_utils.dart';
 import '../../utils/icon_utils.dart';
 import '../../utils/weekly_date_utils.dart';
-import '../../widgets/analytics/analytics_filter_controls.dart';
 
 typedef WeeklyReportLoader = Future<WeeklyReport> Function(DateTime referenceDate);
 
@@ -27,7 +26,7 @@ class WeeklyReportScreen extends StatefulWidget {
 class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   late final DateTime _latestCompletedWeekStart;
   late DateTime _selectedWeekStart;
-  AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
+  final AnalyticsTransactionFilter _selectedFilter = AnalyticsTransactionFilter.includedOnly;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -106,16 +105,6 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
       body: Column(
         children: [
           _buildWeekNavigator(colorScheme, textTheme),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingPage),
-            child: AnalyticsTransactionFilterSelector(
-              selectedFilter: _selectedFilter,
-              onFilterChanged: (filter) {
-                setState(() => _selectedFilter = filter);
-                _loadReport();
-              },
-            ),
-          ),
           const SizedBox(height: AppDimensions.spacingSm),
           Expanded(child: _buildBody(colorScheme, textTheme)),
         ],
@@ -125,6 +114,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
 
   Widget _buildWeekNavigator(ColorScheme colorScheme, TextTheme textTheme) {
     final isLatest = _selectedWeekStart.isAtSameMomentAs(_latestCompletedWeekStart);
+    final twelveWeeks = WeeklyDateUtils.getTwelveCompletedWeeksRanges(_latestCompletedWeekStart).reversed.toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -147,17 +137,64 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                 tooltip: 'Previous week',
               ),
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _formatWeekRange(_selectedWeekStart),
-                      textAlign: TextAlign.center,
-                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    if (isLatest)
-                      Text('Latest completed week', style: textTheme.labelSmall?.copyWith(color: colorScheme.primary)),
+                child: PopupMenuButton<DateTime>(
+                  tooltip: 'Select a week from last 12 weeks',
+                  onSelected: (weekStart) {
+                    setState(() {
+                      _selectedWeekStart = weekStart;
+                    });
+                    _loadReport();
+                  },
+                  itemBuilder: (context) => [
+                    for (final range in twelveWeeks)
+                      PopupMenuItem<DateTime>(
+                        value: range.start,
+                        child: Row(
+                          children: [
+                            if (_selectedWeekStart.isAtSameMomentAs(range.start))
+                              Icon(Icons.check, size: 18, color: colorScheme.primary)
+                            else
+                              const SizedBox(width: 18),
+                            const SizedBox(width: AppDimensions.spacingSm),
+                            Text(
+                              _formatWeekRange(range.start),
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: _selectedWeekStart.isAtSameMomentAs(range.start)
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                _formatWeekRange(_selectedWeekStart),
+                                textAlign: TextAlign.center,
+                                style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(Icons.arrow_drop_down, size: 20, color: colorScheme.onSurfaceVariant),
+                          ],
+                        ),
+                        if (isLatest)
+                          Text(
+                            'Latest completed week',
+                            style: textTheme.labelSmall?.copyWith(color: colorScheme.primary),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               IconButton(

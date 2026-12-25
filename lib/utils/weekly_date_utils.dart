@@ -38,6 +38,24 @@ class WeeklyDateUtils {
     return list;
   }
 
+  /// Returns all completed Sunday-to-Saturday week ranges within the given [start] and [end] bounds.
+  static List<({DateTime start, DateTime end})> getWeeksInRange(DateTime start, DateTime end) {
+    final list = <({DateTime start, DateTime end})>[];
+    var currentStart = getWeekStart(start);
+    while (currentStart.isBefore(end)) {
+      final nextStart = DateTime(currentStart.year, currentStart.month, currentStart.day + 7);
+      if (!currentStart.isAfter(end) && nextStart.isAfter(start)) {
+        list.add((start: currentStart, end: nextStart));
+      }
+      currentStart = nextStart;
+    }
+    if (list.isEmpty) {
+      final latest = getLatestCompletedWeekRange(end);
+      list.add(latest);
+    }
+    return list;
+  }
+
   /// Returns a [DateTime] exactly 3 calendar months before [date].
   ///
   /// Clamps the day to the maximum days of the target month if necessary

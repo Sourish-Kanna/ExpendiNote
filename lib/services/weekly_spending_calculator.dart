@@ -13,12 +13,15 @@ class WeeklySpendingCalculator {
   static Future<WeeklyReport> calculateWeeklyReport([
     DateTime? referenceDate,
     AnalyticsTransactionFilter filter = AnalyticsTransactionFilter.includedOnly,
+    AnalyticsDateRange? range,
   ]) async {
     final ref = referenceDate ?? DateTime.now();
 
-    final twelveWeeksRanges = WeeklyDateUtils.getTwelveCompletedWeeksRanges(ref);
-    final overallStart = twelveWeeksRanges.first.start;
-    final overallEnd = twelveWeeksRanges.last.end;
+    final weeksRanges = range != null
+        ? WeeklyDateUtils.getWeeksInRange(range.start, range.end)
+        : WeeklyDateUtils.getTwelveCompletedWeeksRanges(ref);
+    final overallStart = weeksRanges.first.start;
+    final overallEnd = weeksRanges.last.end;
 
     final transactions = await TransactionRepository.getTransactionsInDateRange(
       startDate: overallStart,
@@ -26,7 +29,7 @@ class WeeklySpendingCalculator {
       filter: filter,
     );
 
-    return generateReport(referenceDate: ref, eligibleTransactions: transactions);
+    return generateReport(referenceDate: ref, eligibleTransactions: transactions, weeksRanges: weeksRanges);
   }
 
   /// Pure function to generate a [WeeklyReport] given a [referenceDate] and a list of
@@ -34,6 +37,7 @@ class WeeklySpendingCalculator {
   static WeeklyReport generateReport({
     required DateTime referenceDate,
     required List<Transaction> eligibleTransactions,
+    List<({DateTime start, DateTime end})>? weeksRanges,
   }) {
     final latestRange = WeeklyDateUtils.getLatestCompletedWeekRange(referenceDate);
     final previousRange = WeeklyDateUtils.getPreviousCompletedWeekRange(referenceDate);
@@ -57,10 +61,8 @@ class WeeklySpendingCalculator {
 
     final categoryComparisons = _calculateCategoryComparisons(latestTx: latestWeekTx, previousTx: previousWeekTx);
 
-    final twelveWeekTrend = _calculateTwelveWeekTrend(
-      referenceDate: referenceDate,
-      eligibleTransactions: eligibleTransactions,
-    );
+    final trendRanges = weeksRanges ?? WeeklyDateUtils.getTwelveCompletedWeeksRanges(referenceDate);
+    final twelveWeekTrend = _calculateTwelveWeekTrend(ranges: trendRanges, eligibleTransactions: eligibleTransactions);
 
     return WeeklyReport(
       latestWeekStart: latestRange.start,
@@ -239,10 +241,9 @@ class WeeklySpendingCalculator {
   }
 
   static List<WeeklyTrendItem> _calculateTwelveWeekTrend({
-    required DateTime referenceDate,
+    required List<({DateTime start, DateTime end})> ranges,
     required List<Transaction> eligibleTransactions,
   }) {
-    final ranges = WeeklyDateUtils.getTwelveCompletedWeeksRanges(referenceDate);
     final trend = <WeeklyTrendItem>[];
 
     for (final range in ranges) {

@@ -35,11 +35,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Map<String, List<txmodel.Transaction>> _groupedSpendings = {};
   bool _isLoading = true;
   bool _hasChanged = false;
+  late AnalyticsDateRange _selectedRange;
   late AnalyticsTransactionFilter _selectedFilter;
 
   @override
   void initState() {
     super.initState();
+    _selectedRange = widget.dateRange ?? AnalyticsDateRange.thisYear();
     _selectedFilter = widget.transactionFilter ?? AnalyticsTransactionFilter.includedOnly;
     _loadHistory();
   }
@@ -48,18 +50,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (showLoadingIndicator && mounted) {
       setState(() => _isLoading = true);
     }
-    List<txmodel.Transaction> allSpendings;
-    if (widget.dateRange != null) {
-      allSpendings = await AnalyticsService.loadTransactions(
-        range: widget.dateRange!,
-        filter: _selectedFilter,
-      );
-    } else {
-      allSpendings = AnalyticsService.filterTransactions(
-        await TransactionRepository.getAllTransactions(),
-        filter: _selectedFilter,
-      );
-    }
+    final allSpendings = await AnalyticsService.loadTransactions(range: _selectedRange, filter: _selectedFilter);
 
     final Map<String, List<txmodel.Transaction>> grouped = {};
     for (final s in allSpendings) {
@@ -170,7 +161,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                         children: [
-                          AnalyticsTransactionFilterSelector(
+                          AnalyticsFilterBar(
+                            selectedRange: _selectedRange,
+                            onRangeChanged: (range) {
+                              setState(() => _selectedRange = range);
+                              _loadHistory();
+                            },
                             selectedFilter: _selectedFilter,
                             onFilterChanged: (filter) {
                               setState(() => _selectedFilter = filter);
@@ -194,7 +190,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         children: [
-                          AnalyticsTransactionFilterSelector(
+                          AnalyticsFilterBar(
+                            selectedRange: _selectedRange,
+                            onRangeChanged: (range) {
+                              setState(() => _selectedRange = range);
+                              _loadHistory();
+                            },
                             selectedFilter: _selectedFilter,
                             onFilterChanged: (filter) {
                               setState(() => _selectedFilter = filter);
