@@ -135,8 +135,16 @@ void main() {
       });
       await tester.pump();
 
-      // Should open AddSpendingScreen in edit mode
+      // Should open AddSpendingScreen in edit mode.
       expect(find.text('Edit Spending'), findsOneWidget);
+
+      // AddSpendingScreen loads categories asynchronously from SQLite. Wait for
+      // that read to finish before the test teardown closes the shared database.
+      await tester.runAsync(() => CategoryRepository.getAllCategories());
+      await tester.pumpAndSettle();
+
+      // Dispose the route before tearDown closes the database.
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('tapping discoverability hint icon opens transaction options', (tester) async {
