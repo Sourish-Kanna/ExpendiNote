@@ -17,6 +17,7 @@ enum ExportFormat {
 sealed class ExportDateFilter {
   const ExportDateFilter();
 
+  const factory ExportDateFilter.fullHistory() = ExportDateFilterFullHistory;
   const factory ExportDateFilter.last7Days() = ExportDateFilterLast7Days;
   const factory ExportDateFilter.last30Days() = ExportDateFilterLast30Days;
   const factory ExportDateFilter.last90Days() = ExportDateFilterLast90Days;
@@ -99,6 +100,20 @@ class ExportDateFilterSelectedMonth extends ExportDateFilter {
 
   @override
   String get filenameKey => '${year}_${month.toString().padLeft(2, '0')}';
+}
+
+class ExportDateFilterFullHistory extends ExportDateFilter {
+  const ExportDateFilterFullHistory();
+
+  @override
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
+    final startDate = DateTime(2000, 1, 1);
+    final endDate = DateTime(9999, 12, 31);
+    return (startDate: startDate, endDate: endDate);
+  }
+
+  @override
+  String get filenameKey => 'full_history';
 }
 
 class ExportFilenameGenerator {

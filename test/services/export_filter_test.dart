@@ -33,6 +33,14 @@ void main() {
       expect(range.endDate, equals(DateTime(2026, 6, 16, 0, 0, 0)));
     });
 
+    test('Full history date range calculation', () {
+      const filter = ExportDateFilter.fullHistory();
+      final range = filter.getDateRange();
+
+      expect(range.startDate, equals(DateTime(2000, 1, 1, 0, 0, 0)));
+      expect(range.endDate, equals(DateTime(9999, 12, 31, 0, 0, 0)));
+    });
+
     test('Selected month date range calculation (Standard month)', () {
       final filter = ExportDateFilter.selectedMonth(2026, 11);
       final range = filter.getDateRange();
@@ -82,6 +90,10 @@ void main() {
       expect(
         ExportFilenameGenerator.generate(ExportFormat.pdf, const ExportDateFilter.last90Days()),
         equals('expendinote_transactions_last_90_days.pdf'),
+      );
+      expect(
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.fullHistory()),
+        equals('expendinote_transactions_full_history.csv'),
       );
     });
   });

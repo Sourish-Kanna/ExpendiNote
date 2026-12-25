@@ -37,7 +37,7 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-enum _ExportDatePreset { last7Days, last30Days, last90Days, specificMonth }
+enum _ExportDatePreset { fullHistory, last7Days, last30Days, last90Days, specificMonth }
 
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool _weeklyNotificationsEnabled = true;
@@ -53,6 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   ExportService get _exportService => widget.exportService ?? ExportService();
 
   static const _exportDatePresets = <_ExportDatePreset>[
+    _ExportDatePreset.fullHistory,
     _ExportDatePreset.last7Days,
     _ExportDatePreset.last30Days,
     _ExportDatePreset.last90Days,
@@ -61,6 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
 
   String _datePresetLabel(_ExportDatePreset preset) {
     return switch (preset) {
+      _ExportDatePreset.fullHistory => 'Full history',
       _ExportDatePreset.last7Days => 'Last 7 days',
       _ExportDatePreset.last30Days => 'Last 30 days',
       _ExportDatePreset.last90Days => 'Last 90 days',
@@ -70,6 +72,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
 
   ExportDateFilter get _selectedDateFilter {
     return switch (_selectedDatePreset) {
+      _ExportDatePreset.fullHistory => const ExportDateFilter.fullHistory(),
       _ExportDatePreset.last7Days => const ExportDateFilter.last7Days(),
       _ExportDatePreset.last30Days => const ExportDateFilter.last30Days(),
       _ExportDatePreset.last90Days => const ExportDateFilter.last90Days(),
