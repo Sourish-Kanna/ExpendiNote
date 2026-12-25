@@ -95,6 +95,8 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     return '${DateFormat('MMM d').format(start)} – ${DateFormat('MMM d, y').format(endInclusive)}';
   }
 
+  double _dragExtent = 0;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -102,12 +104,27 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Weekly Report')),
-      body: Column(
-        children: [
-          _buildWeekNavigator(colorScheme, textTheme),
-          const SizedBox(height: AppDimensions.spacingSm),
-          Expanded(child: _buildBody(colorScheme, textTheme)),
-        ],
+      body: GestureDetector(
+        onHorizontalDragUpdate: (details) {
+          _dragExtent += details.delta.dx;
+        },
+        onHorizontalDragEnd: (details) {
+          if (_dragExtent > 50 || (details.primaryVelocity ?? 0) > 300) {
+            // Swipe right -> previous week
+            _goToPreviousWeek();
+          } else if (_dragExtent < -50 || (details.primaryVelocity ?? 0) < -300) {
+            // Swipe left -> next week
+            if (_canGoNext) _goToNextWeek();
+          }
+          _dragExtent = 0;
+        },
+        child: Column(
+          children: [
+            _buildWeekNavigator(colorScheme, textTheme),
+            const SizedBox(height: AppDimensions.spacingSm),
+            Expanded(child: _buildBody(colorScheme, textTheme)),
+          ],
+        ),
       ),
     );
   }

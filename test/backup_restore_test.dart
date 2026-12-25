@@ -1,7 +1,7 @@
 import 'package:expend_note/constants/app_constants.dart';
 import 'package:expend_note/constants/database_constants.dart';
 import 'package:expend_note/services/database_service.dart';
-import 'package:expend_note/services/export_migrations/export_migration_service.dart';
+import 'package:expend_note/services/export_migration_service.dart';
 import 'package:expend_note/services/import_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';

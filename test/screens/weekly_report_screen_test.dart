@@ -155,6 +155,36 @@ void main() {
     expect(find.text('Latest completed week'), findsOneWidget);
   });
 
+  testWidgets('swiping horizontally changes weeks', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WeeklyReportScreen(
+          initialReferenceDate: referenceWednesday,
+          reportLoader: (ref) async {
+            final targetStart = DateTime(ref.year, ref.month, ref.day - 7);
+            if (targetStart == previousCompletedStart) {
+              return _buildSampleReport(weekStart: previousCompletedStart);
+            }
+            return _buildSampleReport(weekStart: latestCompletedStart);
+          },
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    expect(find.text('Oct 4 – Oct 10, 2026'), findsOneWidget);
+
+    // Swipe right -> previous week
+    await tester.drag(find.byType(WeeklyReportScreen), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Sep 27 – Oct 3, 2026'), findsOneWidget);
+
+    // Swipe left -> next week
+    await tester.drag(find.byType(WeeklyReportScreen), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Oct 4 – Oct 10, 2026'), findsOneWidget);
+  });
+
   testWidgets('renders empty-week state when there are no transactions', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
