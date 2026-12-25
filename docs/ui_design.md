@@ -65,6 +65,7 @@ ExpendiNote relies on bold, readable typography with strong visual contrast:
 
 - **Filled Material Icons**: Always use FILLED Material icons (e.g., `Icons.calendar_today`, `Icons.analytics`, `Icons.share`, `Icons.delete`, `Icons.edit`, `Icons.settings`, `Icons.category`, `Icons.chevron_right`).
 - **No Outlined Variants**: Do **NOT** use `_outlined` icon variants (e.g., avoid `Icons.delete_outline` or `Icons.edit_outlined`).
+- **Semantic Status Toggles**: Icon state toggles (such as `Icons.push_pin` / `Icons.push_pin_outlined` to represent pinned vs unpinned actions) are permitted to express active vs. inactive semantic status.
 - **Category Icons**: Render category icons directly in the category's custom color (`catColor`) rather than wrapping them in heavy `CircleAvatar` backgrounds.
 
 ---

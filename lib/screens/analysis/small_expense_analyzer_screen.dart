@@ -169,12 +169,12 @@ class _SmallExpenseAnalyzerScreenState extends State<SmallExpenseAnalyzerScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppDimensions.spacingMd),
                       Text(
                         'Frequent Small Titles',
                         style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppDimensions.spacingSm),
                       ...summary.frequentTitles.map(
                         (t) => Card(
                           elevation: 0,
@@ -190,9 +190,9 @@ class _SmallExpenseAnalyzerScreenState extends State<SmallExpenseAnalyzerScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppDimensions.spacingMd),
                       Text('Category Breakdown', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppDimensions.spacingSm),
                       ...summary.categoryBreakdown.map(
                         (cat) => Card(
                           elevation: 0,

@@ -7,6 +7,7 @@ import '../../repositories/transaction_repository.dart';
 import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../theme/app_shapes.dart';
+import '../../widgets/analytics/analytics_filter_controls.dart';
 import '../../widgets/summary_card.dart';
 import 'history_screen.dart';
 
@@ -65,9 +66,7 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final grandTotal = _monthlySpendings.values
-        .expand((list) => list)
-        .fold(0.0, (sum, item) => sum + item.amount);
+    final grandTotal = _monthlySpendings.values.expand((list) => list).fold(0.0, (sum, item) => sum + item.amount);
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
@@ -86,30 +85,23 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                 if (index == 0) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: AppDimensions.spacingMd),
-                    child: SummaryCard(
-                      items: [
-                        MetricItem(label: 'Total Amount', value: '₹${grandTotal.toStringAsFixed(0)}'),
-                        MetricItem(label: 'Months Count', value: '${_sortedMonths.length}'),
-                      ],
+                    child: AnalyticsTransactionFilterSelector(
+                      selectedFilter: _selectedFilter,
+                      onFilterChanged: (filter) {
+                        setState(() => _selectedFilter = filter);
+                        _loadMonthlySummary();
+                      },
                     ),
                   );
                 }
                 if (index == 1) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: AppDimensions.spacingMd),
-                    child: DropdownButtonFormField<AnalyticsTransactionFilter>(
-                      value: _selectedFilter,
-                      decoration: const InputDecoration(labelText: 'Transaction filter'),
-                      items: const [
-                        DropdownMenuItem(value: AnalyticsTransactionFilter.includedOnly, child: Text('Included')),
-                        DropdownMenuItem(value: AnalyticsTransactionFilter.excludedOnly, child: Text('Excluded')),
-                        DropdownMenuItem(value: AnalyticsTransactionFilter.all, child: Text('All')),
+                    child: SummaryCard(
+                      items: [
+                        MetricItem(label: 'Total Amount', value: '₹${grandTotal.toStringAsFixed(0)}'),
+                        MetricItem(label: 'Months Count', value: '${_sortedMonths.length}'),
                       ],
-                      onChanged: (filter) {
-                        if (filter == null || filter == _selectedFilter) return;
-                        setState(() => _selectedFilter = filter);
-                        _loadMonthlySummary();
-                      },
                     ),
                   );
                 }
@@ -185,10 +177,8 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => HistoryScreen(
-                              filterMonth: filterMonthStr,
-                              transactionFilter: _selectedFilter,
-                            ),
+                            builder: (context) =>
+                                HistoryScreen(filterMonth: filterMonthStr, transactionFilter: _selectedFilter),
                           ),
                         );
                         _loadMonthlySummary();

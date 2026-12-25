@@ -136,7 +136,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
       child: Card(
         elevation: 0,
         color: colorScheme.surfaceContainerLow,
-        shape: AppShapes.mediumShape,
+        shape: AppShapes.largeShape,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppDimensions.spacingSm, vertical: AppDimensions.spacingXs),
           child: Row(
@@ -304,12 +304,12 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
-      shape: AppShapes.mediumShape,
+      shape: AppShapes.largeShape,
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.spacingLg),
         child: Column(
           children: [
-            Icon(Icons.receipt_long_outlined, size: 40, color: colorScheme.onSurfaceVariant),
+            Icon(Icons.receipt_long, size: 40, color: colorScheme.onSurfaceVariant),
             const SizedBox(height: AppDimensions.spacingSm),
             Text('No eligible spending this week', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: AppDimensions.spacingXs),
@@ -332,7 +332,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
-      shape: AppShapes.mediumShape,
+      shape: AppShapes.largeShape,
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.spacingMd),
         child: Column(
@@ -432,7 +432,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
-      shape: AppShapes.mediumShape,
+      shape: AppShapes.largeShape,
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.spacingMd),
         child: Column(
@@ -449,11 +449,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                 padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingXs),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: catColor.withValues(alpha: 0.15),
-                      child: Icon(catIcon, size: 18, color: catColor),
-                    ),
+                    Icon(catIcon, size: 24, color: catColor),
                     const SizedBox(width: AppDimensions.spacingSm),
                     Expanded(
                       child: Column(
@@ -490,7 +486,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
-      shape: AppShapes.mediumShape,
+      shape: AppShapes.largeShape,
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.spacingMd),
         child: Column(
@@ -507,11 +503,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                 padding: const EdgeInsets.symmetric(vertical: AppDimensions.spacingXs),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: catColor.withValues(alpha: 0.15),
-                      child: Icon(catIcon, size: 16, color: catColor),
-                    ),
+                    Icon(catIcon, size: 24, color: catColor),
                     const SizedBox(width: AppDimensions.spacingSm),
                     Expanded(
                       child: Column(
@@ -573,7 +565,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
     return Card(
       elevation: 0,
       color: colorScheme.surfaceContainerLow,
-      shape: AppShapes.mediumShape,
+      shape: AppShapes.largeShape,
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.spacingMd),
         child: Column(

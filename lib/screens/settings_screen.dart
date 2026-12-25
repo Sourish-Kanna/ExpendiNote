@@ -336,7 +336,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             child: Card(
               elevation: 0,
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              shape: RoundedRectangleBorder(borderRadius: AppShapes.largeRadius),
               child: AbsorbPointer(
                 absorbing: !themeController.customThemeEnabled,
                 child: Padding(
@@ -403,7 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             child: Column(
               children: [
                 SwitchListTile(
-                  secondary: const Icon(Icons.notifications_active_outlined),
+                  secondary: const Icon(Icons.notifications_active),
                   title: const Text('Weekly Spending Reports'),
                   subtitle: Text(
                     _isUpdatingNotificationSetting
@@ -484,7 +484,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 final packageName = AppConstants.packageName;
                 AppSnackBar.show(context, message: 'Package name: $packageName');
               },
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppShapes.radiusLarge))),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(AppShapes.radiusLarge)),
+              ),
             ),
           ),
           const SizedBox(height: 40),

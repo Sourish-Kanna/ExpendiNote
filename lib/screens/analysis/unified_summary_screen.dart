@@ -288,7 +288,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.lightbulb_outline_rounded, color: colorScheme.primary),
+                                Icon(Icons.lightbulb, color: colorScheme.primary),
                                 const SizedBox(width: AppDimensions.spacingSm),
                                 Expanded(
                                   child: Text(
@@ -307,7 +307,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(Icons.arrow_right_rounded, color: colorScheme.primary, size: 20),
+                                    Icon(Icons.chevron_right, color: colorScheme.primary, size: 20),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
@@ -393,16 +393,16 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   // Weekday Weekend Comparison
                   if (_weekdayWeekend != null) ...[
                     WeekdayWeekendCard(comparison: _weekdayWeekend!),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppDimensions.spacingMd),
                   ],
 
                   //  Small Expense Analytics Options
                   Card(
                     elevation: 0,
                     color: colorScheme.surfaceContainerLow,
-                    shape: AppShapes.mediumShape,
+                    shape: AppShapes.largeShape,
                     child: ListTile(
-                      leading: Icon(Icons.savings_outlined, color: colorScheme.primary),
+                      leading: Icon(Icons.savings, color: colorScheme.primary),
                       title: const Text('Small Expense Analyzer'),
                       subtitle: const Text('Analyze qualifying small transactions & thresholds'),
                       trailing: const Icon(Icons.chevron_right),
@@ -415,15 +415,15 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppDimensions.spacingMd),
 
                   // Weekly Report
                   Card(
                     elevation: 0,
                     color: colorScheme.surfaceContainerLow,
-                    shape: AppShapes.mediumShape,
+                    shape: AppShapes.largeShape,
                     child: ListTile(
-                      leading: Icon(Icons.date_range_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.date_range, color: colorScheme.primary),
                       title: const Text('Weekly Report'),
                       subtitle: const Text('Completed weeks, category trends & 12-week history'),
                       trailing: const Icon(Icons.chevron_right),
@@ -436,7 +436,7 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppDimensions.spacingMd),
 
                   // _buildSectionHeader(context, 'Categories', () async {
                   //   await Navigator.push(
@@ -460,9 +460,9 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                   Card(
                     elevation: 0,
                     color: colorScheme.surfaceContainerLow,
-                    shape: AppShapes.mediumShape,
+                    shape: AppShapes.largeShape,
                     child: ListTile(
-                      leading: Icon(Icons.calendar_month_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.calendar_month, color: colorScheme.primary),
                       title: const Text('Monthly Trends'),
                       subtitle: const Text('View historical monthly spending patterns'),
                       trailing: const Icon(Icons.chevron_right),
@@ -475,14 +475,14 @@ class _UnifiedSummaryScreenState extends State<UnifiedSummaryScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppDimensions.spacingMd),
 
                   Card(
                     elevation: 0,
                     color: colorScheme.surfaceContainerLow,
-                    shape: AppShapes.mediumShape,
+                    shape: AppShapes.largeShape,
                     child: ListTile(
-                      leading: Icon(Icons.today_rounded, color: colorScheme.primary),
+                      leading: Icon(Icons.today, color: colorScheme.primary),
                       title: const Text('Daily Activity'),
                       subtitle: const Text('View day-by-day transaction breakdown'),
                       trailing: const Icon(Icons.chevron_right),
