@@ -185,6 +185,30 @@ void main() {
     expect(find.text('Oct 4 – Oct 10, 2026'), findsOneWidget);
   });
 
+  testWidgets('disables previous week button when reaching 12-week history limit', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WeeklyReportScreen(
+          initialReferenceDate: referenceWednesday,
+          reportLoader: (ref) async {
+            final targetStart = DateTime(ref.year, ref.month, ref.day - 7);
+            return _buildSampleReport(weekStart: targetStart);
+          },
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 12; i++) {
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_left));
+      await tester.pumpAndSettle();
+    }
+
+    final prevButton = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.chevron_left));
+    expect(prevButton.onPressed, isNull);
+  });
+
   testWidgets('renders empty-week state when there are no transactions', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

@@ -41,6 +41,10 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   }
 
   bool get _canGoNext => _selectedWeekStart.isBefore(_latestCompletedWeekStart);
+  bool get _canGoPrevious {
+    final twelveWeeks = WeeklyDateUtils.getTwelveCompletedWeeksRanges(_latestCompletedWeekStart);
+    return twelveWeeks.any((w) => w.start.isBefore(_selectedWeekStart));
+  }
 
   Future<void> _loadReport() async {
     setState(() {
@@ -71,6 +75,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   }
 
   void _goToPreviousWeek() {
+    if (!_canGoPrevious) return;
     setState(() {
       _selectedWeekStart = DateTime(_selectedWeekStart.year, _selectedWeekStart.month, _selectedWeekStart.day - 7);
     });
@@ -149,7 +154,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
           child: Row(
             children: [
               IconButton(
-                onPressed: _isLoading ? null : _goToPreviousWeek,
+                onPressed: (!_isLoading && _canGoPrevious) ? _goToPreviousWeek : null,
                 icon: const Icon(Icons.chevron_left),
                 tooltip: 'Previous week',
               ),
