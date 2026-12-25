@@ -186,10 +186,8 @@ class _DailySummaryScreenState extends State<DailySummaryScreen> {
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => HistoryScreen(
-                                  filterDate: dateStr,
-                                  transactionFilter: _selectedFilter,
-                                ),
+                                builder: (context) =>
+                                    HistoryScreen(filterDate: dateStr, transactionFilter: _selectedFilter),
                               ),
                             );
                             _loadSummary();
