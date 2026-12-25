@@ -37,7 +37,7 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-enum _ExportDatePreset { fullHistory, last7Days, last30Days, last90Days, specificMonth }
+enum _ExportDatePreset { allTime, thisMonth, lastMonth, last3Months, last6Months, thisYear, last7Days, specificMonth }
 
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool _weeklyNotificationsEnabled = true;
@@ -45,7 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool _isUpdatingNotificationSetting = false;
   bool _waitingForNotificationSettings = false;
   ExportFormat _selectedExportFormat = ExportFormat.csv;
-  _ExportDatePreset _selectedDatePreset = _ExportDatePreset.last30Days;
+  _ExportDatePreset _selectedDatePreset = _ExportDatePreset.thisMonth;
   DateTime _selectedMonth = DateTime.now();
   bool _isExportInProgress = false;
   String? _exportProgressLabel;
@@ -53,29 +53,38 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   ExportService get _exportService => widget.exportService ?? ExportService();
 
   static const _exportDatePresets = <_ExportDatePreset>[
-    _ExportDatePreset.fullHistory,
+    _ExportDatePreset.allTime,
+    _ExportDatePreset.thisMonth,
+    _ExportDatePreset.lastMonth,
+    _ExportDatePreset.last3Months,
+    _ExportDatePreset.last6Months,
+    _ExportDatePreset.thisYear,
     _ExportDatePreset.last7Days,
-    _ExportDatePreset.last30Days,
-    _ExportDatePreset.last90Days,
     _ExportDatePreset.specificMonth,
   ];
 
   String _datePresetLabel(_ExportDatePreset preset) {
     return switch (preset) {
-      _ExportDatePreset.fullHistory => 'Full history',
-      _ExportDatePreset.last7Days => 'Last 7 days',
-      _ExportDatePreset.last30Days => 'Last 30 days',
-      _ExportDatePreset.last90Days => 'Last 90 days',
-      _ExportDatePreset.specificMonth => 'Specific month',
+      _ExportDatePreset.allTime => 'All Time',
+      _ExportDatePreset.thisMonth => 'This Month',
+      _ExportDatePreset.lastMonth => 'Last Month',
+      _ExportDatePreset.last3Months => '3 Months',
+      _ExportDatePreset.last6Months => '6 Months',
+      _ExportDatePreset.thisYear => 'This Year',
+      _ExportDatePreset.last7Days => 'Last 7 Days',
+      _ExportDatePreset.specificMonth => 'Specific Month',
     };
   }
 
   ExportDateFilter get _selectedDateFilter {
     return switch (_selectedDatePreset) {
-      _ExportDatePreset.fullHistory => const ExportDateFilter.fullHistory(),
+      _ExportDatePreset.allTime => const ExportDateFilter.allTime(),
+      _ExportDatePreset.thisMonth => const ExportDateFilter.thisMonth(),
+      _ExportDatePreset.lastMonth => const ExportDateFilter.lastMonth(),
+      _ExportDatePreset.last3Months => const ExportDateFilter.last3Months(),
+      _ExportDatePreset.last6Months => const ExportDateFilter.last6Months(),
+      _ExportDatePreset.thisYear => const ExportDateFilter.thisYear(),
       _ExportDatePreset.last7Days => const ExportDateFilter.last7Days(),
-      _ExportDatePreset.last30Days => const ExportDateFilter.last30Days(),
-      _ExportDatePreset.last90Days => const ExportDateFilter.last90Days(),
       _ExportDatePreset.specificMonth => ExportDateFilter.selectedMonth(_selectedMonth.year, _selectedMonth.month),
     };
   }

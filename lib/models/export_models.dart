@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../models/transaction.dart';
+import 'analytics_models.dart';
 
 enum ExportFormat {
   csv('csv', 'text/csv'),
@@ -17,7 +18,13 @@ enum ExportFormat {
 sealed class ExportDateFilter {
   const ExportDateFilter();
 
-  const factory ExportDateFilter.fullHistory() = ExportDateFilterFullHistory;
+  const factory ExportDateFilter.allTime() = ExportDateFilterAllTime;
+  const factory ExportDateFilter.fullHistory() = ExportDateFilterAllTime;
+  const factory ExportDateFilter.thisMonth() = ExportDateFilterThisMonth;
+  const factory ExportDateFilter.lastMonth() = ExportDateFilterLastMonth;
+  const factory ExportDateFilter.last3Months() = ExportDateFilterLast3Months;
+  const factory ExportDateFilter.last6Months() = ExportDateFilterLast6Months;
+  const factory ExportDateFilter.thisYear() = ExportDateFilterThisYear;
   const factory ExportDateFilter.last7Days() = ExportDateFilterLast7Days;
   const factory ExportDateFilter.last30Days() = ExportDateFilterLast30Days;
   const factory ExportDateFilter.last90Days() = ExportDateFilterLast90Days;
@@ -102,18 +109,81 @@ class ExportDateFilterSelectedMonth extends ExportDateFilter {
   String get filenameKey => '${year}_${month.toString().padLeft(2, '0')}';
 }
 
-class ExportDateFilterFullHistory extends ExportDateFilter {
-  const ExportDateFilterFullHistory();
+class ExportDateFilterAllTime extends ExportDateFilter {
+  const ExportDateFilterAllTime();
 
   @override
   ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
-    final startDate = DateTime(2000, 1, 1);
-    final endDate = DateTime(9999, 12, 31);
-    return (startDate: startDate, endDate: endDate);
+    return (startDate: DateTime(2000, 1, 1), endDate: DateTime(9999, 12, 31));
   }
 
   @override
-  String get filenameKey => 'full_history';
+  String get filenameKey => 'all_time';
+}
+
+class ExportDateFilterThisMonth extends ExportDateFilter {
+  const ExportDateFilterThisMonth();
+
+  @override
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
+    final range = AnalyticsDateRange.currentMonth(referenceDate);
+    return (startDate: range.start, endDate: range.end);
+  }
+
+  @override
+  String get filenameKey => 'this_month';
+}
+
+class ExportDateFilterLastMonth extends ExportDateFilter {
+  const ExportDateFilterLastMonth();
+
+  @override
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
+    final range = AnalyticsDateRange.lastMonth(referenceDate);
+    return (startDate: range.start, endDate: range.end);
+  }
+
+  @override
+  String get filenameKey => 'last_month';
+}
+
+class ExportDateFilterLast3Months extends ExportDateFilter {
+  const ExportDateFilterLast3Months();
+
+  @override
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
+    final range = AnalyticsDateRange.lastNMonths(3, referenceDate);
+    return (startDate: range.start, endDate: range.end);
+  }
+
+  @override
+  String get filenameKey => 'last_3_months';
+}
+
+class ExportDateFilterLast6Months extends ExportDateFilter {
+  const ExportDateFilterLast6Months();
+
+  @override
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
+    final range = AnalyticsDateRange.lastNMonths(6, referenceDate);
+    return (startDate: range.start, endDate: range.end);
+  }
+
+  @override
+  String get filenameKey => 'last_6_months';
+}
+
+class ExportDateFilterThisYear extends ExportDateFilter {
+  const ExportDateFilterThisYear();
+
+  @override
+  ({DateTime startDate, DateTime endDate}) getDateRange([DateTime? referenceDate]) {
+    final range = AnalyticsDateRange.thisYear(referenceDate);
+    return (startDate: range.start, endDate: range.end);
+  }
+
+  @override
+  String get filenameKey => 'this_year';
 }
 
 class ExportFilenameGenerator {

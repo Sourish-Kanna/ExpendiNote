@@ -140,7 +140,7 @@ void main() {
 
       // AddSpendingScreen loads categories asynchronously from SQLite. Wait for
       // that read to finish before the test teardown closes the shared database.
-      await tester.runAsync(() => CategoryRepository.getAllCategories());
+      await tester.runAsync(CategoryRepository.getAllCategories);
       await tester.pumpAndSettle();
 
       // Dispose the route before tearDown closes the database.
