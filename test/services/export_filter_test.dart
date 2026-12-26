@@ -92,8 +92,28 @@ void main() {
         equals('expendinote_transactions_last_90_days.pdf'),
       );
       expect(
-        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.fullHistory()),
-        equals('expendinote_transactions_full_history.csv'),
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.allTime()),
+        equals('expendinote_transactions_all_time.csv'),
+      );
+      expect(
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.thisMonth()),
+        equals('expendinote_transactions_this_month.csv'),
+      );
+      expect(
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.lastMonth()),
+        equals('expendinote_transactions_last_month.csv'),
+      );
+      expect(
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.last3Months()),
+        equals('expendinote_transactions_last_3_months.csv'),
+      );
+      expect(
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.last6Months()),
+        equals('expendinote_transactions_last_6_months.csv'),
+      );
+      expect(
+        ExportFilenameGenerator.generate(ExportFormat.csv, const ExportDateFilter.thisYear()),
+        equals('expendinote_transactions_this_year.csv'),
       );
     });
   });
