@@ -146,13 +146,13 @@ void main() {
     await scrollTo(tester, find.byKey(const ValueKey('settings_export_format')));
   }
 
-  testWidgets('defaults to CSV and Last 30 days', (tester) async {
+  testWidgets('defaults to CSV and This Month', (tester) async {
     final service = _FakeExportService();
     await pumpSettings(tester, createSettings(exportService: service));
     await showExportControls(tester);
 
     expect(find.text('CSV'), findsOneWidget);
-    expect(find.text('Last 30 days'), findsOneWidget);
+    expect(find.text('This Month'), findsOneWidget);
   });
 
   testWidgets('allows selecting each export format', (tester) async {
@@ -170,10 +170,14 @@ void main() {
     await pumpSettings(tester, createSettings(exportService: service));
 
     const options = [
-      ('Last 7 days', 'Last 7 days'),
-      ('Last 30 days', 'Last 30 days'),
-      ('Last 90 days', 'Last 90 days'),
-      ('Specific month', 'Specific month'),
+      ('All Time', 'All Time'),
+      ('This Month', 'This Month'),
+      ('Last Month', 'Last Month'),
+      ('3 Months', '3 Months'),
+      ('6 Months', '6 Months'),
+      ('This Year', 'This Year'),
+      ('Last 7 Days', 'Last 7 Days'),
+      ('Specific Month', 'Specific Month'),
     ];
     for (final (option, label) in options) {
       await selectDropdownValue(tester, 'settings_export_date_filter', option);
@@ -188,10 +192,10 @@ void main() {
 
     expect(find.byKey(const ValueKey('settings_export_month_picker')), findsNothing);
 
-    await selectDropdownValue(tester, 'settings_export_date_filter', 'Specific month');
+    await selectDropdownValue(tester, 'settings_export_date_filter', 'Specific Month');
     expect(find.byKey(const ValueKey('settings_export_month_picker')), findsOneWidget);
 
-    await selectDropdownValue(tester, 'settings_export_date_filter', 'Last 7 days');
+    await selectDropdownValue(tester, 'settings_export_date_filter', 'Last 7 Days');
     expect(find.byKey(const ValueKey('settings_export_month_picker')), findsNothing);
   });
 
@@ -247,7 +251,7 @@ void main() {
     expect(service.generateCalls, 1);
     expect(sharedParams!.files, hasLength(1));
     expect(sharedParams!.files!.single.mimeType, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    expect(sharedParams!.fileNameOverrides, ['expendinote_transactions_last_30_days.xlsx']);
+    expect(sharedParams!.fileNameOverrides, ['expendinote_transactions_this_month.xlsx']);
   });
 
   testWidgets('disables both actions while an export is in progress', (tester) async {
