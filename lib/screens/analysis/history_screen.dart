@@ -8,7 +8,9 @@ import '../../services/analytics_service.dart';
 import '../../theme/app_dimensions.dart';
 import '../../widgets/analytics/analytics_filter_controls.dart';
 import '../../widgets/summary_card.dart';
+import '../../widgets/transaction_options_bottom_sheet.dart';
 import '../../widgets/transaction_card.dart';
+import '../add_spending_screen.dart';
 import '../spending_detail_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -262,7 +264,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 _loadHistory();
               }
             },
-            onLongPress: () => _confirmDelete(spending),
+            onLongPress: () async {
+              final navigator = Navigator.of(context);
+              final action = await showTransactionOptionsBottomSheet(
+                context: context,
+                transaction: spending,
+              );
+              if (!mounted || action == null) return;
+
+              if (action == TransactionOption.edit) {
+                final updated = await navigator.push(
+                  MaterialPageRoute(builder: (_) => AddSpendingScreen(transaction: spending)),
+                );
+                if (updated == true) {
+                  _hasChanged = true;
+                  _loadHistory();
+                }
+              } else if (action == TransactionOption.delete) {
+                _confirmDelete(spending);
+              }
+            },
           ),
           const SizedBox(height: AppDimensions.spacingXs),
         ],
