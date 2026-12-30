@@ -5,6 +5,7 @@ import 'package:expend_note/models/category.dart';
 import 'package:expend_note/models/transaction.dart';
 import 'package:expend_note/repositories/category_repository.dart';
 import 'package:expend_note/repositories/transaction_repository.dart';
+import 'package:expend_note/screens/add_spending_screen.dart';
 import 'package:expend_note/screens/analysis/history_screen.dart';
 import 'package:expend_note/services/database_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,7 +89,19 @@ void main() {
     await tester.pump();
 
     expect(find.text('Edit Spending'), findsOneWidget);
-    expect(find.text('History Test Transaction'), findsOneWidget);
+    final editScreenFields = tester.widgetList<TextFormField>(
+      find.descendant(
+        of: find.byType(AddSpendingScreen),
+        matching: find.byType(TextFormField),
+      ),
+    );
+    expect(
+      editScreenFields.any(
+        (field) => field.controller?.text == 'History Test Transaction',
+      ),
+      isTrue,
+      reason: 'The selected transaction title should be loaded into the edit form.',
+    );
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     // Dispose the route before tearDown closes the shared test database.
