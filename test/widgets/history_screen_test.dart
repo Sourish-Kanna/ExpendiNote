@@ -76,15 +76,22 @@ void main() {
     await tester.longPress(find.text('History Test Transaction'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
-    await tester.pumpAndSettle();
+
+    // AddSpendingScreen starts an asynchronous SQLite category load and shows
+    // an indeterminate progress indicator while it is running. Pump the route,
+    // allow the query to complete, then pump its state update; do not use
+    // pumpAndSettle while the progress indicator is animating.
+    await tester.pump();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
 
     expect(find.text('Edit Spending'), findsOneWidget);
     expect(find.text('History Test Transaction'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
 
-    // Let the edit screen finish its asynchronous category query before closing
-    // the widget tree and the test database.
-    await tester.runAsync(() => CategoryRepository.getAllCategories());
-    await tester.pumpAndSettle();
+    // Dispose the route before tearDown closes the shared test database.
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
